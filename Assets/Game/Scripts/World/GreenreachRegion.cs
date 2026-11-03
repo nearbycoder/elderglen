@@ -311,7 +311,7 @@ namespace Elderglen
 
         public override MapData Minimap()
         {
-            var d = MapPainter.Paint(new Rect(-210, -210, 420, 420), 320, (x, z) =>
+            var d = MapPainter.PaintCached("greenreach", new Rect(-210, -210, 420, 420), 256, (x, z) =>
                 HeightField.DistToPath(new Vector2(x, z), River, out _) < 6.5f ? MapPainter.Water : MapPainter.FromSplat(hf, x, z));
             d.markers.Add((new Vector3(-124, 0, 156), UIKit.Gold));
             d.markers.Add((new Vector3(190, 0, 62), UIKit.Gold));

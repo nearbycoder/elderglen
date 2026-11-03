@@ -20,6 +20,17 @@ namespace Elderglen
             Rock = new(0.45f, 0.43f, 0.4f), Forest = new(0.16f, 0.32f, 0.16f), Building = new(0.6f, 0.36f, 0.2f), Floor = new(0.55f, 0.5f, 0.42f),
             Wall = new(0.22f, 0.18f, 0.14f);
 
+        static readonly Dictionary<string, Texture2D> cache = new();
+
+        /// <summary>Paint once per key and reuse (outdoor maps never change).</summary>
+        public static MapData PaintCached(string key, Rect world, int size, System.Func<float, float, Color> colourFn)
+        {
+            if (cache.TryGetValue(key, out var tex) && tex) return new MapData { texture = tex, world = world };
+            var d = Paint(world, size, colourFn);
+            cache[key] = d.texture;
+            return d;
+        }
+
         /// <summary>Paint a height-field region: colourFn(x, z) gives the colour at each texel.</summary>
         public static MapData Paint(Rect world, int size, System.Func<float, float, Color> colourFn)
         {

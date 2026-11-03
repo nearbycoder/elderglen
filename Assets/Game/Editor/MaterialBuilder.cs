@@ -326,6 +326,9 @@ namespace Elderglen.EditorTools
             if (spec.TryGetValue("tiling", out var tl) && tl is List<object> tll && tll.Count >= 2)
                 m.SetTextureScale("_BaseMap", new Vector2((float)(double)tll[0], (float)(double)tll[1]));
             float clip = F(spec, "alphaClip", 0f);
+            // enemies read better against busy backgrounds with the character rim light
+            if (shader == "lit" && System.Array.Exists(new[] { "M_Snapvine", "M_Podspitter", "M_Duskwing", "M_Twigling", "M_Thornling", "M_Barkknight", "M_Gorrath" }, e => e == name))
+                shader = "character";
             switch (shader)
             {
                 case "foliage": Foliage(m, true); if (clip > 0) m.SetFloat("_Cutoff", clip); break;

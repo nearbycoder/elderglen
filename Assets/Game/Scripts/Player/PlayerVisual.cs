@@ -282,7 +282,12 @@ namespace Elderglen
                 if (stepAccum > stride)
                 {
                     stepAccum = 0;
-                    AudioManager.SfxAt("step_" + SurfaceUnder().ToString().ToLower(), transform.position, sp > 4f ? 0.55f : 0.35f);
+                    if (Time.time < pc.WadeUntil)
+                    {
+                        AudioManager.SfxAt("water_splash", transform.position, sp > 4f ? 0.3f : 0.18f, 1.4f);
+                        Fx.Ripple(new Vector3(transform.position.x, pc.WaterSurface + 0.02f, transform.position.z));
+                    }
+                    else AudioManager.SfxAt("step_" + SurfaceUnder().ToString().ToLower(), transform.position, sp > 4f ? 0.55f : 0.35f);
                     if (sp > 5f && SurfaceUnder() == Surface.Dirt) Fx.Dust(transform.position, 0.15f);
                 }
             }

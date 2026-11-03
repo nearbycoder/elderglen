@@ -70,10 +70,17 @@ namespace Elderglen
             if (c.GetComponentInParent<FallReset>()) fallStartY = transform.position.y;
         }
 
+        public float WadeUntil;   // time until which the hero counts as wading
+        public float WaterSurface;
+
         void OnTriggerStay(Collider c)
         {
             var w = c.GetComponentInParent<WaterVolume>();
-            if (w) w.OnPlayerStay(this);
+            if (w)
+            {
+                w.OnPlayerStay(this);
+                if (!w.deadly && transform.position.y < w.surfaceY - 0.05f) { WadeUntil = Time.time + 0.2f; WaterSurface = w.surfaceY; }
+            }
         }
 
         void OnTriggerExit(Collider c)

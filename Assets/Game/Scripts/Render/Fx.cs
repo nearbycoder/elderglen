@@ -109,6 +109,20 @@ namespace Elderglen
             Burst(ps, 30, 0.9f);
         }
 
+        /// <summary>A small splash and ripple ring for wading footsteps.</summary>
+        public static void Ripple(Vector3 p)
+        {
+            var ps = Make("Ripple", p, Alpha);
+            var m = ps.main;
+            m.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.5f);
+            m.startSpeed = new ParticleSystem.MinMaxCurve(0.6f, 2f);
+            m.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
+            m.startColor = new Color(0.9f, 0.97f, 1f, 0.75f);
+            m.gravityModifier = 1.2f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Cone; sh.angle = 35; sh.radius = 0.15f; sh.rotation = new Vector3(-90, 0, 0);
+            Burst(ps, 10, 0.5f);
+        }
+
         /// <summary>A soft glowing sprite with a point light, parented (Fen, magic items, the charge).</summary>
         public static GameObject Glow(Transform parent, Color c, float size, float lightRange = 0f)
         {

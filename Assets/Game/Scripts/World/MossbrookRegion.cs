@@ -94,6 +94,22 @@ namespace Elderglen
             // ---------------- water
             Water.River(root, Brook, Y, 3.8f, 1.0f, new Vector2(-0.4f, -1f));
             Water.Pool(root, new Vector3(Pond.x, -0.85f, Pond.y), 9.5f);
+            for (int i = 0; i < Brook.Length - 1; i++)
+            {
+                Vector2 a = Brook[i], b = Brook[i + 1], mid = (a + b) / 2;
+                var seg = new GameObject("Shallows" + i); seg.transform.SetParent(root, false);
+                float bed = Y(mid.x, mid.y);
+                seg.transform.position = new Vector3(mid.x, bed + 0.5f, mid.y);
+                seg.transform.rotation = Quaternion.LookRotation(new Vector3(b.x - a.x, 0, b.y - a.y));
+                var bc = seg.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(4f, 1.6f, Vector2.Distance(a, b) + 2f);
+                seg.layer = Layers.Interact;
+                seg.AddComponent<WaterVolume>().surfaceY = bed + 1.0f;
+            }
+            var pondVol = new GameObject("PondShallows"); pondVol.transform.SetParent(root, false);
+            pondVol.transform.position = new Vector3(Pond.x, -1.6f, Pond.y);
+            var pbc = pondVol.AddComponent<BoxCollider>(); pbc.isTrigger = true; pbc.size = new Vector3(15f, 1.8f, 15f);
+            pondVol.layer = Layers.Interact;
+            pondVol.AddComponent<WaterVolume>().surfaceY = -0.85f;
 
             // ---------------- giant trees ring
             int ring = 22;
@@ -439,7 +455,7 @@ namespace Elderglen
 
         public override MapData Minimap()
         {
-            var d = MapPainter.Paint(new Rect(-72, -82, 144, 154), 256, (x, z) =>
+            var d = MapPainter.PaintCached("mossbrook", new Rect(-72, -82, 144, 154), 256, (x, z) =>
             {
                 foreach (var b in Buildings) if (Vector2.Distance(new Vector2(x, z), new Vector2(b.x, b.z)) < 3.6f) return MapPainter.Building;
                 if (Vector2.Distance(new Vector2(x, z), GroveCenter + new Vector2(0, 2)) < 8f) return MapPainter.Water * 0.8f;
