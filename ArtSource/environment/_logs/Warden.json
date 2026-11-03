@@ -1,0 +1,58 @@
+[
+ {
+  "category": "Warden",
+  "id": "Warden_Rubble_A",
+  "size": [
+   3.58,
+   0.8,
+   1.5
+  ],
+  "tris": 114,
+  "objects": [
+   "Warden_Rubble_A",
+   "collider"
+  ],
+  "notes": "fallen antler tine (stone) ~3.5 m"
+ },
+ {
+  "category": "Warden",
+  "id": "Warden_Rubble_B",
+  "size": [
+   2.92,
+   3.38,
+   1.13
+  ],
+  "tris": 440,
+  "objects": [
+   "Warden_Rubble_B",
+   "collider"
+  ],
+  "notes": "tumbled plinth blocks ~3 m cluster"
+ },
+ {
+  "category": "Warden",
+  "id": "Warden_Statue",
+  "size": [
+   15.96,
+   19.26,
+   21.8
+  ],
+  "tris": 18352,
+  "objects": [
+   "Warden_Statue_LOD0",
+   "Warden_Statue_LOD1",
+   "collider",
+   "collider_plinth_L",
+   "collider_plinth_R",
+   "collider_plinth_lintel",
+   "collider_stag_body",
+   "collider_stag_neck",
+   "socket_entrance",
+   "socket_eye_L",
+   "socket_eye_R",
+   "socket_light",
+   "socket_spirit"
+  ],
+  "notes": "Antlered Warden statue: plinth ~13.6 x 13.6 m, top at z=4.0; stag faces -Y; head top ~12.9 m, antler tips ~14.5 m. Dungeon doorway 3.2 x 3.6 m in the plinth's -Y face (centre x=0, y~-6.8), steps descend inside; sockets: socket_entrance (door threshold, trigger/teleport), socket_eye_L/R (glow FX), socket_spirit (Warden voice/spirit FX), socket_light (warm light over the door). LOD0 18352 tris, LOD1 10800 tris."
+ }
+]

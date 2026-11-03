@@ -1,0 +1,1138 @@
+{
+  "M_BarkAncient": {
+    "shader": "lit",
+    "color": "#f4eee0",
+    "albedo": "Assets/Game/Art/Textures/env/T_BarkOak_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BarkOak_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BarkOak_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_BarkBirch": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_BarkBirch_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BarkBirch_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BarkBirch_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_BarkOak": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_BarkOak_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BarkOak_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BarkOak_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_BarkPine": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_BarkPine_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BarkPine_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BarkPine_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Clay": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Clay_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Clay_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Clay_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_ClayDark": {
+    "shader": "lit",
+    "color": "#9a8a80",
+    "albedo": "Assets/Game/Art/Textures/env/T_Clay_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Clay_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Clay_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Cloth": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Cloth_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Cloth_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Cloth_mask.png",
+    "smoothness": 0.08,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_ClothBlue": {
+    "shader": "lit",
+    "color": "#5878b0",
+    "albedo": "Assets/Game/Art/Textures/env/T_Cloth_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Cloth_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Cloth_mask.png",
+    "smoothness": 0.08,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_ClothGreen": {
+    "shader": "lit",
+    "color": "#6a9a50",
+    "albedo": "Assets/Game/Art/Textures/env/T_Cloth_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Cloth_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Cloth_mask.png",
+    "smoothness": 0.08,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_ClothRed": {
+    "shader": "lit",
+    "color": "#c0503c",
+    "albedo": "Assets/Game/Art/Textures/env/T_Cloth_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Cloth_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Cloth_mask.png",
+    "smoothness": 0.08,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_ClothYellow": {
+    "shader": "lit",
+    "color": "#e0b048",
+    "albedo": "Assets/Game/Art/Textures/env/T_Cloth_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Cloth_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Cloth_mask.png",
+    "smoothness": 0.08,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Cobble": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainCobble_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainCobble_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainCobble_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Cobweb": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Cobweb_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Cobweb_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Cobweb_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.4,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_EndGrain": {
+    "shader": "lit",
+    "color": "#e8e0d4",
+    "albedo": "Assets/Game/Art/Textures/env/T_EndGrain_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_EndGrain_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_EndGrain_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_EyeAmber": {
+    "shader": "emissive",
+    "color": "#ffb030",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#ff9a20",
+    "emissionStrength": 2.5,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Fern": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Fern_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Fern_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Fern_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Flame": {
+    "shader": "emissive",
+    "color": "#ffb040",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#ffa040",
+    "emissionStrength": 4.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Flowers": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Flowers_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Flowers_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Flowers_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_GlimmerBlue": {
+    "shader": "lit",
+    "color": "#3c7cf0",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.92,
+    "metallic": 0.0,
+    "emission": "#2c64e8",
+    "emissionStrength": 0.6,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_GlimmerGreen": {
+    "shader": "lit",
+    "color": "#3cdc5a",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.92,
+    "metallic": 0.0,
+    "emission": "#2cc84a",
+    "emissionStrength": 0.6,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_GlimmerRed": {
+    "shader": "lit",
+    "color": "#e83c3c",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.92,
+    "metallic": 0.0,
+    "emission": "#e02828",
+    "emissionStrength": 0.6,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_GlimmerViolet": {
+    "shader": "lit",
+    "color": "#a84ce8",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.92,
+    "metallic": 0.0,
+    "emission": "#9038e0",
+    "emissionStrength": 0.6,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Gold": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Gold_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Gold_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Gold_mask.png",
+    "smoothness": 0.7,
+    "metallic": 1.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_GrassCards": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_GrassCards_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_GrassCards_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_GrassCards_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_HangingRoots": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_HangingRoots_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_HangingRoots_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_HangingRoots_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_HeartGold": {
+    "shader": "lit",
+    "color": "#fff0d0",
+    "albedo": "Assets/Game/Art/Textures/env/T_Gold_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Gold_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Gold_mask.png",
+    "smoothness": 0.75,
+    "metallic": 1.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_HeartRed": {
+    "shader": "lit",
+    "color": "#e0283c",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.8,
+    "metallic": 0.0,
+    "emission": "#c01830",
+    "emissionStrength": 0.5,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Iron": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Iron_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Iron_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Iron_mask.png",
+    "smoothness": 0.45,
+    "metallic": 1.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_LeafAncient": {
+    "shader": "foliage",
+    "color": "#d8e8c0",
+    "albedo": "Assets/Game/Art/Textures/env/T_LeafOak_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_LeafOak_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_LeafOak_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_LeafBirch": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_LeafBirch_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_LeafBirch_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_LeafBirch_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_LeafBroad": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_LeafBroad_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_LeafBroad_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_LeafBroad_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_LeafOak": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_LeafOak_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_LeafOak_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_LeafOak_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Leather": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Leather_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Leather_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Leather_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_LilyPad": {
+    "shader": "lit",
+    "color": "#5e9a3a",
+    "albedo": "Assets/Game/Art/Textures/env/T_Plaster_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
+    "smoothness": 0.55,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Moss": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Moss_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Moss_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Moss_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Mushroom": {
+    "shader": "lit",
+    "color": "#e8dcc4",
+    "albedo": "Assets/Game/Art/Textures/env/T_Plaster_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_MushroomBrown": {
+    "shader": "lit",
+    "color": "#a87048",
+    "albedo": "Assets/Game/Art/Textures/env/T_Plaster_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_MushroomGlow": {
+    "shader": "emissive",
+    "color": "#8ae0d0",
+    "albedo": "Assets/Game/Art/Textures/env/T_Plaster_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#40e8c8",
+    "emissionStrength": 1.2,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_MushroomRed": {
+    "shader": "lit",
+    "color": "#d0503a",
+    "albedo": "Assets/Game/Art/Textures/env/T_Plaster_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
+    "smoothness": 0.45,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Parchment": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Parchment_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Parchment_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Parchment_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_PineNeedles": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_PineNeedles_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_PineNeedles_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_PineNeedles_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Plaster": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Plaster_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Reeds": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Reeds_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Reeds_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Reeds_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Rock": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainRock_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainRock_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainRock_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_RootBark": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_RootBark_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_RootBark_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_RootBark_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Rope": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Rope_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Rope_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Rope_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_RuneGlow": {
+    "shader": "emissive",
+    "color": "#60e0b0",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#5effc0",
+    "emissionStrength": 2.5,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Shingles": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Shingles_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Shingles_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Shingles_mask.png",
+    "smoothness": 0.15,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_SpiritGlow": {
+    "shader": "emissive",
+    "color": "#b8ffd8",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#9affd0",
+    "emissionStrength": 1.5,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Stone": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_StoneCarved_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_StoneCarved_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_StoneCarved_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_StoneBlocks": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_StoneBlocks_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_StoneBlocks_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_StoneBlocks_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_StoneFloor": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_StoneFloor_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_StoneFloor_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_StoneFloor_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_StoneWarm": {
+    "shader": "lit",
+    "color": "#f2e6d2",
+    "albedo": "Assets/Game/Art/Textures/env/T_StoneCarved_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_StoneCarved_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_StoneCarved_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainCobble": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainCobble_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainCobble_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainCobble_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainDirtPath": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainDirtPath_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainDirtPath_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainDirtPath_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainFieldFlowers": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainFieldFlowers_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainFieldFlowers_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainFieldFlowers_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainForestFloor": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainForestFloor_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainForestFloor_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainForestFloor_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainGrass": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainGrass_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainGrass_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainGrass_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainRiverbedSand": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainRiverbedSand_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainRiverbedSand_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainRiverbedSand_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_TerrainRock": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/terrain/T_TerrainRock_albedo.png",
+    "normal": "Assets/Game/Art/Textures/terrain/T_TerrainRock_normal.png",
+    "mask": "Assets/Game/Art/Textures/terrain/T_TerrainRock_mask.png",
+    "smoothness": 0.2,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Thatch": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Thatch_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Thatch_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Thatch_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Vines": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Vines_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Vines_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Vines_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_WindowGlow": {
+    "shader": "emissive",
+    "color": "#4a3018",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#ffb860",
+    "emissionStrength": 1.2,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Wood": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Wood_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Wood_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Wood_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_WoodBlue": {
+    "shader": "lit",
+    "color": "#8aa0b8",
+    "albedo": "Assets/Game/Art/Textures/env/T_Wood_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Wood_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Wood_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_WoodDark": {
+    "shader": "lit",
+    "color": "#8c7e70",
+    "albedo": "Assets/Game/Art/Textures/env/T_Wood_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Wood_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Wood_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_WoodGreen": {
+    "shader": "lit",
+    "color": "#8aa880",
+    "albedo": "Assets/Game/Art/Textures/env/T_Wood_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Wood_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Wood_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_WoodRed": {
+    "shader": "lit",
+    "color": "#c87860",
+    "albedo": "Assets/Game/Art/Textures/env/T_Wood_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Wood_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Wood_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  }
+}

@@ -1,0 +1,1319 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb0a0d09cc839116f93291bf589d0af5, type: 3}
+  m_Name: ArtRegistry
+  m_EditorClassIdentifier: Elderglen::Elderglen.ArtRegistry
+  models:
+  - id: Podspitter
+    prefab: {fileID: 919132149155446097, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    clips:
+    - {fileID: -9131349657557742433, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: -2345069899817962171, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: -1978303741906493279, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: -251351218608039746, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: 1323920681783110427, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: 2845759425010373711, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: 5048101377629061273, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+    - {fileID: 6538857056400455528, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
+  - id: BarkShield
+    prefab: {fileID: 919132149155446097, guid: 1b7b8b080a383f8cba0ff93368773f79, type: 3}
+    clips: []
+  - id: BramAxe
+    prefab: {fileID: 919132149155446097, guid: 458960e33f032435a8e28748289045b6, type: 3}
+    clips: []
+  - id: EmberBranch
+    prefab: {fileID: 919132149155446097, guid: 6ff53b2d3882906818a8fda4bdb8c964, type: 3}
+    clips: []
+  - id: FenWings
+    prefab: {fileID: 919132149155446097, guid: 488fa916ce99d132bbde6566a60e58da, type: 3}
+    clips: []
+  - id: PracticeSword
+    prefab: {fileID: 919132149155446097, guid: 6837d6b1efb5074debb4e95071d7a978, type: 3}
+    clips: []
+  - id: ReedPipe
+    prefab: {fileID: 919132149155446097, guid: 110289e017c5a11c19b41277df4d145d, type: 3}
+    clips: []
+  - id: SeedSling
+    prefab: {fileID: 919132149155446097, guid: ceef61a1b00dcf906af6cf4783bb1cfa, type: 3}
+    clips: []
+  - id: Sheath
+    prefab: {fileID: 919132149155446097, guid: 2b1dd8200652e1deab0ee0a78fc84b8d, type: 3}
+    clips: []
+  - id: Wayblade
+    prefab: {fileID: 919132149155446097, guid: d16d8d4b3c0d1f8a79cf5f5ad177a59d, type: 3}
+    clips: []
+  - id: YsoldeStaff
+    prefab: {fileID: 919132149155446097, guid: 12fdb17f795c2e1aeafa0d6566216f20, type: 3}
+    clips: []
+  - id: Snapvine
+    prefab: {fileID: 919132149155446097, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    clips:
+    - {fileID: -9131349657557742433, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    - {fileID: -3092753944128971874, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    - {fileID: -1978303741906493279, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    - {fileID: -251351218608039746, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    - {fileID: 1323920681783110427, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    - {fileID: 2845759425010373711, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+    - {fileID: 8773344181014918100, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+  - id: Wren
+    prefab: {fileID: 919132149155446097, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    clips:
+    - {fileID: -9199774882772976958, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -9131349657557742433, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -7983113583211696553, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -7887702883050778190, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -7381159390780948228, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -6736902751614600378, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -6647527972216470241, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -4799524434163024911, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -4736957305618052542, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -4717432396925463397, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -4403204788856242974, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -3889959575091253347, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -3350555478986836401, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -2875139456278122753, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -2331164793176568970, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -2290526399546188905, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -2247488806782938113, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -1978303741906493279, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -1835670500165617602, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -1248005209537924862, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -572045784694587391, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 559132905827443929, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 864363428475017403, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 1303299601406483602, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 1323920681783110427, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 1566845853139254694, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 1601580112314442552, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 1938161346525732027, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 2143856235881189617, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 3649519150315028757, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 3860640259542525510, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 4475257493471903393, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 4602111199346819826, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 5268679750265738847, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 5325883294991547667, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 5332551384910383202, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 5337815752489611872, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 5385071141609912616, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 6002976308529723901, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 7238280004761517075, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 7795478723922750292, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 7934710922808597685, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 8033951130319568395, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 9060426234451121931, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+  - id: Dng_Arch
+    prefab: {fileID: 919132149155446097, guid: 4fc729a8299911160969218f8a16838d, type: 3}
+    clips: []
+  - id: Dng_BossArena
+    prefab: {fileID: 919132149155446097, guid: 75befb10982f3459eb2f20794df3383b, type: 3}
+    clips: []
+  - id: Dng_Brazier
+    prefab: {fileID: 919132149155446097, guid: fdc5beae5e7e05a6aa845395f58c7e42, type: 3}
+    clips: []
+  - id: Dng_Bridge_Wood
+    prefab: {fileID: 919132149155446097, guid: 8b56a549917d8d97092b95a84f636e09, type: 3}
+    clips: []
+  - id: Dng_Ceiling
+    prefab: {fileID: 919132149155446097, guid: 783d451c63f146c2cbaaea040a6b08b5, type: 3}
+    clips: []
+  - id: Dng_Chest_Big
+    prefab: {fileID: 919132149155446097, guid: 0af989d402bf5c7c4a276d74558910de, type: 3}
+    clips: []
+  - id: Dng_Chest_Small
+    prefab: {fileID: 919132149155446097, guid: 5f6f6d7d90399086aa3618f2871a17e8, type: 3}
+    clips: []
+  - id: Dng_Corner_Pillar
+    prefab: {fileID: 919132149155446097, guid: cbe9f2c30abaeb031881475097b9f1b5, type: 3}
+    clips: []
+  - id: Dng_Door_Bars
+    prefab: {fileID: 919132149155446097, guid: d1f807ee108d5cac08c6f7ee65a660de, type: 3}
+    clips: []
+  - id: Dng_Door_Boss
+    prefab: {fileID: 919132149155446097, guid: acf7de46c84991c89b69ca879ca6e899, type: 3}
+    clips: []
+  - id: Dng_Door_Locked
+    prefab: {fileID: 919132149155446097, guid: c88146781bdd5836da6ab8670762108a, type: 3}
+    clips: []
+  - id: Dng_Door_Wood
+    prefab: {fileID: 919132149155446097, guid: 8d4358b13af73aed6a6c4bb7afe57dcd, type: 3}
+    clips: []
+  - id: Dng_EyeSwitch
+    prefab: {fileID: 919132149155446097, guid: d15429697be1f66dd934a6acb30a8502, type: 3}
+    clips: []
+  - id: Dng_Floor_Roots
+    prefab: {fileID: 919132149155446097, guid: 083b6e42d0b82da81a74c3215646087f, type: 3}
+    clips: []
+  - id: Dng_Floor_Stone
+    prefab: {fileID: 919132149155446097, guid: c4296cee056bd5b2ba4c106ffd477409, type: 3}
+    clips: []
+  - id: Dng_FloorSwitch
+    prefab: {fileID: 919132149155446097, guid: 48be60f0087d32247aba2b967c23128c, type: 3}
+    clips: []
+  - id: Dng_HangingRoots_A
+    prefab: {fileID: 919132149155446097, guid: c8ab340f3dce08ca7b18790582631e19, type: 3}
+    clips: []
+  - id: Dng_HangingRoots_B
+    prefab: {fileID: 919132149155446097, guid: 2496b9c7674f6d7d28f42ab386e6a63a, type: 3}
+    clips: []
+  - id: Dng_Ledge
+    prefab: {fileID: 919132149155446097, guid: 960c9ca465010ec8dbfba3479ecd07fd, type: 3}
+    clips: []
+  - id: Dng_Pillar
+    prefab: {fileID: 919132149155446097, guid: 6e58ebbd76c505757a2c236fc5fdcffa, type: 3}
+    clips: []
+  - id: Dng_Pillar_Roots
+    prefab: {fileID: 919132149155446097, guid: 0fee2408bf92425528cf1653d83ce2c7, type: 3}
+    clips: []
+  - id: Dng_Platform_2m
+    prefab: {fileID: 919132149155446097, guid: 6979c8bede0139f91bc6a25a231e21fa, type: 3}
+    clips: []
+  - id: Dng_Platform_4m
+    prefab: {fileID: 919132149155446097, guid: 163eda021eb8eb723842701d0245429e, type: 3}
+    clips: []
+  - id: Dng_Pot_A
+    prefab: {fileID: 919132149155446097, guid: e32dc140f83e904639868fd4ae6511db, type: 3}
+    clips: []
+  - id: Dng_Pot_B
+    prefab: {fileID: 919132149155446097, guid: 45eee7f5fab6044748d267af66297edc, type: 3}
+    clips: []
+  - id: Dng_PushBlock
+    prefab: {fileID: 919132149155446097, guid: 6a3bbe6e596cf78f4b198880c8f7fdcf, type: 3}
+    clips: []
+  - id: Dng_Ramp
+    prefab: {fileID: 919132149155446097, guid: e841dd6a7326fe575b5722d9527bc665, type: 3}
+    clips: []
+  - id: Dng_RootColumn_A
+    prefab: {fileID: 919132149155446097, guid: 0c9c34564dbc922189cda7953b10ff8a, type: 3}
+    clips: []
+  - id: Dng_RootColumn_B
+    prefab: {fileID: 919132149155446097, guid: 5a0d983db66d2af8b9345b007e827105, type: 3}
+    clips: []
+  - id: Dng_SpikeTrap
+    prefab: {fileID: 919132149155446097, guid: 8b6d68dcde05e045caa6f0efa1536b71, type: 3}
+    clips: []
+  - id: Dng_Stairs
+    prefab: {fileID: 919132149155446097, guid: 200ab5814e78ba61995d8a896bc8e4ba, type: 3}
+    clips: []
+  - id: Dng_Torch_Wall
+    prefab: {fileID: 919132149155446097, guid: 2421e7ce81eb1dac4a3fa0f4a7102b9e, type: 3}
+    clips: []
+  - id: Dng_Wall_Cracked
+    prefab: {fileID: 919132149155446097, guid: 23592174b28bf514584861d04b9b23a0, type: 3}
+    clips: []
+  - id: Dng_Wall_Cracked_Open
+    prefab: {fileID: 919132149155446097, guid: d6270de64fc4e0421b550daf1ad54252, type: 3}
+    clips: []
+  - id: Dng_Wall_Door
+    prefab: {fileID: 919132149155446097, guid: 5c60a59d523687563a1f3fcd09c03934, type: 3}
+    clips: []
+  - id: Dng_Wall_Low
+    prefab: {fileID: 919132149155446097, guid: 2700a88cb7c95be918926b6e329a871e, type: 3}
+    clips: []
+  - id: Dng_Wall_Plain
+    prefab: {fileID: 919132149155446097, guid: 90646fa4935613ce5bfec0fa80180247, type: 3}
+    clips: []
+  - id: Dng_Wall_Plain_B
+    prefab: {fileID: 919132149155446097, guid: eeca9697cf1bd0b4db764ac1bb4e1b83, type: 3}
+    clips: []
+  - id: Dng_Wall_Roots
+    prefab: {fileID: 919132149155446097, guid: b874e1c8c93e16be28acad320f722835, type: 3}
+    clips: []
+  - id: Dng_Wall_Vines
+    prefab: {fileID: 919132149155446097, guid: f913b8c03a3ef2a2490f98512ea5aa2a, type: 3}
+    clips: []
+  - id: Pillar_A
+    prefab: {fileID: 919132149155446097, guid: fdeacd722781f46249e7437db40f58f6, type: 3}
+    clips: []
+  - id: Pillar_Broken_A
+    prefab: {fileID: 919132149155446097, guid: 2310deda5701f33f89219878a0daec7c, type: 3}
+    clips: []
+  - id: Pillar_Broken_B
+    prefab: {fileID: 919132149155446097, guid: 050cfe200c4c85901ae0e86c70d4a947, type: 3}
+    clips: []
+  - id: Ruin_Arch_A
+    prefab: {fileID: 919132149155446097, guid: 48eeb0801855ab7c194b3f17d1d37a7d, type: 3}
+    clips: []
+  - id: Ruin_Arch_B
+    prefab: {fileID: 919132149155446097, guid: 3a69f808e6dcc8592b2b1397c5720979, type: 3}
+    clips: []
+  - id: Ruin_Paving
+    prefab: {fileID: 919132149155446097, guid: 381865b6a36d24892a3421c6bb32eaa7, type: 3}
+    clips: []
+  - id: Ruin_Wall_A
+    prefab: {fileID: 919132149155446097, guid: 4ffeb25ad6e065b26b757a5d2050f1ed, type: 3}
+    clips: []
+  - id: Ruin_Wall_B
+    prefab: {fileID: 919132149155446097, guid: a7501b427e24f0fb79aa8f05f1289e67, type: 3}
+    clips: []
+  - id: Ruin_Wall_C
+    prefab: {fileID: 919132149155446097, guid: d63cfdadbaab20f1e830f3a8c619cf0b, type: 3}
+    clips: []
+  - id: Signpost_Field
+    prefab: {fileID: 919132149155446097, guid: 5b8ec149f7fc1ce9a9a869ce59115b8b, type: 3}
+    clips: []
+  - id: StandingStone_A
+    prefab: {fileID: 919132149155446097, guid: 67f1f9bcd4b85bb5bb81f2302b896031, type: 3}
+    clips: []
+  - id: StandingStone_B
+    prefab: {fileID: 919132149155446097, guid: b0151502fa95947ddbb6adcac55be3b8, type: 3}
+    clips: []
+  - id: StandingStone_C
+    prefab: {fileID: 919132149155446097, guid: 9347d412e95d45cbaa0caa3c699104db, type: 3}
+    clips: []
+  - id: StoneBridge
+    prefab: {fileID: 919132149155446097, guid: bbe56e7fcfd940de6adbc387e179d05c, type: 3}
+    clips: []
+  - id: Waystone
+    prefab: {fileID: 919132149155446097, guid: 28a1bd0081c89f9cc8dc1b453651dadf, type: 3}
+    clips: []
+  - id: Bush_Cuttable_A
+    prefab: {fileID: 919132149155446097, guid: 5e6c1dc681ed878cca7461ac314323d0, type: 3}
+    clips: []
+  - id: Bush_Cuttable_B
+    prefab: {fileID: 919132149155446097, guid: ebd363fee56b0b1e3a6a3e9906b8de50, type: 3}
+    clips: []
+  - id: Bush_Large_A
+    prefab: {fileID: 919132149155446097, guid: ead986b5bd2de0f37afbe5bb7e59182d, type: 3}
+    clips: []
+  - id: Bush_Large_B
+    prefab: {fileID: 919132149155446097, guid: 4f7eb1dc68c6ac48fbe512ac1f4c1d41, type: 3}
+    clips: []
+  - id: Fern_A
+    prefab: {fileID: 919132149155446097, guid: 8d5a7e60ed75e91d4bd3881183584eb8, type: 3}
+    clips: []
+  - id: Fern_B
+    prefab: {fileID: 919132149155446097, guid: 9f83610b289a51399834023c0d3d24c6, type: 3}
+    clips: []
+  - id: Flowers_Bluebell
+    prefab: {fileID: 919132149155446097, guid: 15ff29d68d215f354ad2a0296a0bca8e, type: 3}
+    clips: []
+  - id: Flowers_Daisy
+    prefab: {fileID: 919132149155446097, guid: 592be3218d106a9e580740a23ecd0a7a, type: 3}
+    clips: []
+  - id: Flowers_Lupin
+    prefab: {fileID: 919132149155446097, guid: 8987de04c991c9992b2d510975343f13, type: 3}
+    clips: []
+  - id: Flowers_Poppy
+    prefab: {fileID: 919132149155446097, guid: 944d1fa127e78d369b6b06d593fa226f, type: 3}
+    clips: []
+  - id: Grass_A
+    prefab: {fileID: 919132149155446097, guid: 82e75e268e7be62c2a007ea90ef2f597, type: 3}
+    clips: []
+  - id: Grass_B
+    prefab: {fileID: 919132149155446097, guid: dda020032ca24678c9ac62527b1c685a, type: 3}
+    clips: []
+  - id: Grass_C
+    prefab: {fileID: 919132149155446097, guid: 83362f58e7b766324a525003a21dd13a, type: 3}
+    clips: []
+  - id: Grass_D
+    prefab: {fileID: 919132149155446097, guid: 2dd80e5bb9dad45a3969e7cb7f497a1f, type: 3}
+    clips: []
+  - id: GrassPatch_A
+    prefab: {fileID: 919132149155446097, guid: c09189041f5417882a291f0c7e6ac3d0, type: 3}
+    clips: []
+  - id: GrassPatch_B
+    prefab: {fileID: 919132149155446097, guid: 53e8ced84bc00bf82affc93c8e27f7b2, type: 3}
+    clips: []
+  - id: LilyPads_A
+    prefab: {fileID: 919132149155446097, guid: 49ccb02cdcda1ddcab83699e29ffea93, type: 3}
+    clips: []
+  - id: Mushroom_Brown
+    prefab: {fileID: 919132149155446097, guid: f5bfd55acf592a5ea943fadb29e13b3f, type: 3}
+    clips: []
+  - id: Mushroom_Glow
+    prefab: {fileID: 919132149155446097, guid: 8b48e79be1be28840bf0f4c85a7d367e, type: 3}
+    clips: []
+  - id: Mushroom_Pale
+    prefab: {fileID: 919132149155446097, guid: 5b4d57aaef000f5ffb7a23103868518f, type: 3}
+    clips: []
+  - id: Mushroom_Red
+    prefab: {fileID: 919132149155446097, guid: 84531ccfedd2349869e6add10f2dfa94, type: 3}
+    clips: []
+  - id: Reeds_A
+    prefab: {fileID: 919132149155446097, guid: 8f5c13cbd722c8c24a15ae2eb9725e5d, type: 3}
+    clips: []
+  - id: Reeds_B
+    prefab: {fileID: 919132149155446097, guid: ad629c7e49f6b1aa28a6aca1fff4fe6e, type: 3}
+    clips: []
+  - id: BossKey
+    prefab: {fileID: 919132149155446097, guid: c30cd51367fd076a6a031236fa5652cd, type: 3}
+    clips: []
+  - id: Compass
+    prefab: {fileID: 919132149155446097, guid: 73206a30a56ed032d9441c947585e3eb, type: 3}
+    clips: []
+  - id: Glimmer
+    prefab: {fileID: 919132149155446097, guid: d124abd86ca59c1ce890d6284750ddec, type: 3}
+    clips: []
+  - id: Heart
+    prefab: {fileID: 919132149155446097, guid: 81c1821919b7cba11b02770feed67a6d, type: 3}
+    clips: []
+  - id: HeartContainer
+    prefab: {fileID: 919132149155446097, guid: ef36eb70b60f72ef6b13817b622fd3a5, type: 3}
+    clips: []
+  - id: HeartPiece
+    prefab: {fileID: 919132149155446097, guid: c0bc86ea202dd0f649fcae91d82a3fca, type: 3}
+    clips: []
+  - id: MapScroll
+    prefab: {fileID: 919132149155446097, guid: 4bc2b2441fb77b54cbc886a0670aebb3, type: 3}
+    clips: []
+  - id: SeedBag
+    prefab: {fileID: 919132149155446097, guid: 9356de626eafb78d9b68e3698593d485, type: 3}
+    clips: []
+  - id: SmallKey
+    prefab: {fileID: 919132149155446097, guid: 5cb54c5115f3f621baa74007a0a02b14, type: 3}
+    clips: []
+  - id: Boulder_A
+    prefab: {fileID: 919132149155446097, guid: 22a65a65f59f9a827a53a90bf0db215d, type: 3}
+    clips: []
+  - id: Boulder_B
+    prefab: {fileID: 919132149155446097, guid: 5f92b98a8be5f9fc1af7bcea2b5517ee, type: 3}
+    clips: []
+  - id: Boulder_C
+    prefab: {fileID: 919132149155446097, guid: 80d14df94dafb8aa39ea84f5dccb0fb3, type: 3}
+    clips: []
+  - id: Cliff_A
+    prefab: {fileID: 919132149155446097, guid: 6ead3f406fddb51f8bfcb7beec013d55, type: 3}
+    clips: []
+  - id: Cliff_B
+    prefab: {fileID: 919132149155446097, guid: 874dd6fce0416f0e7a105c5d1be2d581, type: 3}
+    clips: []
+  - id: Cliff_C
+    prefab: {fileID: 919132149155446097, guid: 6d7f239ba92d439e2ae310415b2b8d5e, type: 3}
+    clips: []
+  - id: Cliff_Corner_A
+    prefab: {fileID: 919132149155446097, guid: f956a7bc86ed59486b0187996745519b, type: 3}
+    clips: []
+  - id: Cliff_D
+    prefab: {fileID: 919132149155446097, guid: 6588b51ab84671b8fba21b2db726411c, type: 3}
+    clips: []
+  - id: Rock_Medium_A
+    prefab: {fileID: 919132149155446097, guid: 73b507cbe03437c8da46cc7d5d3c9a5b, type: 3}
+    clips: []
+  - id: Rock_Medium_B
+    prefab: {fileID: 919132149155446097, guid: 4bf9e3b8ee6d34d97a22c192a3bf052d, type: 3}
+    clips: []
+  - id: Rock_Medium_C
+    prefab: {fileID: 919132149155446097, guid: bfd1cedae0a5b9e20ac4a56eab2f683b, type: 3}
+    clips: []
+  - id: Rock_Slab_A
+    prefab: {fileID: 919132149155446097, guid: 4f2284e791c47fa8ba82afebc2e0d6a3, type: 3}
+    clips: []
+  - id: Rock_Slab_B
+    prefab: {fileID: 919132149155446097, guid: 714dd050b27caa535880c7a588172380, type: 3}
+    clips: []
+  - id: Rock_Small_A
+    prefab: {fileID: 919132149155446097, guid: 5f1b4f36f31b4000a99a68ab37133a12, type: 3}
+    clips: []
+  - id: Rock_Small_B
+    prefab: {fileID: 919132149155446097, guid: ba75e17ee3f86b2cb8423fd4feca3e57, type: 3}
+    clips: []
+  - id: Rock_Small_C
+    prefab: {fileID: 919132149155446097, guid: 7fe05506cb2bce6169b1fe2c0f3530aa, type: 3}
+    clips: []
+  - id: RockCluster_A
+    prefab: {fileID: 919132149155446097, guid: 1f2d9e26245f3e1138f6a6bad05364b1, type: 3}
+    clips: []
+  - id: Log_A
+    prefab: {fileID: 919132149155446097, guid: 13e8a6c77d6f958d9b2e937cfc9f9c7d, type: 3}
+    clips: []
+  - id: Log_B
+    prefab: {fileID: 919132149155446097, guid: 10efafff7604208e4bf5220ee35cdb87, type: 3}
+    clips: []
+  - id: Stump_A
+    prefab: {fileID: 919132149155446097, guid: ed63f9052d5446aa5967f48571cdd4ec, type: 3}
+    clips: []
+  - id: Stump_B
+    prefab: {fileID: 919132149155446097, guid: 6ca2dc76839bf0fe29583dccbf55edc6, type: 3}
+    clips: []
+  - id: Tree_Birch_A
+    prefab: {fileID: 919132149155446097, guid: cb9db4264ba6f10f0ba94b0a0d27b5e3, type: 3}
+    clips: []
+  - id: Tree_Field_A
+    prefab: {fileID: 919132149155446097, guid: e9ac1e20cba40a902a035cd08be0de8e, type: 3}
+    clips: []
+  - id: Tree_Giant_A
+    prefab: {fileID: 919132149155446097, guid: 10c9454ed9fdaafeaa6aacbc569e2db4, type: 3}
+    clips: []
+  - id: Tree_Giant_B
+    prefab: {fileID: 919132149155446097, guid: a80c62b0440a9c2b189beac20b4ebe0f, type: 3}
+    clips: []
+  - id: Tree_Oak_A
+    prefab: {fileID: 919132149155446097, guid: 7b844fdcdca10c235afcbfb6e086a94c, type: 3}
+    clips: []
+  - id: Tree_Oak_B
+    prefab: {fileID: 919132149155446097, guid: ad1344bad00406993a2335c2ff5fe9b3, type: 3}
+    clips: []
+  - id: Tree_Oak_C
+    prefab: {fileID: 919132149155446097, guid: 7b9ded1b9a7852a24a8605f9cb74da35, type: 3}
+    clips: []
+  - id: Tree_Pine_A
+    prefab: {fileID: 919132149155446097, guid: f1f39f416eae7e21695beee009387473, type: 3}
+    clips: []
+  - id: Tree_Pine_B
+    prefab: {fileID: 919132149155446097, guid: 0a34b9aefc43607ccbd693cb8622967b, type: 3}
+    clips: []
+  - id: BannerPole
+    prefab: {fileID: 919132149155446097, guid: b6f51b45a1dae4a5cbcaa2632f101c7e, type: 3}
+    clips: []
+  - id: Barrel
+    prefab: {fileID: 919132149155446097, guid: 66055593b2c0c56109d00757ddc515a9, type: 3}
+    clips: []
+  - id: Barrel_Small
+    prefab: {fileID: 919132149155446097, guid: 199f4190cc19fdffaab123a0589159a1, type: 3}
+    clips: []
+  - id: Bench
+    prefab: {fileID: 919132149155446097, guid: 733b3e4b69501b7b187b4cd2d8adf2f9, type: 3}
+    clips: []
+  - id: Bunting_6m
+    prefab: {fileID: 919132149155446097, guid: 458bcf638a69e590db05e2107a91430e, type: 3}
+    clips: []
+  - id: Crate
+    prefab: {fileID: 919132149155446097, guid: de329d338e81fcec4b2171db01ddeadf, type: 3}
+    clips: []
+  - id: Crate_Large
+    prefab: {fileID: 919132149155446097, guid: 30f4297014f1c21b2ad3fa4ba30326f3, type: 3}
+    clips: []
+  - id: Deck_Platform
+    prefab: {fileID: 919132149155446097, guid: 28a8d1aa79e5a1b7bbc3796b3392a589, type: 3}
+    clips: []
+  - id: Deck_Walkway_4m
+    prefab: {fileID: 919132149155446097, guid: 029e55edb9af21776a66b68792bc1313, type: 3}
+    clips: []
+  - id: Fence_2m
+    prefab: {fileID: 919132149155446097, guid: 6c83c504474da70ab88c703814330dc3, type: 3}
+    clips: []
+  - id: Fence_Picket_2m
+    prefab: {fileID: 919132149155446097, guid: 516abed98a8144beb96dab6567dad4be, type: 3}
+    clips: []
+  - id: Footbridge
+    prefab: {fileID: 919132149155446097, guid: 405665b2e99bc10e887a09061309036e, type: 3}
+    clips: []
+  - id: House_Stilt_A
+    prefab: {fileID: 919132149155446097, guid: 6b7b6de7bb1230b74b36c4e9499df9cf, type: 3}
+    clips: []
+  - id: House_Stilt_B
+    prefab: {fileID: 919132149155446097, guid: 6baaf37331b53555e85c9f8acfaf8aaa, type: 3}
+    clips: []
+  - id: House_Stump_A
+    prefab: {fileID: 919132149155446097, guid: 50f980064dbdc4fa68aabf9cf56d9642, type: 3}
+    clips: []
+  - id: House_Stump_B
+    prefab: {fileID: 919132149155446097, guid: 0659db008dc76e9c8b05d5dd22ebce7b, type: 3}
+    clips: []
+  - id: House_Stump_C
+    prefab: {fileID: 919132149155446097, guid: a2b261b5c2c9ce1a9b2c10695336ec44, type: 3}
+    clips: []
+  - id: House_Ysolde
+    prefab: {fileID: 919132149155446097, guid: dff5b6ea0ebb3ab67aea923fc7ca9c4c, type: 3}
+    clips: []
+  - id: Ladder_3m
+    prefab: {fileID: 919132149155446097, guid: fa799a031e653a644869348fc7f60617, type: 3}
+    clips: []
+  - id: Ladder_5m
+    prefab: {fileID: 919132149155446097, guid: 01a980d0e01d041549c9555bd8e1c37c, type: 3}
+    clips: []
+  - id: Lantern_Hanging
+    prefab: {fileID: 919132149155446097, guid: 064cdae8a1cb239d4982890cc3e8777e, type: 3}
+    clips: []
+  - id: LanternPost
+    prefab: {fileID: 919132149155446097, guid: 678d91703e6678b4f89385a46d855011, type: 3}
+    clips: []
+  - id: LaundryLine
+    prefab: {fileID: 919132149155446097, guid: 8e8e618d77d36d8a3affbc324a0d3381, type: 3}
+    clips: []
+  - id: Palisade_4m
+    prefab: {fileID: 919132149155446097, guid: 2ea2d0771fc992e60b24162182601549, type: 3}
+    clips: []
+  - id: Pot_A
+    prefab: {fileID: 919132149155446097, guid: a74751a8ddfb9f8a0b81190bc482deca, type: 3}
+    clips: []
+  - id: Pot_B
+    prefab: {fileID: 919132149155446097, guid: f0f2a7d8a2e6818e18bb070db864a151, type: 3}
+    clips: []
+  - id: Pot_C
+    prefab: {fileID: 919132149155446097, guid: 07114494c4f46026ebc5ff7345a6610f, type: 3}
+    clips: []
+  - id: RopeBridge_6m
+    prefab: {fileID: 919132149155446097, guid: 7ba20b992ea6c99c381cf44045f48474, type: 3}
+    clips: []
+  - id: Shop_Pell
+    prefab: {fileID: 919132149155446097, guid: 89035bf56fa845576881b6f0094cc5a0, type: 3}
+    clips: []
+  - id: Signpost
+    prefab: {fileID: 919132149155446097, guid: 3b40b9cfce2294d2ba2a3ba792197269, type: 3}
+    clips: []
+  - id: Table
+    prefab: {fileID: 919132149155446097, guid: 2c1adb2bb3ba786dabde6c1327c92cb9, type: 3}
+    clips: []
+  - id: TrainingDummy
+    prefab: {fileID: 919132149155446097, guid: 97d8e24c4b83b1f209ba6b928938816a, type: 3}
+    clips: []
+  - id: VillageGate
+    prefab: {fileID: 919132149155446097, guid: 7679de61693d5c0e5bc01bc783447de1, type: 3}
+    clips: []
+  - id: WaterWheel
+    prefab: {fileID: 919132149155446097, guid: a2ebbf460488c6aac9bea4e59a2981af, type: 3}
+    clips: []
+  - id: Well
+    prefab: {fileID: 919132149155446097, guid: e296ba34397cb4d8da9c654841e85eab, type: 3}
+    clips: []
+  - id: Woodpile
+    prefab: {fileID: 919132149155446097, guid: f726f12a0fe5bb17b88e09343cb5395d, type: 3}
+    clips: []
+  - id: Warden_Rubble_A
+    prefab: {fileID: 919132149155446097, guid: e7e33f616c8fe5b3c85b2a15d5244946, type: 3}
+    clips: []
+  - id: Warden_Rubble_B
+    prefab: {fileID: 919132149155446097, guid: f708b1be21dcf4722a2150365323545a, type: 3}
+    clips: []
+  - id: Warden_Statue
+    prefab: {fileID: 919132149155446097, guid: a964a62989e241bca95afc08cebf79c0, type: 3}
+    clips: []
+  sounds:
+  - id: amb_brook
+    clip: {fileID: 8300000, guid: 3a959eec4413ab970a64d7c73b328101, type: 3}
+  - id: amb_dungeon
+    clip: {fileID: 8300000, guid: 25448b49097702c32b878faa563dc2b7, type: 3}
+  - id: amb_field_day
+    clip: {fileID: 8300000, guid: 68290ed2d5cf3421f8f231b733c69b66, type: 3}
+  - id: amb_field_night
+    clip: {fileID: 8300000, guid: 0c6b4ef457a084244a837c0ab7002bd0, type: 3}
+  - id: amb_forest_day
+    clip: {fileID: 8300000, guid: bb5ea876d9053956396480cf1b034216, type: 3}
+  - id: amb_wind_grove
+    clip: {fileID: 8300000, guid: 316a3b150030b5ea684f9d0149fe8305, type: 3}
+  - id: boss
+    clip: {fileID: 8300000, guid: 33ee52302d752ccd89da26a909273b11, type: 3}
+  - id: greenreach_day
+    clip: {fileID: 8300000, guid: e0ca7a48a34364e7ca5cfee4d7fb1f17, type: 3}
+  - id: greenreach_night
+    clip: {fileID: 8300000, guid: 19aaf88ce50b72783b7c5d7b36c832b4, type: 3}
+  - id: jingle_boss_defeated
+    clip: {fileID: 8300000, guid: 4bc7d4ef3668254458933ad5646e4ba0, type: 3}
+  - id: jingle_chest_open
+    clip: {fileID: 8300000, guid: 873998f947f783f478c071b057d5c36a, type: 3}
+  - id: jingle_door_unlock
+    clip: {fileID: 8300000, guid: 9980df57d8a12b9f882427a46c961ee0, type: 3}
+  - id: jingle_game_over
+    clip: {fileID: 8300000, guid: 34115c394c71acaf7986072264a9ad72, type: 3}
+  - id: jingle_heart_container
+    clip: {fileID: 8300000, guid: 7f8de2c918880f6389a6567981ade946, type: 3}
+  - id: jingle_item_get
+    clip: {fileID: 8300000, guid: c1f5d9e8eca7b9c3fa2e2108fe6aec21, type: 3}
+  - id: jingle_puzzle_solved
+    clip: {fileID: 8300000, guid: 51e7fc678073561919ab7768ead89e1e, type: 3}
+  - id: jingle_secret
+    clip: {fileID: 8300000, guid: 0587bdce4bfceb45082502f67f62902c, type: 3}
+  - id: jingle_small_item
+    clip: {fileID: 8300000, guid: e1fd725f16d66475b97899a31a02c21b, type: 3}
+  - id: jingle_song_learned
+    clip: {fileID: 8300000, guid: 5b6c83a76f1817e1cb87228e1746bd83, type: 3}
+  - id: miniboss
+    clip: {fileID: 8300000, guid: 3e25bcd3f4ee973f5919afc786b4756f, type: 3}
+  - id: mossbrook
+    clip: {fileID: 8300000, guid: 1b00a648bff56861f80289de169238e0, type: 3}
+  - id: pipe_note_a
+    clip: {fileID: 8300000, guid: 88fc83ad3ba256ef8a7f3d2d2740c05c, type: 3}
+  - id: pipe_note_down
+    clip: {fileID: 8300000, guid: 4d7d459dffe43be06b0969342632c16e, type: 3}
+  - id: pipe_note_left
+    clip: {fileID: 8300000, guid: 202a9899a73c9dd0793ff3af108df3df, type: 3}
+  - id: pipe_note_right
+    clip: {fileID: 8300000, guid: 61ce2792158337ae389c1dfe86bfd2ce, type: 3}
+  - id: pipe_note_up
+    clip: {fileID: 8300000, guid: 7a8a1825613a3412cade9b04868acc3c, type: 3}
+  - id: rootdeep
+    clip: {fileID: 8300000, guid: 624e75c99afb030ae82fb6f23e092498, type: 3}
+  - id: shop
+    clip: {fileID: 8300000, guid: b034c619ffccb5da8b695850b2195c94, type: 3}
+  - id: song_dawn
+    clip: {fileID: 8300000, guid: 933271aa52c0fff8690607ff35238226, type: 3}
+  - id: song_warden_lullaby
+    clip: {fileID: 8300000, guid: 4cbd53173ef6cd60eb9c6da7d96df495, type: 3}
+  - id: title
+    clip: {fileID: 8300000, guid: b8dcb7680d90d3360b3ae6faef372b88, type: 3}
+  - id: warden_grove
+    clip: {fileID: 8300000, guid: 6f0edf0d0b0050b538b5ca18b05ea9a9, type: 3}
+  - id: barkknight_clank_1
+    clip: {fileID: 8300000, guid: bf5f1a72a8e7e7792af000d65c7dc722, type: 3}
+  - id: barkknight_clank_2
+    clip: {fileID: 8300000, guid: c50fa5a03b554be689e30a3061306a7c, type: 3}
+  - id: bars_open
+    clip: {fileID: 8300000, guid: ea3d3aa14840676dca2b624ddc5af632, type: 3}
+  - id: block_push_loop
+    clip: {fileID: 8300000, guid: dac355727ee416145b52130a3fdbe2ef, type: 3}
+  - id: boss_die
+    clip: {fileID: 8300000, guid: fc640107c582d4b3d8cba7214da50399, type: 3}
+  - id: boss_hit_1
+    clip: {fileID: 8300000, guid: 30154eb6beb99b93580d6eef7b3db15e, type: 3}
+  - id: boss_hit_2
+    clip: {fileID: 8300000, guid: e5aee3ca1fa5da959bdc10195823cbaa, type: 3}
+  - id: boss_roar
+    clip: {fileID: 8300000, guid: 6915b81f487e2c2c0a0973d5999a4561, type: 3}
+  - id: bush_cut_1
+    clip: {fileID: 8300000, guid: 42d48fdb8d363d862bc40898a342b2a3, type: 3}
+  - id: bush_cut_2
+    clip: {fileID: 8300000, guid: 63fd5c545f9bbf6b484979d387d6efe5, type: 3}
+  - id: chest_big_open
+    clip: {fileID: 8300000, guid: ef539a53fa616fe518e904fdcfdb8727, type: 3}
+  - id: chest_small_open
+    clip: {fileID: 8300000, guid: 880720e098c5fa0eb8062cb321da2ec8, type: 3}
+  - id: door_slide
+    clip: {fileID: 8300000, guid: 63a0971948748ab028ab4432549075ab, type: 3}
+  - id: door_unlock
+    clip: {fileID: 8300000, guid: 38c8623e4036bfaa3b8496caa11667ea, type: 3}
+  - id: duskwing_flap_1
+    clip: {fileID: 8300000, guid: 3c2a3e978bd01780592f9bee9e02ad3f, type: 3}
+  - id: duskwing_flap_2
+    clip: {fileID: 8300000, guid: be17b479772b7d71287cbd6381474241, type: 3}
+  - id: duskwing_screech_1
+    clip: {fileID: 8300000, guid: e5b9c28d62ec2c27ba6fbca9e15d87da, type: 3}
+  - id: duskwing_screech_2
+    clip: {fileID: 8300000, guid: 48d52311a7215e5738ecc50b3bd27ebd, type: 3}
+  - id: enemy_die_1
+    clip: {fileID: 8300000, guid: 6359ab8599a21950eb4dfe35501e781b, type: 3}
+  - id: enemy_die_2
+    clip: {fileID: 8300000, guid: 621c81d3ef1e151be8f903c94cac1321, type: 3}
+  - id: enemy_hit_1
+    clip: {fileID: 8300000, guid: 5582bd9e18a7bb7d7934f6fc4d7d4935, type: 3}
+  - id: enemy_hit_2
+    clip: {fileID: 8300000, guid: 374cd3367e5de5f60a45c9ad012134f2, type: 3}
+  - id: enemy_hit_3
+    clip: {fileID: 8300000, guid: 7d550d2a78d58bb34853bb301b47f543, type: 3}
+  - id: eye_switch_hit
+    clip: {fileID: 8300000, guid: 001e1041262dcade68bc767372bc258f, type: 3}
+  - id: fen_hey
+    clip: {fileID: 8300000, guid: ccc3043e40dd4f867a016c16b84e3af0, type: 3}
+  - id: fen_listen
+    clip: {fileID: 8300000, guid: fef17edeaa3e533238a812270ffb6b26, type: 3}
+  - id: fen_watch_out
+    clip: {fileID: 8300000, guid: e2ccb77b8d14fdb32b1a4d547cfda429, type: 3}
+  - id: glimmer_pickup_1
+    clip: {fileID: 8300000, guid: c1b693bf224292a34abc01ad683806e1, type: 3}
+  - id: glimmer_pickup_2
+    clip: {fileID: 8300000, guid: dda613e2d035a4d5bacf95105b33f3b1, type: 3}
+  - id: glimmer_pickup_big
+    clip: {fileID: 8300000, guid: d85ddfeb46b2021bf85225f7b83121d9, type: 3}
+  - id: grass_cut_1
+    clip: {fileID: 8300000, guid: 91ce31dc4d588dd7dbfae4394d87dce9, type: 3}
+  - id: grass_cut_2
+    clip: {fileID: 8300000, guid: 03c3ceccc56f3a5729a807390bb4e866, type: 3}
+  - id: grass_cut_3
+    clip: {fileID: 8300000, guid: de6fe2bc2c8e551a0a0c466b79ec3a2a, type: 3}
+  - id: heart_pickup
+    clip: {fileID: 8300000, guid: 0bdd68e1a553b9019a29e608543250c3, type: 3}
+  - id: hero_attack_1
+    clip: {fileID: 8300000, guid: 82216441f14cebddb9ef1b923afebbc3, type: 3}
+  - id: hero_attack_2
+    clip: {fileID: 8300000, guid: e4d6848146ccdf336abac15911889367, type: 3}
+  - id: hero_attack_3
+    clip: {fileID: 8300000, guid: 589b04d25aec300f89800308fc163fa3, type: 3}
+  - id: hero_fall
+    clip: {fileID: 8300000, guid: 58b77521c89efccf58849bcf443b5ed5, type: 3}
+  - id: hero_hurt_1
+    clip: {fileID: 8300000, guid: e2067c4f3b477c77ea3e80148d707013, type: 3}
+  - id: hero_hurt_2
+    clip: {fileID: 8300000, guid: 6c7de0ef8564022b1a2d734b83a370db, type: 3}
+  - id: hero_hurt_3
+    clip: {fileID: 8300000, guid: 9ba7f3530c8ed958880853f8c2db76b0, type: 3}
+  - id: jump
+    clip: {fileID: 8300000, guid: b44e345cbcfc2ffadbf24ec809d6c5ab, type: 3}
+  - id: key_pickup
+    clip: {fileID: 8300000, guid: c27a7e06c60b2595cb7e464fd842d0da, type: 3}
+  - id: land_1
+    clip: {fileID: 8300000, guid: 7c82e80fa67339c33886f1fe1a012fb2, type: 3}
+  - id: land_2
+    clip: {fileID: 8300000, guid: 80dcbbaa257963f078db97b1191d5b0a, type: 3}
+  - id: low_health_beep
+    clip: {fileID: 8300000, guid: 20b9214d5da052f63b11069b7166757b, type: 3}
+  - id: podspitter_spit_1
+    clip: {fileID: 8300000, guid: 4713dd7f8fef9e0bf9e8fb9016634d50, type: 3}
+  - id: podspitter_spit_2
+    clip: {fileID: 8300000, guid: e31fc9b1b82dd74eda373411a982085b, type: 3}
+  - id: pot_break_1
+    clip: {fileID: 8300000, guid: 51a296949304a834ebf8c5947fabc2df, type: 3}
+  - id: pot_break_2
+    clip: {fileID: 8300000, guid: 5ce151df6d20f8ce68143014350b069d, type: 3}
+  - id: roll_1
+    clip: {fileID: 8300000, guid: c8e76dc82744bd81e993f83449bf1bf9, type: 3}
+  - id: roll_2
+    clip: {fileID: 8300000, guid: 0f4dca0a34ce692668a6fe8549752984, type: 3}
+  - id: save
+    clip: {fileID: 8300000, guid: 2210f5e8e501e7b5dacf0e8725a2412a, type: 3}
+  - id: seed_hit_1
+    clip: {fileID: 8300000, guid: 3297434db1f736f7e85ed1005a918530, type: 3}
+  - id: seed_hit_2
+    clip: {fileID: 8300000, guid: c8582d47aa7bd2014b715fffe1ca3ac3, type: 3}
+  - id: seed_shot_1
+    clip: {fileID: 8300000, guid: 3e0bdbcd93cd051a0913946fb50bba7d, type: 3}
+  - id: seed_shot_2
+    clip: {fileID: 8300000, guid: 5e830a6ec118631cb9fee4e71a1ade4f, type: 3}
+  - id: shield_block_1
+    clip: {fileID: 8300000, guid: 9c8cd6319d5962661ba9b1f6a9ed266f, type: 3}
+  - id: shield_block_2
+    clip: {fileID: 8300000, guid: f1b643b8dffaee9d3ae659a656bf3ea8, type: 3}
+  - id: shield_block_3
+    clip: {fileID: 8300000, guid: 5b517a2ab57da9e0d904bbfcc12b61a5, type: 3}
+  - id: shield_raise_1
+    clip: {fileID: 8300000, guid: 65e0680c2193e7818ab22dd0c1efbb2e, type: 3}
+  - id: shield_raise_2
+    clip: {fileID: 8300000, guid: 3a8afb21f45b0ebf0bc41f76c45178a5, type: 3}
+  - id: sling_draw
+    clip: {fileID: 8300000, guid: f045295bf35c62b47a49f56a5d8d014c, type: 3}
+  - id: snapvine_snap_1
+    clip: {fileID: 8300000, guid: 47ed503e610f77e9391b3d4cc6f07468, type: 3}
+  - id: snapvine_snap_2
+    clip: {fileID: 8300000, guid: ea79c7b47992aaa68b45aa33ec1082d8, type: 3}
+  - id: spin_attack
+    clip: {fileID: 8300000, guid: 22636422c654b9913bdd5f872d58e15b, type: 3}
+  - id: step_grass_1
+    clip: {fileID: 8300000, guid: 5724af6a3e3c98564a49143bbc7a032f, type: 3}
+  - id: step_grass_2
+    clip: {fileID: 8300000, guid: 21abda68ff7e01dad84ad4210f754356, type: 3}
+  - id: step_grass_3
+    clip: {fileID: 8300000, guid: e6c02ae8a5d27a4af8c91bbdedbddfc1, type: 3}
+  - id: step_grass_4
+    clip: {fileID: 8300000, guid: 35562a280a542ff15b7f0f84ed6f12ab, type: 3}
+  - id: step_stone_1
+    clip: {fileID: 8300000, guid: 434983b26bb0a66a1990ce964f59eccd, type: 3}
+  - id: step_stone_2
+    clip: {fileID: 8300000, guid: d6328b33719a975c8a494dcc379dd146, type: 3}
+  - id: step_stone_3
+    clip: {fileID: 8300000, guid: 6dd3c46991f057e9badb866f4d4343c7, type: 3}
+  - id: step_stone_4
+    clip: {fileID: 8300000, guid: 904116b8bbfca5dbe9cb86e035bb723d, type: 3}
+  - id: step_wood_1
+    clip: {fileID: 8300000, guid: 26c356052c6092b35b3cce078531ffe9, type: 3}
+  - id: step_wood_2
+    clip: {fileID: 8300000, guid: 9caa007edffbc649ea33f8284f59c84e, type: 3}
+  - id: step_wood_3
+    clip: {fileID: 8300000, guid: e4d38360329fa57f5a2b7bc02f5a41c8, type: 3}
+  - id: step_wood_4
+    clip: {fileID: 8300000, guid: 37b210b41d052bb6895e12adb10f333f, type: 3}
+  - id: swing_1
+    clip: {fileID: 8300000, guid: db70b21b19df6e840bcde3d94a451e1f, type: 3}
+  - id: swing_2
+    clip: {fileID: 8300000, guid: ac3be181d2fcb676ca04fdc07e17067f, type: 3}
+  - id: swing_3
+    clip: {fileID: 8300000, guid: 22c0d0a19eab62321844a05de08f1112, type: 3}
+  - id: swing_heavy
+    clip: {fileID: 8300000, guid: 21c8f03586588e5489be542c65aaa3c6, type: 3}
+  - id: switch_press
+    clip: {fileID: 8300000, guid: fd4da734d1ad8b249b0ec4fac578d961, type: 3}
+  - id: sword_hit_flesh_1
+    clip: {fileID: 8300000, guid: c7574d3892f38370f9c5bbfc3d586e53, type: 3}
+  - id: sword_hit_flesh_2
+    clip: {fileID: 8300000, guid: 68969b51f6ddeb3d3a830f6c3b5f937c, type: 3}
+  - id: sword_hit_flesh_3
+    clip: {fileID: 8300000, guid: b8142191362b26c3ca0a01b70d65c837, type: 3}
+  - id: sword_hit_stone_1
+    clip: {fileID: 8300000, guid: 33f5918f9fb11c1dda2dc2f2e8b370e3, type: 3}
+  - id: sword_hit_stone_2
+    clip: {fileID: 8300000, guid: abb15dc0a07d215dfb8c4ec962b483b9, type: 3}
+  - id: sword_hit_stone_3
+    clip: {fileID: 8300000, guid: 03b949f3f41bd7c7f892066ce1b285f9, type: 3}
+  - id: sword_hit_wood_1
+    clip: {fileID: 8300000, guid: ede6e8409c058e59aaf33025f2eed5c0, type: 3}
+  - id: sword_hit_wood_2
+    clip: {fileID: 8300000, guid: 4e982db7f40fb6ca7847ed7e542d1140, type: 3}
+  - id: sword_hit_wood_3
+    clip: {fileID: 8300000, guid: a86e36be12a997815aba31c0853da168, type: 3}
+  - id: text_blip
+    clip: {fileID: 8300000, guid: 7a229b2734615c6adb9cc1735dc5cc76, type: 3}
+  - id: text_next
+    clip: {fileID: 8300000, guid: 196ebdcd74482225f98f4a38a063b868, type: 3}
+  - id: torch_ignite
+    clip: {fileID: 8300000, guid: 427a765837b0123c88573e768d42708b, type: 3}
+  - id: torch_loop
+    clip: {fileID: 8300000, guid: b7ae1e00783005bc0966567b045b5c63, type: 3}
+  - id: twigling_rattle_1
+    clip: {fileID: 8300000, guid: 1d3387932434f727bbaf2bee85d36c5f, type: 3}
+  - id: twigling_rattle_2
+    clip: {fileID: 8300000, guid: a8e78dd002945358f9a1d2cfff4d5c83, type: 3}
+  - id: ui_back
+    clip: {fileID: 8300000, guid: 341d726feeaf479ddb8fb1d4d8fbf6b5, type: 3}
+  - id: ui_close_menu
+    clip: {fileID: 8300000, guid: a60da039f6be7dde8ba399f71917c295, type: 3}
+  - id: ui_move
+    clip: {fileID: 8300000, guid: e53706c9e2f7ebecbb4d0487b528ad24, type: 3}
+  - id: ui_open_menu
+    clip: {fileID: 8300000, guid: dd3ffbddb40a5c0e4a15a5e9ea0d4080, type: 3}
+  - id: ui_select
+    clip: {fileID: 8300000, guid: 86be70a2b91dd07efad609ba3195f358, type: 3}
+  - id: water_splash_1
+    clip: {fileID: 8300000, guid: 77eb6709be42e791eb9cda13959f52e4, type: 3}
+  - id: water_splash_2
+    clip: {fileID: 8300000, guid: ce3758b6b0b54338aa29b8cd317550db, type: 3}
+  - id: voice_bram_1
+    clip: {fileID: 8300000, guid: 900263cc1a5a225848d81eaa591d6014, type: 3}
+  - id: voice_bram_2
+    clip: {fileID: 8300000, guid: 4d78d4c315222dca2a719fa0155e40d7, type: 3}
+  - id: voice_bram_3
+    clip: {fileID: 8300000, guid: 20eb72d2d51dad013a29e52d4dbca288, type: 3}
+  - id: voice_bram_4
+    clip: {fileID: 8300000, guid: d73ade89409db7e52a396987f438c36a, type: 3}
+  - id: voice_bram_5
+    clip: {fileID: 8300000, guid: eba2f33542a6c03d4aaf9cf19642dad5, type: 3}
+  - id: voice_bram_6
+    clip: {fileID: 8300000, guid: 8bf9d67fb36908745bc58c719ccb2732, type: 3}
+  - id: voice_bram_7
+    clip: {fileID: 8300000, guid: 0477978ba3f1b0bfa9dd77ea968a5581, type: 3}
+  - id: voice_bram_8
+    clip: {fileID: 8300000, guid: 45f15eb6ddf24b8cc90af38d2dd4c9d6, type: 3}
+  - id: voice_kit_1
+    clip: {fileID: 8300000, guid: a80e0ce2848e36748bd9b7268feb60de, type: 3}
+  - id: voice_kit_2
+    clip: {fileID: 8300000, guid: 267dbe4cf16429c98ae9ab229b5139af, type: 3}
+  - id: voice_kit_3
+    clip: {fileID: 8300000, guid: e4d995064ed85fe6c871a4891e7e61af, type: 3}
+  - id: voice_kit_4
+    clip: {fileID: 8300000, guid: 006a906588b915499b80f6c5a75cb011, type: 3}
+  - id: voice_kit_5
+    clip: {fileID: 8300000, guid: df8592a0bef0cb21585e0b63c36dfd97, type: 3}
+  - id: voice_kit_6
+    clip: {fileID: 8300000, guid: a47817938d4104bc8bc5d6a7fbb048df, type: 3}
+  - id: voice_kit_7
+    clip: {fileID: 8300000, guid: 2988a784193b7538f95bdc39aad89ce4, type: 3}
+  - id: voice_kit_8
+    clip: {fileID: 8300000, guid: 9f2ab62de184e9cef997102186207a01, type: 3}
+  - id: voice_lia_1
+    clip: {fileID: 8300000, guid: fe6145f93a364918f8936489d6cdad0b, type: 3}
+  - id: voice_lia_2
+    clip: {fileID: 8300000, guid: 7f7460f8fc4adada4bc78840c31f7d26, type: 3}
+  - id: voice_lia_3
+    clip: {fileID: 8300000, guid: e6b335fd797781f1c93c43857f787b58, type: 3}
+  - id: voice_lia_4
+    clip: {fileID: 8300000, guid: 4645973c357210f1c8d25d1eeb68468d, type: 3}
+  - id: voice_lia_5
+    clip: {fileID: 8300000, guid: 2a337b1d87daa97ca874d6f8fa170c37, type: 3}
+  - id: voice_lia_6
+    clip: {fileID: 8300000, guid: 656728b1339e169028ea5dceeb7f8ec9, type: 3}
+  - id: voice_lia_7
+    clip: {fileID: 8300000, guid: 3b210d49b695ef298845e13d2dc10980, type: 3}
+  - id: voice_lia_8
+    clip: {fileID: 8300000, guid: 9f2d1cc1b05e49c75804b0d5a71b5f5d, type: 3}
+  - id: voice_pell_1
+    clip: {fileID: 8300000, guid: 727e1b7c76ef6dc109a9edb107688d36, type: 3}
+  - id: voice_pell_2
+    clip: {fileID: 8300000, guid: 3fdd81b213b369089af377f61bfdb38c, type: 3}
+  - id: voice_pell_3
+    clip: {fileID: 8300000, guid: 0047125262c8f5413b77702c55ef7d4d, type: 3}
+  - id: voice_pell_4
+    clip: {fileID: 8300000, guid: bb1187afe6c8ea217a9dfebe957b1a08, type: 3}
+  - id: voice_pell_5
+    clip: {fileID: 8300000, guid: f3b9e6ab0edb5ccdeb1667946bc00e4c, type: 3}
+  - id: voice_pell_6
+    clip: {fileID: 8300000, guid: 670c99a0876524bffb3a3c10d0a9285c, type: 3}
+  - id: voice_pell_7
+    clip: {fileID: 8300000, guid: bb86cd10e6f04c8e2939204fd6d21852, type: 3}
+  - id: voice_pell_8
+    clip: {fileID: 8300000, guid: 6d00af7c838dd8f089047ffee02f133c, type: 3}
+  - id: voice_tamsin_1
+    clip: {fileID: 8300000, guid: e06aad4d5b8e7f5b39f8350e5d0bebca, type: 3}
+  - id: voice_tamsin_2
+    clip: {fileID: 8300000, guid: a99955da5ce7de7acb458bbd6cf69d28, type: 3}
+  - id: voice_tamsin_3
+    clip: {fileID: 8300000, guid: e4fa14385b2f69f4f84549654c6aa7f1, type: 3}
+  - id: voice_tamsin_4
+    clip: {fileID: 8300000, guid: ab14fc19c6a043969ab10fd9512c6775, type: 3}
+  - id: voice_tamsin_5
+    clip: {fileID: 8300000, guid: 0db9f5cbd5181f57993f3c86e32f4498, type: 3}
+  - id: voice_tamsin_6
+    clip: {fileID: 8300000, guid: dd97589c9d2f7803ba699a7426942d9e, type: 3}
+  - id: voice_tamsin_7
+    clip: {fileID: 8300000, guid: 41e8b7b0894a56401b6727f04a7b0947, type: 3}
+  - id: voice_tamsin_8
+    clip: {fileID: 8300000, guid: c0c9c43a99da42a829389761eab35a7e, type: 3}
+  - id: voice_ysolde_1
+    clip: {fileID: 8300000, guid: aa77ec02f4e592f8baf30955cb6062b9, type: 3}
+  - id: voice_ysolde_2
+    clip: {fileID: 8300000, guid: 5514608cc35a81d039ca3a9dd724b127, type: 3}
+  - id: voice_ysolde_3
+    clip: {fileID: 8300000, guid: 289ade886ecc41043833314869183bc2, type: 3}
+  - id: voice_ysolde_4
+    clip: {fileID: 8300000, guid: b3c97f9cf1a026f2b99a2f232e12df28, type: 3}
+  - id: voice_ysolde_5
+    clip: {fileID: 8300000, guid: 2c36e97fcddb398c4af6e8f6681a7140, type: 3}
+  - id: voice_ysolde_6
+    clip: {fileID: 8300000, guid: 5b2539006227bb55ab4c459474746f0f, type: 3}
+  - id: voice_ysolde_7
+    clip: {fileID: 8300000, guid: 615aa6a6f30cec4e88fb65b0a9d08d94, type: 3}
+  - id: voice_ysolde_8
+    clip: {fileID: 8300000, guid: 2a355a6717aa8f4e991eeea53c383d3d, type: 3}
+  sprites:
+  - id: UI_Btn_A
+    sprite: {fileID: 21300000, guid: 6f5d6c17586c82ce68226212db542617, type: 3}
+  - id: UI_Btn_B
+    sprite: {fileID: 21300000, guid: 2074c4630a3bafc9ba68edc80e572ffe, type: 3}
+  - id: UI_Btn_Back
+    sprite: {fileID: 21300000, guid: b4b42dbb2288cf2f885a96a801c9846f, type: 3}
+  - id: UI_Btn_DPad
+    sprite: {fileID: 21300000, guid: 18919efd6c72249c38c92ce071928dcb, type: 3}
+  - id: UI_Btn_LB
+    sprite: {fileID: 21300000, guid: c1a0a6b20a46ec3fe9ad0f9e626cd149, type: 3}
+  - id: UI_Btn_LStick
+    sprite: {fileID: 21300000, guid: 3540c5fec76973f6ea59c7001ff4a2a7, type: 3}
+  - id: UI_Btn_LT
+    sprite: {fileID: 21300000, guid: b72ab557ade5c06a09a7d3241a0e04a6, type: 3}
+  - id: UI_Btn_RB
+    sprite: {fileID: 21300000, guid: 8efd0a2c8e3be960192acdfa3aa14f2c, type: 3}
+  - id: UI_Btn_RStick
+    sprite: {fileID: 21300000, guid: a82cf660c503d95f498cb1fb69cf85dd, type: 3}
+  - id: UI_Btn_RT
+    sprite: {fileID: 21300000, guid: 52e0b55a205d859b597f468d34c12c2c, type: 3}
+  - id: UI_Btn_Start
+    sprite: {fileID: 21300000, guid: 818059fbd2a2a10c4a5bd3f34469fcde, type: 3}
+  - id: UI_Btn_X
+    sprite: {fileID: 21300000, guid: d269d0af300875be89a971938c65bf8a, type: 3}
+  - id: UI_Btn_Y
+    sprite: {fileID: 21300000, guid: 40101de3549c1d96db9539ce17f1cae9, type: 3}
+  - id: UI_Heart_1Q
+    sprite: {fileID: 21300000, guid: 80d3a607b56bfb343aea4c167b2d813f, type: 3}
+  - id: UI_Heart_3Q
+    sprite: {fileID: 21300000, guid: 1a33bb2d3ca480c679449f82516a14d1, type: 3}
+  - id: UI_Heart_Empty
+    sprite: {fileID: 21300000, guid: 728bc661b76bc183392912adc06f04ac, type: 3}
+  - id: UI_Heart_Full
+    sprite: {fileID: 21300000, guid: 3e2ce99b5c41ce46181a982bac1d4bf7, type: 3}
+  - id: UI_Heart_Half
+    sprite: {fileID: 21300000, guid: 50d827032fdfc343d93d24bcef171a21, type: 3}
+  - id: UI_Icon_Glimmer
+    sprite: {fileID: 21300000, guid: cd0ce19ed743db77e8b479b3cd19de3d, type: 3}
+  - id: UI_Icon_Key
+    sprite: {fileID: 21300000, guid: d53baecc1686a6259929023d05a9cfc6, type: 3}
+  - id: UI_Item_BossKey
+    sprite: {fileID: 21300000, guid: a6470eba2f362ec199fe0f9581a0db4f, type: 3}
+  - id: UI_Item_Compass
+    sprite: {fileID: 21300000, guid: 1c3765c5a4674a35085d4fd8ca3e5019, type: 3}
+  - id: UI_Item_EmberBranch
+    sprite: {fileID: 21300000, guid: 632422e7e9d744e0383f5352acc639b9, type: 3}
+  - id: UI_Item_HeartContainer
+    sprite: {fileID: 21300000, guid: c7ebcc7f695894ad7badc605c8919905, type: 3}
+  - id: UI_Item_HeartPiece
+    sprite: {fileID: 21300000, guid: db27432c85a37c4559dee42696dc38af, type: 3}
+  - id: UI_Item_Map
+    sprite: {fileID: 21300000, guid: e19e34b94d51b36f38e6e03ee0f12070, type: 3}
+  - id: UI_Item_Pipe
+    sprite: {fileID: 21300000, guid: 9ed0d8389fd363daaa42cdd3076b13a2, type: 3}
+  - id: UI_Item_Seeds
+    sprite: {fileID: 21300000, guid: a941831c1b02dfdd096b8d10da20df6a, type: 3}
+  - id: UI_Item_Shield
+    sprite: {fileID: 21300000, guid: c2e4067a9da0ca39a8046075d68c0a91, type: 3}
+  - id: UI_Item_Sling
+    sprite: {fileID: 21300000, guid: b54f41cb2cbdd1f4bb6cc7a29f080853, type: 3}
+  - id: UI_Item_SmallKey
+    sprite: {fileID: 21300000, guid: e3c1d2e22f11f4f8eb15cc346b69a727, type: 3}
+  - id: UI_Item_Sword
+    sprite: {fileID: 21300000, guid: b28b0f436cff7c3c1a101a2e5a4f8c44, type: 3}
+  - id: UI_Logo_Elderglen
+    sprite: {fileID: 21300000, guid: 874603454d4b0f333b05d8bb67e00854, type: 3}
+  - id: UI_Panel_Dialogue
+    sprite: {fileID: 21300000, guid: d493353f6fafe28e6bb0a7b358ff0b15, type: 3}
+  - id: UI_Panel_Parchment
+    sprite: {fileID: 21300000, guid: fad334b3b798524a2b109ef4d5393799, type: 3}
+  - id: UI_Panel_Small
+    sprite: {fileID: 21300000, guid: 99b6ffbbcc349133c8238f43576a4113, type: 3}
+  materials:
+  - id: Bark
+    material: {fileID: 2100000, guid: ffc665c40021400eeaf95aa4cc5a8548, type: 2}
+  - id: BlockRune
+    material: {fileID: 2100000, guid: 590b1c50e5d38b22c826d6f7c4d8704b, type: 2}
+  - id: Brass
+    material: {fileID: 2100000, guid: 689deca05c4a776dfb65396b1de0fd8b, type: 2}
+  - id: BushLeaves
+    material: {fileID: 2100000, guid: 5b3445ca196a688ee920cc9d27650420, type: 2}
+  - id: ChestBlue
+    material: {fileID: 2100000, guid: 8fdfe5ccea2c88606b1887293c9bd95f, type: 2}
+  - id: Clay
+    material: {fileID: 2100000, guid: 54484be64f2b564e8aa4a062fc722103, type: 2}
+  - id: Cloth
+    material: {fileID: 2100000, guid: d8ef3325da6e4b7e093abb15821494e8, type: 2}
+  - id: Door
+    material: {fileID: 2100000, guid: 461825602460234b0a91ad6963de55bd, type: 2}
+  - id: DoorBoss
+    material: {fileID: 2100000, guid: 2aa273d60b394986f871c87ea263ce68, type: 2}
+  - id: DungeonFloor
+    material: {fileID: 2100000, guid: ea96070fbe60046da8b2ad0a9f500547, type: 2}
+  - id: DungeonWall
+    material: {fileID: 2100000, guid: aaf61b11d75e7fdd1a16423c03e2aa20, type: 2}
+  - id: Ember
+    material: {fileID: 2100000, guid: c5c51e3f30c53294ea045fa6773f1fc8, type: 2}
+  - id: EnemySpit
+    material: {fileID: 2100000, guid: de2414260322d22f08ec1cd66e241912, type: 2}
+  - id: Eye
+    material: {fileID: 2100000, guid: 0e760191567a687e6b11cbf86583ac03, type: 2}
+  - id: EyeGlow
+    material: {fileID: 2100000, guid: 7169a8451547115fb8405addeedf3e38, type: 2}
+  - id: FenCore
+    material: {fileID: 2100000, guid: 7a15376c1bd95bf4f9d8d30a65308bf6, type: 2}
+  - id: FenWing
+    material: {fileID: 2100000, guid: d223a1c0ad00685e5ad03def041fc2f6, type: 2}
+  - id: FogPass
+    material: {fileID: 2100000, guid: cf0b94ed8bb7f293d968545a3bd8c8ab, type: 2}
+  - id: FxAdditive
+    material: {fileID: 2100000, guid: 68de4315eedc428c3a004f962375ce69, type: 2}
+  - id: FxAlpha
+    material: {fileID: 2100000, guid: be3355a18f62dc87eb582be9cb209333, type: 2}
+  - id: FxShaft
+    material: {fileID: 2100000, guid: 06e5816d75cc27707958ef5320d76f0d, type: 2}
+  - id: GemBlue
+    material: {fileID: 2100000, guid: feb7460744fcd25b8b9a336779c608a4, type: 2}
+  - id: GemGreen
+    material: {fileID: 2100000, guid: 5b226f876789fc468aa81d8e9ca7330b, type: 2}
+  - id: GemRed
+    material: {fileID: 2100000, guid: 19731cf9fc609c644bc416e0656327bb, type: 2}
+  - id: GemViolet
+    material: {fileID: 2100000, guid: e9534e829510614eead7e4bb627e5165, type: 2}
+  - id: Grass
+    material: {fileID: 2100000, guid: 4638e36aa3c23d3c69725cb8de175278, type: 2}
+  - id: GrassField
+    material: {fileID: 2100000, guid: 1cb5d91619c9335e6b6f3ea3f7c61da8, type: 2}
+  - id: GrassGrove
+    material: {fileID: 2100000, guid: 571630a9897fe072b8579a35dca6171f, type: 2}
+  - id: Hair
+    material: {fileID: 2100000, guid: 869aadd6eab4a20e8b5fd636cdcf7d32, type: 2}
+  - id: Iron
+    material: {fileID: 2100000, guid: e646ed10fcbbe3889a988e29c67afb99, type: 2}
+  - id: LanternGlow
+    material: {fileID: 2100000, guid: 36380adc8905af8ccb0aa1bcb66f398b, type: 2}
+  - id: Leather
+    material: {fileID: 2100000, guid: 55ef89a976f7e95b4baf9430f1df4a60, type: 2}
+  - id: Leaves
+    material: {fileID: 2100000, guid: 96d211db664f56b539edd6bd097b4f01, type: 2}
+  - id: Linen
+    material: {fileID: 2100000, guid: d3c173dd4d22528228a39f7058305afb, type: 2}
+  - id: M_BarkAncient
+    material: {fileID: 2100000, guid: 8dc4e85fa6d4a400f8ad37ecdae626d2, type: 2}
+  - id: M_BarkBirch
+    material: {fileID: 2100000, guid: ad998f0412b670600af48b882f348da4, type: 2}
+  - id: M_BarkOak
+    material: {fileID: 2100000, guid: 3228c79bc89d136c288cd13d05c190ce, type: 2}
+  - id: M_BarkPine
+    material: {fileID: 2100000, guid: 07e9e7ed639014549b47e85b5c414fd0, type: 2}
+  - id: M_BarkShield
+    material: {fileID: 2100000, guid: 92d6a604538e139f4a6064d6b83c44f6, type: 2}
+  - id: M_BramAxe
+    material: {fileID: 2100000, guid: 2026ab0c4214aecff8f3e1a8f9b72b25, type: 2}
+  - id: M_Clay
+    material: {fileID: 2100000, guid: 0963f4b0603e29a43aeead3b29696c3d, type: 2}
+  - id: M_ClayDark
+    material: {fileID: 2100000, guid: 1a56c187c6854248286576d9eb2b3da9, type: 2}
+  - id: M_Cloth
+    material: {fileID: 2100000, guid: c52525129ab28aeb5a98fac6bc167c2b, type: 2}
+  - id: M_ClothBlue
+    material: {fileID: 2100000, guid: 38b66c89f16872228a9e8854a72f2db3, type: 2}
+  - id: M_ClothGreen
+    material: {fileID: 2100000, guid: 903b97c7954b564e4b7d28b07945593a, type: 2}
+  - id: M_ClothRed
+    material: {fileID: 2100000, guid: d915534cca1973bc299149ba301d0197, type: 2}
+  - id: M_ClothYellow
+    material: {fileID: 2100000, guid: 07b2d898e9de415d0acb0574ed8fbdb7, type: 2}
+  - id: M_Cobble
+    material: {fileID: 2100000, guid: 2db954ce4882ef874a55a5e815f43170, type: 2}
+  - id: M_Cobweb
+    material: {fileID: 2100000, guid: 6a42562c7b636da24919b55c8c3a7536, type: 2}
+  - id: M_EmberBranch
+    material: {fileID: 2100000, guid: 48c78f351efb99d97833658596ed0beb, type: 2}
+  - id: M_EndGrain
+    material: {fileID: 2100000, guid: e282a5d08d7093b299b409fb33893896, type: 2}
+  - id: M_EyeAmber
+    material: {fileID: 2100000, guid: 0dee764f0de9bdf7e92f2f45fe4672d0, type: 2}
+  - id: M_FenWings
+    material: {fileID: 2100000, guid: 9b42e7f1bce19ac62a4ef9926cf66474, type: 2}
+  - id: M_Fern
+    material: {fileID: 2100000, guid: a54dc1472080c1194ac4563ad08987e3, type: 2}
+  - id: M_Flame
+    material: {fileID: 2100000, guid: 8e6ce48c263d86870ba610312b0d8d90, type: 2}
+  - id: M_Flowers
+    material: {fileID: 2100000, guid: 818daa36fe04e6acba4de6d8ae57c1f3, type: 2}
+  - id: M_GlimmerBlue
+    material: {fileID: 2100000, guid: b71ca0f23058f3df5a761d1bbe6d1253, type: 2}
+  - id: M_GlimmerGreen
+    material: {fileID: 2100000, guid: 47a3282bc97bdf5b68c17e2326733986, type: 2}
+  - id: M_GlimmerRed
+    material: {fileID: 2100000, guid: e043fa57c35924cc1bb3da7dec816263, type: 2}
+  - id: M_GlimmerViolet
+    material: {fileID: 2100000, guid: 8d4d648fac45ac046abd0f5f8c14103d, type: 2}
+  - id: M_Gold
+    material: {fileID: 2100000, guid: 4aaed0fa2b81cf8a98eef02fbec7c4c3, type: 2}
+  - id: M_GrassCards
+    material: {fileID: 2100000, guid: cf45e689d8bac89c693276ecedd4e3a4, type: 2}
+  - id: M_HangingRoots
+    material: {fileID: 2100000, guid: 0467cfa3caa96cd3794155aff2afbfd6, type: 2}
+  - id: M_HeartGold
+    material: {fileID: 2100000, guid: 1488fb3781903dc73813dc7e0e9abcac, type: 2}
+  - id: M_HeartRed
+    material: {fileID: 2100000, guid: 07e3001f817cd3e94b46c2e0c1abdb14, type: 2}
+  - id: M_Iron
+    material: {fileID: 2100000, guid: d0c10d94586b9544d992ddc0d1175a16, type: 2}
+  - id: M_LeafAncient
+    material: {fileID: 2100000, guid: 980f3a1de3f9d987dbc8253f9f7d592a, type: 2}
+  - id: M_LeafBirch
+    material: {fileID: 2100000, guid: f4e8069e6a17e8017b22a6c264b5a410, type: 2}
+  - id: M_LeafBroad
+    material: {fileID: 2100000, guid: 64f255c8b94e5b09588ac6e398e420a6, type: 2}
+  - id: M_LeafOak
+    material: {fileID: 2100000, guid: 650a41bc1639d6fd8840a3b481cf9bc2, type: 2}
+  - id: M_Leather
+    material: {fileID: 2100000, guid: ca107b89459c631aba6b2044d4b2e645, type: 2}
+  - id: M_LilyPad
+    material: {fileID: 2100000, guid: 594934ddf8e90ddcea09d98f90797fe5, type: 2}
+  - id: M_Moss
+    material: {fileID: 2100000, guid: 11c9143d358738d53b6073c0834ccef6, type: 2}
+  - id: M_Mushroom
+    material: {fileID: 2100000, guid: b047273603ddda5c597be71705f46326, type: 2}
+  - id: M_MushroomBrown
+    material: {fileID: 2100000, guid: 59bce784a65314877af594b44fb16c33, type: 2}
+  - id: M_MushroomGlow
+    material: {fileID: 2100000, guid: 0e5c06e2c7c118688bdefd8e03ec294f, type: 2}
+  - id: M_MushroomRed
+    material: {fileID: 2100000, guid: 7a462fc829c3feb28a9e690b3b3407a4, type: 2}
+  - id: M_Parchment
+    material: {fileID: 2100000, guid: e99a8e9ab6ff01a43959729dae4baf19, type: 2}
+  - id: M_PineNeedles
+    material: {fileID: 2100000, guid: dc99d7d51710966f68bd493ad5c83b36, type: 2}
+  - id: M_Plaster
+    material: {fileID: 2100000, guid: e99a603feb430cdf090def4d7f80fa49, type: 2}
+  - id: M_Podspitter
+    material: {fileID: 2100000, guid: 20d085ccca67a8e55877f143bd695015, type: 2}
+  - id: M_Podspitter_Glow
+    material: {fileID: 2100000, guid: abf57a906cb0e615c9baff2a466bf86d, type: 2}
+  - id: M_PracticeSword
+    material: {fileID: 2100000, guid: 9794c8171b56aba2ea99d4522e07982a, type: 2}
+  - id: M_ReedPipe
+    material: {fileID: 2100000, guid: 55a23c68011604e9b8114202abfd2a33, type: 2}
+  - id: M_Reeds
+    material: {fileID: 2100000, guid: 55edd232424202a43afd7ed5d9c30603, type: 2}
+  - id: M_Rock
+    material: {fileID: 2100000, guid: 7b822c8fed3649ff291e38d9ff10ff3c, type: 2}
+  - id: M_RootBark
+    material: {fileID: 2100000, guid: c4675b58a00fc4fc58574fa2f367acab, type: 2}
+  - id: M_Rope
+    material: {fileID: 2100000, guid: 0f7ed1eb215b11e55b956ebfe2f22937, type: 2}
+  - id: M_RuneGlow
+    material: {fileID: 2100000, guid: e79c1af148a108abd90f446123fbf51a, type: 2}
+  - id: M_SeedSling
+    material: {fileID: 2100000, guid: 2600cb80a427d6eb38517fde4ba09368, type: 2}
+  - id: M_Sheath
+    material: {fileID: 2100000, guid: e4fea4a4cfc69a1e390166dd7587f6a2, type: 2}
+  - id: M_Shingles
+    material: {fileID: 2100000, guid: 8c9cfe53d872425aeab15b98e2dbcf4e, type: 2}
+  - id: M_Snapvine
+    material: {fileID: 2100000, guid: a5021152e0494f32288c39cac41b57b8, type: 2}
+  - id: M_SpiritGlow
+    material: {fileID: 2100000, guid: 2473ef492bb50417e82788d091606938, type: 2}
+  - id: M_Stone
+    material: {fileID: 2100000, guid: 51bfbb4a5c25726439ee81a190c9f334, type: 2}
+  - id: M_StoneBlocks
+    material: {fileID: 2100000, guid: bc0c75c2b6d4ff92da276568ad25a34b, type: 2}
+  - id: M_StoneFloor
+    material: {fileID: 2100000, guid: 85e1264ee9deafb86ad2339ced948950, type: 2}
+  - id: M_StoneWarm
+    material: {fileID: 2100000, guid: 7a8b2ce18e6f627cbb3375d6a88cbf6d, type: 2}
+  - id: M_TerrainCobble
+    material: {fileID: 2100000, guid: be2eb00a11f91f6e7be66ad8d11c9f8d, type: 2}
+  - id: M_TerrainDirtPath
+    material: {fileID: 2100000, guid: 0a2aa1367610bf62591f86f9e3510ac7, type: 2}
+  - id: M_TerrainFieldFlowers
+    material: {fileID: 2100000, guid: 4234d971cde7a59c5a2a10da33dd367e, type: 2}
+  - id: M_TerrainForestFloor
+    material: {fileID: 2100000, guid: f27a4e8840f22bf50b4f689c0daa5215, type: 2}
+  - id: M_TerrainGrass
+    material: {fileID: 2100000, guid: ad93c24765ce736d89134a1274699d36, type: 2}
+  - id: M_TerrainRiverbedSand
+    material: {fileID: 2100000, guid: 30f123bbd2a3d231fad27b0e083d5768, type: 2}
+  - id: M_TerrainRock
+    material: {fileID: 2100000, guid: f8eb2ab6efad631a49aa879d829164bf, type: 2}
+  - id: M_Thatch
+    material: {fileID: 2100000, guid: 5344a1a840ea6e6e1b1a6aad1742dd35, type: 2}
+  - id: M_Vines
+    material: {fileID: 2100000, guid: 18a221e2965fc91c09eae55305477370, type: 2}
+  - id: M_Wayblade
+    material: {fileID: 2100000, guid: 903062c36376b5a4180c627b62bda5f5, type: 2}
+  - id: M_WindowGlow
+    material: {fileID: 2100000, guid: 3f94624fb09bd1e1d8a4a0cbd56ced03, type: 2}
+  - id: M_Wood
+    material: {fileID: 2100000, guid: 7459f61f5571db1adba6095dd9c6df0e, type: 2}
+  - id: M_WoodBlue
+    material: {fileID: 2100000, guid: 03c86571c31cb5904ad410b8f0b3e736, type: 2}
+  - id: M_WoodDark
+    material: {fileID: 2100000, guid: 26c661502e72816c9a32500125d60713, type: 2}
+  - id: M_WoodGreen
+    material: {fileID: 2100000, guid: 37a63614452222ac884b4e89747a881a, type: 2}
+  - id: M_WoodRed
+    material: {fileID: 2100000, guid: 4e706d1e89fd9d56c80902eda39fd86f, type: 2}
+  - id: M_Wren
+    material: {fileID: 2100000, guid: bc06a23234fd34ae9ac1500e4fcb5b69, type: 2}
+  - id: M_YsoldeStaff
+    material: {fileID: 2100000, guid: 07e5b98dec177e6ebb45f52f0e3af633, type: 2}
+  - id: M_YsoldeStaff_Glow
+    material: {fileID: 2100000, guid: dda382606787cde19a91c7f237964c86, type: 2}
+  - id: Mantle
+    material: {fileID: 2100000, guid: 5766280f07afa30af90fd35ebcfcebf3, type: 2}
+  - id: PineNeedles
+    material: {fileID: 2100000, guid: 3f00cc421661c218b98bcf1f6bf461a5, type: 2}
+  - id: Planks
+    material: {fileID: 2100000, guid: 0b876561f342f72edb05fc365c12dfc9, type: 2}
+  - id: Rock
+    material: {fileID: 2100000, guid: 9a14ebc120bd9b8ac8554220f8c93bac, type: 2}
+  - id: Roots
+    material: {fileID: 2100000, guid: d54e86ea451ea36d8857a48731a7050f, type: 2}
+  - id: Seed
+    material: {fileID: 2100000, guid: 923b23566e644e7e8a32d206efd6833f, type: 2}
+  - id: Skin
+    material: {fileID: 2100000, guid: 065962fa0ac340d8ea58dfe770193a77, type: 2}
+  - id: Sky
+    material: {fileID: 2100000, guid: ea5053a6934cc4131afbf13fc3cc86a6, type: 2}
+  - id: Steel
+    material: {fileID: 2100000, guid: edf0e8afb6d58568f8c1233716c10c58, type: 2}
+  - id: Stone
+    material: {fileID: 2100000, guid: fddee43b3886e9959b2339aa6dccad02, type: 2}
+  - id: StoneDark
+    material: {fileID: 2100000, guid: c1781d171f7b5cbacb0e89405b1f5ca2, type: 2}
+  - id: SwitchBlue
+    material: {fileID: 2100000, guid: 5fab430533f4d8d45be5523658321c42, type: 2}
+  - id: TerrainField
+    material: {fileID: 2100000, guid: a711955bfce9620f78c06d792f1848e6, type: 2}
+  - id: TerrainGrove
+    material: {fileID: 2100000, guid: 5953afef82384073c8d878900640bc55, type: 2}
+  - id: TerrainVale
+    material: {fileID: 2100000, guid: 5fc1df68d3684b00c9a236acaa962c16, type: 2}
+  - id: Thatch
+    material: {fileID: 2100000, guid: 16cb3e17ae923fe3db763d7c61506ab7, type: 2}
+  - id: Thorns
+    material: {fileID: 2100000, guid: f6c9e0270d58af147b7105686666c6c1, type: 2}
+  - id: Tunic
+    material: {fileID: 2100000, guid: b8b097849dab61d0092c6c669b2da7f9, type: 2}
+  - id: Vines
+    material: {fileID: 2100000, guid: c0cf2063669a4de0ea2d668694515b85, type: 2}
+  - id: Water
+    material: {fileID: 2100000, guid: 9d5a7b122a1aa9d0caa6a93bab5e0ad4, type: 2}
+  - id: WaterMurky
+    material: {fileID: 2100000, guid: 8c1fd8bc56a3f162da7c0b5e30b104ad, type: 2}
+  - id: WindowGlow
+    material: {fileID: 2100000, guid: b0dee0dcacceba9e8b60ad4bd2601b43, type: 2}
+  - id: Wood
+    material: {fileID: 2100000, guid: 7c440eaa6aff3c09a9b57ba74d54af20, type: 2}
+  fonts:
+  - id: Alegreya-Italic-VariableWeight
+    font: {fileID: 12800000, guid: f39d43db6609ba90b81e906071f9c354, type: 3}
+  - id: Alegreya-VariableWeight
+    font: {fileID: 12800000, guid: eab4ade53b8c7ab05b57be2489e9e83e, type: 3}
+  - id: Cinzel-VariableWeight
+    font: {fileID: 12800000, guid: 49d82d2985f354c56a8d9e76e94a332a, type: 3}
+  - id: CinzelDecorative-Black
+    font: {fileID: 12800000, guid: 456510a3c856020e89550fd38bcf39d9, type: 3}
+  - id: CinzelDecorative-Bold
+    font: {fileID: 12800000, guid: 8aaa01da386bffe41967c11f6f22863f, type: 3}
+  - id: CinzelDecorative-Regular
+    font: {fileID: 12800000, guid: 9d3950bd49d6df864a0314a7802dc88c, type: 3}

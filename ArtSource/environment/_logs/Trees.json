@@ -1,0 +1,206 @@
+[
+ {
+  "category": "Trees",
+  "id": "Log_A",
+  "size": [
+   5.57,
+   1.31,
+   1.2
+  ],
+  "tris": 352,
+  "objects": [
+   "Log_A",
+   "collider"
+  ],
+  "notes": "fallen log 5.5 m long, lies along X"
+ },
+ {
+  "category": "Trees",
+  "id": "Log_B",
+  "size": [
+   3.65,
+   1.5,
+   1.33
+  ],
+  "tris": 352,
+  "objects": [
+   "Log_B",
+   "collider"
+  ],
+  "notes": "fallen log 3.5 m long, lies along X"
+ },
+ {
+  "category": "Trees",
+  "id": "Stump_A",
+  "size": [
+   2.07,
+   1.96,
+   0.89
+  ],
+  "tris": 476,
+  "objects": [
+   "Stump_A",
+   "collider"
+  ],
+  "notes": "tree stump r 0.45 m, h 0.55 m"
+ },
+ {
+  "category": "Trees",
+  "id": "Stump_B",
+  "size": [
+   3.67,
+   3.43,
+   1.32
+  ],
+  "tris": 530,
+  "objects": [
+   "Stump_B",
+   "collider"
+  ],
+  "notes": "tree stump r 0.8 m, h 0.9 m"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Birch_A",
+  "size": [
+   8.26,
+   8.1,
+   12.23
+  ],
+  "tris": 3732,
+  "objects": [
+   "Tree_Birch_A_LOD0",
+   "Tree_Birch_A_LOD1",
+   "collider"
+  ],
+  "notes": "birch tree, 397 leaf cards, LOD0 3732 tris, LOD1 1241 tris"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Field_A",
+  "size": [
+   7.86,
+   8.0,
+   7.51
+  ],
+  "tris": 4909,
+  "objects": [
+   "Tree_Field_A_LOD0",
+   "Tree_Field_A_LOD1",
+   "collider"
+  ],
+  "notes": "lone field tree: wide spreading crown"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Giant_A",
+  "size": [
+   41.54,
+   47.78,
+   36.42
+  ],
+  "tris": 11598,
+  "objects": [
+   "Tree_Giant_A_LOD0",
+   "Tree_Giant_A_LOD1",
+   "collider"
+  ],
+  "notes": "giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 31 m tall), LOD0 11598 tris, LOD1 6016 tris; buttress roots reach ~9 m; collider = trunk only"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Giant_B",
+  "size": [
+   41.05,
+   37.73,
+   39.08
+  ],
+  "tris": 12219,
+  "objects": [
+   "Tree_Giant_B_LOD0",
+   "Tree_Giant_B_LOD1",
+   "collider"
+  ],
+  "notes": "giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 35 m tall), LOD0 12219 tris, LOD1 6426 tris; buttress roots reach ~9 m; collider = trunk only"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Oak_A",
+  "size": [
+   6.41,
+   6.59,
+   7.46
+  ],
+  "tris": 3970,
+  "objects": [
+   "Tree_Oak_A_LOD0",
+   "Tree_Oak_A_LOD1",
+   "collider"
+  ],
+  "notes": "oak tree, 362 leaf cards, LOD0 3970 tris, LOD1 1507 tris"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Oak_B",
+  "size": [
+   7.36,
+   7.43,
+   9.95
+  ],
+  "tris": 3565,
+  "objects": [
+   "Tree_Oak_B_LOD0",
+   "Tree_Oak_B_LOD1",
+   "collider"
+  ],
+  "notes": "oak tree, 320 leaf cards, LOD0 3565 tris, LOD1 1365 tris"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Oak_C",
+  "size": [
+   7.87,
+   8.39,
+   10.05
+  ],
+  "tris": 5487,
+  "objects": [
+   "Tree_Oak_C_LOD0",
+   "Tree_Oak_C_LOD1",
+   "collider"
+  ],
+  "notes": "oak tree, 547 leaf cards, LOD0 5487 tris, LOD1 2108 tris"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Pine_A",
+  "size": [
+   9.44,
+   9.79,
+   12.13
+  ],
+  "tris": 3392,
+  "objects": [
+   "Tree_Pine_A_LOD0",
+   "Tree_Pine_A_LOD1",
+   "collider"
+  ],
+  "notes": "pine, 607 needle cards, LOD0 3392 tris, LOD1 816 tris"
+ },
+ {
+  "category": "Trees",
+  "id": "Tree_Pine_B",
+  "size": [
+   11.87,
+   12.39,
+   18.12
+  ],
+  "tris": 5836,
+  "objects": [
+   "Tree_Pine_B_LOD0",
+   "Tree_Pine_B_LOD1",
+   "collider"
+  ],
+  "notes": "pine, 1353 needle cards, LOD0 5836 tris, LOD1 1562 tris"
+ }
+]

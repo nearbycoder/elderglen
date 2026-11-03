@@ -1,0 +1,262 @@
+[
+ {
+  "category": "Rocks",
+  "id": "Boulder_A",
+  "size": [
+   3.58,
+   2.96,
+   2.24
+  ],
+  "tris": 1280,
+  "objects": [
+   "Boulder_A_LOD0",
+   "Boulder_A_LOD1",
+   "collider"
+  ],
+  "notes": "rock ~3.0 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Boulder_B",
+  "size": [
+   4.04,
+   5.1,
+   2.69
+  ],
+  "tris": 1280,
+  "objects": [
+   "Boulder_B_LOD0",
+   "Boulder_B_LOD1",
+   "collider"
+  ],
+  "notes": "rock ~4.0 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Boulder_C",
+  "size": [
+   2.4,
+   2.28,
+   2.73
+  ],
+  "tris": 1280,
+  "objects": [
+   "Boulder_C_LOD0",
+   "Boulder_C_LOD1",
+   "collider"
+  ],
+  "notes": "tall boulder ~3 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Cliff_A",
+  "size": [
+   11.2,
+   5.43,
+   9.22
+  ],
+  "tris": 2644,
+  "objects": [
+   "Cliff_A_LOD0",
+   "Cliff_A_LOD1",
+   "collider"
+  ],
+  "notes": "cliff module 10 m wide x 8 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 2644 tris"
+ },
+ {
+  "category": "Rocks",
+  "id": "Cliff_B",
+  "size": [
+   11.2,
+   5.47,
+   13.21
+  ],
+  "tris": 3614,
+  "objects": [
+   "Cliff_B_LOD0",
+   "Cliff_B_LOD1",
+   "collider"
+  ],
+  "notes": "cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 3614 tris"
+ },
+ {
+  "category": "Rocks",
+  "id": "Cliff_C",
+  "size": [
+   11.2,
+   6.05,
+   17.15
+  ],
+  "tris": 4412,
+  "objects": [
+   "Cliff_C_LOD0",
+   "Cliff_C_LOD1",
+   "collider"
+  ],
+  "notes": "cliff module 10 m wide x 16 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 4412 tris"
+ },
+ {
+  "category": "Rocks",
+  "id": "Cliff_Corner_A",
+  "size": [
+   11.67,
+   11.6,
+   13.37
+  ],
+  "tris": 7242,
+  "objects": [
+   "Cliff_Corner_A_LOD0",
+   "Cliff_Corner_A_LOD1",
+   "collider"
+  ],
+  "notes": "cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; outer corner: second face on the +X side runs back along +Y; LOD0 7242 tris"
+ },
+ {
+  "category": "Rocks",
+  "id": "Cliff_D",
+  "size": [
+   11.2,
+   7.06,
+   21.26
+  ],
+  "tris": 5364,
+  "objects": [
+   "Cliff_D_LOD0",
+   "Cliff_D_LOD1",
+   "collider"
+  ],
+  "notes": "cliff module 10 m wide x 20 m tall x ~5 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 5364 tris"
+ },
+ {
+  "category": "Rocks",
+  "id": "RockCluster_A",
+  "size": [
+   2.85,
+   2.69,
+   1.21
+  ],
+  "tris": 1600,
+  "objects": [
+   "RockCluster_A",
+   "collider"
+  ],
+  "notes": "rock cluster ~4 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Medium_A",
+  "size": [
+   1.52,
+   1.2,
+   0.85
+  ],
+  "tris": 1280,
+  "objects": [
+   "Rock_Medium_A",
+   "collider"
+  ],
+  "notes": "rock ~1.2 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Medium_B",
+  "size": [
+   1.6,
+   1.63,
+   1.29
+  ],
+  "tris": 1280,
+  "objects": [
+   "Rock_Medium_B",
+   "collider"
+  ],
+  "notes": "rock ~1.5 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Medium_C",
+  "size": [
+   1.46,
+   0.86,
+   0.54
+  ],
+  "tris": 1280,
+  "objects": [
+   "Rock_Medium_C",
+   "collider"
+  ],
+  "notes": "rock ~1.0 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Slab_A",
+  "size": [
+   1.39,
+   1.08,
+   0.53
+  ],
+  "tris": 320,
+  "objects": [
+   "Rock_Slab_A",
+   "collider"
+  ],
+  "notes": "flat stepping stone 1.4x1.0 m, top ~0.23 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Slab_B",
+  "size": [
+   1.15,
+   0.88,
+   0.43
+  ],
+  "tris": 320,
+  "objects": [
+   "Rock_Slab_B",
+   "collider"
+  ],
+  "notes": "flat stepping stone 1.1x0.9 m, top ~0.20 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Small_A",
+  "size": [
+   0.56,
+   0.48,
+   0.25
+  ],
+  "tris": 320,
+  "objects": [
+   "Rock_Small_A"
+  ],
+  "notes": "rock ~0.5 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Small_B",
+  "size": [
+   0.59,
+   0.5,
+   0.47
+  ],
+  "tris": 320,
+  "objects": [
+   "Rock_Small_B"
+  ],
+  "notes": "rock ~0.6 m"
+ },
+ {
+  "category": "Rocks",
+  "id": "Rock_Small_C",
+  "size": [
+   0.43,
+   0.27,
+   0.14
+  ],
+  "tris": 320,
+  "objects": [
+   "Rock_Small_C"
+  ],
+  "notes": "rock ~0.3 m"
+ }
+]

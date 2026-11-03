@@ -1,0 +1,15 @@
+{
+  "name": "Elderglen.Editor",
+  "rootNamespace": "Elderglen.EditorTools",
+  "references": [
+    "Elderglen",
+    "Unity.InputSystem",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.Editor",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.TextMeshPro"
+  ],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "autoReferenced": false
+}

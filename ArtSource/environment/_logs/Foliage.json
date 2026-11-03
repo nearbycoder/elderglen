@@ -1,0 +1,328 @@
+[
+ {
+  "category": "Foliage",
+  "id": "Bush_Cuttable_A",
+  "size": [
+   1.35,
+   1.33,
+   1.21
+  ],
+  "tris": 214,
+  "objects": [
+   "Bush_Cuttable_A",
+   "collider"
+  ],
+  "notes": "bush ~1.0 m wide, 0.9 m tall; CUTTABLE (sword): swap for leaf-burst VFX + drop on hit"
+ },
+ {
+  "category": "Foliage",
+  "id": "Bush_Cuttable_B",
+  "size": [
+   1.38,
+   1.32,
+   1.16
+  ],
+  "tris": 218,
+  "objects": [
+   "Bush_Cuttable_B",
+   "collider"
+  ],
+  "notes": "bush ~1.1 m wide, 0.8 m tall; CUTTABLE (sword): swap for leaf-burst VFX + drop on hit"
+ },
+ {
+  "category": "Foliage",
+  "id": "Bush_Large_A",
+  "size": [
+   2.91,
+   2.95,
+   2.46
+  ],
+  "tris": 290,
+  "objects": [
+   "Bush_Large_A",
+   "collider"
+  ],
+  "notes": "bush ~2.2 m wide, 1.8 m tall"
+ },
+ {
+  "category": "Foliage",
+  "id": "Bush_Large_B",
+  "size": [
+   3.66,
+   3.95,
+   2.91
+  ],
+  "tris": 330,
+  "objects": [
+   "Bush_Large_B",
+   "collider"
+  ],
+  "notes": "bush ~2.8 m wide, 1.6 m tall"
+ },
+ {
+  "category": "Foliage",
+  "id": "Fern_A",
+  "size": [
+   1.74,
+   1.59,
+   0.35
+  ],
+  "tris": 120,
+  "objects": [
+   "Fern_A"
+  ],
+  "notes": "fern, 10 arching fronds, ~1.6 m across"
+ },
+ {
+  "category": "Foliage",
+  "id": "Fern_B",
+  "size": [
+   2.16,
+   2.39,
+   0.49
+  ],
+  "tris": 156,
+  "objects": [
+   "Fern_B"
+  ],
+  "notes": "fern, 13 arching fronds, ~2.2 m across"
+ },
+ {
+  "category": "Foliage",
+  "id": "Flowers_Bluebell",
+  "size": [
+   0.7,
+   0.72,
+   0.76
+  ],
+  "tris": 20,
+  "objects": [
+   "Flowers_Bluebell"
+  ],
+  "notes": "flower patch (Flowers atlas cell 1) + grass"
+ },
+ {
+  "category": "Foliage",
+  "id": "Flowers_Daisy",
+  "size": [
+   0.71,
+   0.7,
+   0.78
+  ],
+  "tris": 20,
+  "objects": [
+   "Flowers_Daisy"
+  ],
+  "notes": "flower patch (Flowers atlas cell 0) + grass"
+ },
+ {
+  "category": "Foliage",
+  "id": "Flowers_Lupin",
+  "size": [
+   0.88,
+   0.96,
+   0.94
+  ],
+  "tris": 20,
+  "objects": [
+   "Flowers_Lupin"
+  ],
+  "notes": "flower patch (Flowers atlas cell 3) + grass"
+ },
+ {
+  "category": "Foliage",
+  "id": "Flowers_Poppy",
+  "size": [
+   0.79,
+   0.75,
+   0.8
+  ],
+  "tris": 20,
+  "objects": [
+   "Flowers_Poppy"
+  ],
+  "notes": "flower patch (Flowers atlas cell 2) + grass"
+ },
+ {
+  "category": "Foliage",
+  "id": "GrassPatch_A",
+  "size": [
+   3.09,
+   2.54,
+   0.84
+  ],
+  "tris": 96,
+  "objects": [
+   "GrassPatch_A"
+  ],
+  "notes": "grass patch ~2.6 m across (12 clumps)"
+ },
+ {
+  "category": "Foliage",
+  "id": "GrassPatch_B",
+  "size": [
+   2.8,
+   3.36,
+   0.86
+  ],
+  "tris": 112,
+  "objects": [
+   "GrassPatch_B"
+  ],
+  "notes": "grass patch ~3.0 m across (14 clumps)"
+ },
+ {
+  "category": "Foliage",
+  "id": "Grass_A",
+  "size": [
+   0.88,
+   0.79,
+   0.75
+  ],
+  "tris": 12,
+  "objects": [
+   "Grass_A"
+  ],
+  "notes": "grass clump (3 crossed cards, atlas cell 0), ~0.8 m wide"
+ },
+ {
+  "category": "Foliage",
+  "id": "Grass_B",
+  "size": [
+   0.98,
+   0.98,
+   1.03
+  ],
+  "tris": 12,
+  "objects": [
+   "Grass_B"
+  ],
+  "notes": "grass clump (3 crossed cards, atlas cell 1), ~0.9 m wide"
+ },
+ {
+  "category": "Foliage",
+  "id": "Grass_C",
+  "size": [
+   0.87,
+   0.77,
+   0.77
+  ],
+  "tris": 12,
+  "objects": [
+   "Grass_C"
+  ],
+  "notes": "grass clump (3 crossed cards, atlas cell 2), ~0.8 m wide"
+ },
+ {
+  "category": "Foliage",
+  "id": "Grass_D",
+  "size": [
+   0.91,
+   0.78,
+   0.76
+  ],
+  "tris": 12,
+  "objects": [
+   "Grass_D"
+  ],
+  "notes": "grass clump (3 crossed cards, atlas cell 3), ~0.8 m wide"
+ },
+ {
+  "category": "Foliage",
+  "id": "LilyPads_A",
+  "size": [
+   1.02,
+   1.39,
+   0.07
+  ],
+  "tris": 3312,
+  "objects": [
+   "LilyPads_A"
+  ],
+  "notes": "lily pads floating at Z=0 (place on the water surface)"
+ },
+ {
+  "category": "Foliage",
+  "id": "Mushroom_Brown",
+  "size": [
+   0.38,
+   0.51,
+   0.3
+  ],
+  "tris": 1644,
+  "objects": [
+   "Mushroom_Brown"
+  ],
+  "notes": "mushroom cluster (brown), 6 caps"
+ },
+ {
+  "category": "Foliage",
+  "id": "Mushroom_Glow",
+  "size": [
+   0.5,
+   0.36,
+   0.48
+  ],
+  "tris": 1370,
+  "objects": [
+   "Mushroom_Glow"
+  ],
+  "notes": "mushroom cluster (glow), 5 caps"
+ },
+ {
+  "category": "Foliage",
+  "id": "Mushroom_Pale",
+  "size": [
+   0.62,
+   0.38,
+   0.59
+  ],
+  "tris": 1096,
+  "objects": [
+   "Mushroom_Pale"
+  ],
+  "notes": "mushroom cluster (pale), 4 caps"
+ },
+ {
+  "category": "Foliage",
+  "id": "Mushroom_Red",
+  "size": [
+   0.63,
+   0.37,
+   0.38
+  ],
+  "tris": 2342,
+  "objects": [
+   "Mushroom_Red"
+  ],
+  "notes": "mushroom cluster (red), 3 caps"
+ },
+ {
+  "category": "Foliage",
+  "id": "Reeds_A",
+  "size": [
+   1.01,
+   1.1,
+   1.78
+  ],
+  "tris": 16,
+  "objects": [
+   "Reeds_A"
+  ],
+  "notes": "reeds/cattails 1.8 m tall (waterside)"
+ },
+ {
+  "category": "Foliage",
+  "id": "Reeds_B",
+  "size": [
+   0.75,
+   0.91,
+   1.53
+  ],
+  "tris": 12,
+  "objects": [
+   "Reeds_B"
+  ],
+  "notes": "reeds/cattails 1.4 m tall (waterside)"
+ }
+]

@@ -1,0 +1,363 @@
+{
+  "M_BarkShield": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_BarkShield_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_BarkShield_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_BramAxe": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_BramAxe_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_BramAxe_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Duskwing": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Duskwing_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Duskwing_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Duskwing_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Duskwing_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#d8ff40",
+    "emissionStrength": 5.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_EmberBranch": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_EmberBranch_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_EmberBranch_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_FenWings": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_FenWings_albedo.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#fff4dc",
+    "emissionStrength": 0.6,
+    "doubleSided": true,
+    "alphaClip": 0.4,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Gorrath": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Gorrath_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Gorrath_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Gorrath_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Gorrath_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#ff9418",
+    "emissionStrength": 6.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Podspitter": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Podspitter_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Podspitter_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Podspitter_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Podspitter_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#ffa020",
+    "emissionStrength": 4.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_PracticeSword": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_PracticeSword_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_PracticeSword_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_ReedPipe": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_ReedPipe_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_ReedPipe_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_SeedSling": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_SeedSling_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_SeedSling_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Sheath": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Sheath_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Sheath_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Snapvine": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Snapvine_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Snapvine_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Thornling": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Thornling_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Thornling_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Thornling_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Thornling_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#ff9a20",
+    "emissionStrength": 5.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Twigling": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Twigling_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Twigling_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Twigling_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Twigling_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#a0ff40",
+    "emissionStrength": 5.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Wayblade": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Wayblade_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Wayblade_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Wren": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Wren_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Wren_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_YsoldeStaff": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_YsoldeStaff_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_YsoldeStaff_mask.png",
+    "smoothness": 0.4,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_YsoldeStaff_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_YsoldeStaff_albedo.png",
+    "smoothness": 0.5,
+    "metallic": 0.0,
+    "emission": "#b8ff70",
+    "emissionStrength": 3.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  }
+}

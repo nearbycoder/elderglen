@@ -1,0 +1,648 @@
+[
+ {
+  "category": "Dungeon",
+  "id": "Dng_Arch",
+  "size": [
+   4.11,
+   0.63,
+   6.01
+  ],
+  "tris": 3536,
+  "objects": [
+   "Dng_Arch",
+   "collider",
+   "collider_R",
+   "collider_top"
+  ],
+  "notes": "arch wall piece 4 x 6 x 0.6 m with a 3.0 m wide round-arched opening (spring 3.4 m); same pivot as walls (fits the wall grid)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_BossArena",
+  "size": [
+   26.0,
+   26.11,
+   16.5
+  ],
+  "tris": 16921,
+  "objects": [
+   "Dng_BossArena",
+   "ceiling_web",
+   "collider",
+   "collider_wall_0",
+   "collider_wall_1",
+   "collider_wall_10",
+   "collider_wall_11",
+   "collider_wall_12",
+   "collider_wall_13",
+   "collider_wall_14",
+   "collider_wall_15",
+   "collider_wall_16",
+   "collider_wall_19",
+   "collider_wall_2",
+   "collider_wall_20",
+   "collider_wall_21",
+   "collider_wall_22",
+   "collider_wall_23",
+   "collider_wall_3",
+   "collider_wall_4",
+   "collider_wall_5",
+   "collider_wall_6",
+   "collider_wall_7",
+   "collider_wall_8",
+   "collider_wall_9",
+   "socket_boss_ceiling",
+   "socket_boss_floor",
+   "socket_entrance",
+   "walls"
+  ],
+  "notes": "BOSS ARENA (Gorrath's lair): round chamber 24 m across, walls 12 m, webbed dome to ~15.5 m. Objects: Dng_BossArena (floor with amber rune seal + thorny roots), children `walls` (ring with the -Y entrance, 2.4 x 3.2 m at y=-12) and `ceiling_web` (root ribs + M_Cobweb sheets, hide for top-down cameras). Sockets: socket_boss_ceiling (Gorrath's ceiling perch), socket_boss_floor (drop point), socket_entrance."
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Brazier",
+  "size": [
+   1.1,
+   1.1,
+   1.13
+  ],
+  "tris": 1284,
+  "objects": [
+   "Dng_Brazier",
+   "collider",
+   "embers",
+   "socket_light"
+  ],
+  "notes": "standing iron brazier 1.12 m (lightable with the Ember Branch): socket_light above the bowl; child `embers` (glowing coals) - hide when unlit"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Bridge_Wood",
+  "size": [
+   4.6,
+   2.17,
+   1.35
+  ],
+  "tris": 1824,
+  "objects": [
+   "Dng_Bridge_Wood",
+   "collider"
+  ],
+  "notes": "wooden plank bridge 4.0 m (X) x 2.0 m over a pit; deck top z=0, pivot centre; rope rails"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Ceiling",
+  "size": [
+   4.66,
+   4.0,
+   2.76
+  ],
+  "tris": 322,
+  "objects": [
+   "Dng_Ceiling"
+  ],
+  "notes": "ceiling tile 4 x 4 m: underside at z=0 (pivot), slab above; roots + hanging root cards below. Place at room height (6 m)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Chest_Big",
+  "size": [
+   1.65,
+   1.06,
+   1.11
+  ],
+  "tris": 3154,
+  "objects": [
+   "Dng_Chest_Big",
+   "collider",
+   "lid",
+   "socket_item"
+  ],
+  "notes": "BIG ornate treasure chest 1.5 x 0.95 x 1.05 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.475, z=0.75); open = rotate about X by -100 deg. socket_item = where the item appears"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Chest_Small",
+  "size": [
+   1.05,
+   0.7,
+   0.75
+  ],
+  "tris": 2402,
+  "objects": [
+   "Dng_Chest_Small",
+   "collider",
+   "lid",
+   "socket_item"
+  ],
+  "notes": "small treasure chest 0.95 x 0.6 x 0.70 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.3, z=0.5); open = rotate about X by -100 deg. socket_item = where the item appears"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Corner_Pillar",
+  "size": [
+   1.31,
+   1.3,
+   6.01
+  ],
+  "tris": 1856,
+  "objects": [
+   "Dng_Corner_Pillar",
+   "collider"
+  ],
+  "notes": "corner pillar 1 x 1 x 6 m: pivot at the grid corner (covers wall-end seams for inner and outer corners)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Door_Bars",
+  "size": [
+   2.3,
+   0.06,
+   3.15
+  ],
+  "tris": 576,
+  "objects": [
+   "Dng_Door_Bars",
+   "collider"
+  ],
+  "notes": "barred iron gate 2.4 x 3.2 m (rises into the wall: animate +Z); same pivot as doors"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Door_Boss",
+  "size": [
+   2.4,
+   0.52,
+   3.72
+  ],
+  "tris": 2900,
+  "objects": [
+   "Dng_Door_Boss",
+   "collider",
+   "lock"
+  ],
+  "notes": "BOSS door 2.4 x 3.2 m: gold filigree, antler crest; child `lock` (big ornate lock with a glowing amber gem, pivot at its centre) - animate/hide on boss-key use, then slide the door up"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Door_Locked",
+  "size": [
+   2.4,
+   0.5,
+   3.19
+  ],
+  "tris": 3736,
+  "objects": [
+   "Dng_Door_Locked",
+   "collider",
+   "lock"
+  ],
+  "notes": "LOCKED door: same as Dng_Door_Wood plus crossing chains; child `lock` (padlock, pivot at its centre) - play the unlock animation on `lock`, hide chains+lock, then slide the door up"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Door_Wood",
+  "size": [
+   2.4,
+   0.21,
+   3.18
+  ],
+  "tris": 1680,
+  "objects": [
+   "Dng_Door_Wood",
+   "collider"
+  ],
+  "notes": "wooden dungeon door 2.4 x 3.2 m, slides UP into the wall to open (animate +Z by 3.2 m); pivot = bottom centre of the opening on the wall's inner face"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_EyeSwitch",
+  "size": [
+   2.01,
+   0.38,
+   1.92
+  ],
+  "tris": 1704,
+  "objects": [
+   "Dng_EyeSwitch",
+   "collider",
+   "iris",
+   "lids"
+  ],
+  "notes": "EYE SWITCH (sling target): mount on a wall at ~3 m, pivot = back centre on the wall surface, looks -Y. Children: `iris` (amber glow; hit target) and `lids` (stored at scale Z 0.08 = open; scale Z to 1 to close after a hit)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_FloorSwitch",
+  "size": [
+   2.0,
+   2.0,
+   0.19
+  ],
+  "tris": 360,
+  "objects": [
+   "Dng_FloorSwitch",
+   "collider",
+   "plate"
+  ],
+  "notes": "floor pressure plate (octagonal, 2 m): child `plate` (pivot at its top centre, z=0.08) moves down 0.07 m when pressed; glow ring lights when active"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Floor_Roots",
+  "size": [
+   5.27,
+   5.4,
+   0.94
+  ],
+  "tris": 912,
+  "objects": [
+   "Dng_Floor_Roots",
+   "collider"
+  ],
+  "notes": "floor tile 4 x 4 m, top at z=0, pivot at the tile centre (roots + tufts)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Floor_Stone",
+  "size": [
+   4.0,
+   4.0,
+   0.56
+  ],
+  "tris": 608,
+  "objects": [
+   "Dng_Floor_Stone",
+   "collider"
+  ],
+  "notes": "floor tile 4 x 4 m, top at z=0, pivot at the tile centre"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_HangingRoots_A",
+  "size": [
+   2.05,
+   2.0,
+   4.03
+  ],
+  "tris": 270,
+  "objects": [
+   "Dng_HangingRoots_A"
+  ],
+  "notes": "hanging roots cluster: pivot at the top (attach to the ceiling), hangs down to -4 m; root cards sway"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_HangingRoots_B",
+  "size": [
+   2.06,
+   2.16,
+   2.94
+  ],
+  "tris": 282,
+  "objects": [
+   "Dng_HangingRoots_B"
+  ],
+  "notes": "hanging roots cluster: pivot at the top (attach to the ceiling), hangs down to -3 m; root cards sway"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Ledge",
+  "size": [
+   4.0,
+   1.4,
+   1.39
+  ],
+  "tris": 292,
+  "objects": [
+   "Dng_Ledge",
+   "collider"
+  ],
+  "notes": "wall ledge 4 m wide x 1.4 m deep, walkable top at z=0; pivot on the wall's inner face line (y=0) - place at the wall pivot plus the desired height; corbels underneath"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Pillar",
+  "size": [
+   1.51,
+   1.52,
+   6.01
+  ],
+  "tris": 572,
+  "objects": [
+   "Dng_Pillar",
+   "collider"
+  ],
+  "notes": "free-standing octagonal pillar 6.0 m"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Pillar_Roots",
+  "size": [
+   1.51,
+   1.52,
+   6.07
+  ],
+  "tris": 986,
+  "objects": [
+   "Dng_Pillar_Roots",
+   "collider"
+  ],
+  "notes": "free-standing octagonal pillar 6.0 m wrapped in roots"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Platform_2m",
+  "size": [
+   4.0,
+   4.13,
+   2.0
+  ],
+  "tris": 1072,
+  "objects": [
+   "Dng_Platform_2m",
+   "collider"
+  ],
+  "notes": "solid platform block 4 x 4 m, top at z=2.0 (pivot bottom centre); stack or sink into floors"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Platform_4m",
+  "size": [
+   4.0,
+   4.13,
+   4.01
+  ],
+  "tris": 1136,
+  "objects": [
+   "Dng_Platform_4m",
+   "collider"
+  ],
+  "notes": "solid platform block 4 x 4 m, top at z=4.0 (pivot bottom centre); stack or sink into floors"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Pot_A",
+  "size": [
+   0.46,
+   0.46,
+   0.48
+  ],
+  "tris": 654,
+  "objects": [
+   "Dng_Pot_A",
+   "collider"
+  ],
+  "notes": "breakable dungeon pot r 0.22 m, h 0.48 m (liftable/throwable)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Pot_B",
+  "size": [
+   0.58,
+   0.58,
+   0.4
+  ],
+  "tris": 654,
+  "objects": [
+   "Dng_Pot_B",
+   "collider"
+  ],
+  "notes": "breakable dungeon pot r 0.28 m, h 0.4 m (liftable/throwable)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_PushBlock",
+  "size": [
+   2.05,
+   2.05,
+   2.01
+  ],
+  "tris": 786,
+  "objects": [
+   "Dng_PushBlock",
+   "collider"
+  ],
+  "notes": "push block 2 m cube with carved glowing runes (M_RuneGlow) on all sides; pivot bottom centre; slides on the 2 m half-grid"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Ramp",
+  "size": [
+   4.0,
+   4.0,
+   2.0
+  ],
+  "tris": 344,
+  "objects": [
+   "Dng_Ramp",
+   "collider"
+  ],
+  "notes": "ramp 4 x 4 m rising 2 m along +Y (same footprint/pivot as stairs)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_RootColumn_A",
+  "size": [
+   4.61,
+   4.68,
+   11.69
+  ],
+  "tris": 1896,
+  "objects": [
+   "Dng_RootColumn_A",
+   "collider"
+  ],
+  "notes": "giant root column 10.0 m tall, ~2.8 m thick, flared base/top (floor-to-ceiling); pivot at the floor"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_RootColumn_B",
+  "size": [
+   3.37,
+   3.43,
+   7.42
+  ],
+  "tris": 1816,
+  "objects": [
+   "Dng_RootColumn_B",
+   "collider"
+  ],
+  "notes": "giant root column 6.0 m tall, ~2.0 m thick, flared base/top (floor-to-ceiling); pivot at the floor"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_SpikeTrap",
+  "size": [
+   2.0,
+   2.0,
+   0.73
+  ],
+  "tris": 1528,
+  "objects": [
+   "Dng_SpikeTrap",
+   "collider",
+   "spikes"
+  ],
+  "notes": "spike trap 2 x 2 m floor plate (top z=0). Child `spikes` (pivot z=0) is stored RETRACTED (tips at z=-0.08, under the plate): animate local +Z 0.68 m to thrust (tips 0.6 m above the floor), back to 0 to retract"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Stairs",
+  "size": [
+   4.0,
+   4.06,
+   2.03
+  ],
+  "tris": 1272,
+  "objects": [
+   "Dng_Stairs",
+   "collider"
+  ],
+  "notes": "stairs 4 m wide, rise 2 m over 4 m along +Y (10 steps); pivot at the bottom centre of the footprint (footprint y -2..2); collider = smooth ramp surface"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Torch_Wall",
+  "size": [
+   0.22,
+   0.42,
+   0.83
+  ],
+  "tris": 350,
+  "objects": [
+   "Dng_Torch_Wall",
+   "embers",
+   "socket_light"
+  ],
+  "notes": "wall torch: pivot = mounting point on the wall face (looks -Y); mount ~2.2 m up. socket_light = flame origin; child `embers` (glowing cap) - hide when unlit (Ember Branch puzzles)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Cracked",
+  "size": [
+   4.01,
+   0.83,
+   6.01
+  ],
+  "tris": 5144,
+  "objects": [
+   "Dng_Wall_Cracked",
+   "collider",
+   "socket_bomb"
+  ],
+  "notes": "BOMBABLE cracked wall: the 2.6 x 3.4 m centre is loose blocks + crack lines; swap for Dng_Wall_Cracked_Open (same pivot) when blown up"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Cracked_Open",
+  "size": [
+   4.0,
+   2.63,
+   6.1
+  ],
+  "tris": 3372,
+  "objects": [
+   "Dng_Wall_Cracked_Open",
+   "collider",
+   "collider_R",
+   "collider_top"
+  ],
+  "notes": "blown-open cracked wall: ragged 2.4 x 3.0 m hole + rubble (replace Dng_Wall_Cracked after the bomb)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Door",
+  "size": [
+   4.0,
+   0.84,
+   6.02
+  ],
+  "tris": 3060,
+  "objects": [
+   "Dng_Wall_Door",
+   "collider",
+   "collider_R",
+   "collider_top"
+  ],
+  "notes": "wall with a 2.4 x 3.2 m door opening (place Dng_Door_* at the same pivot)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Low",
+  "size": [
+   4.0,
+   0.66,
+   1.45
+  ],
+  "tris": 696,
+  "objects": [
+   "Dng_Wall_Low",
+   "collider"
+  ],
+  "notes": "low parapet wall 4 m x 1.36 m (railing for ledges/balconies), same pivot convention, 0.5 m thick"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Plain",
+  "size": [
+   4.0,
+   0.84,
+   6.02
+  ],
+  "tris": 1688,
+  "objects": [
+   "Dng_Wall_Plain",
+   "collider"
+  ],
+  "notes": "plain masonry wall 4 x 6 x 0.6 m"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Plain_B",
+  "size": [
+   4.0,
+   0.84,
+   6.02
+  ],
+  "tris": 1472,
+  "objects": [
+   "Dng_Wall_Plain_B",
+   "collider"
+  ],
+  "notes": "plain masonry wall 4 x 6 x 0.6 m"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Roots",
+  "size": [
+   4.07,
+   1.1,
+   6.41
+  ],
+  "tris": 2328,
+  "objects": [
+   "Dng_Wall_Roots",
+   "collider"
+  ],
+  "notes": "root-covered masonry wall 4 x 6 m (roots on the inner face + hanging root cards)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Wall_Vines",
+  "size": [
+   4.0,
+   0.85,
+   6.03
+  ],
+  "tris": 2560,
+  "objects": [
+   "Dng_Wall_Vines",
+   "collider",
+   "socket_climb_bottom",
+   "socket_climb_top"
+  ],
+  "notes": "CLIMBABLE root-vine wall: vine mat + root lattice on the inner face, climb area x -1.6..1.6, z 0..5.7"
+ }
+]

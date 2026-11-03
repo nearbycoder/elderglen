@@ -1,0 +1,128 @@
+[
+ {
+  "category": "Pickups",
+  "id": "BossKey",
+  "size": [
+   0.53,
+   0.1,
+   0.98
+  ],
+  "tris": 688,
+  "objects": [
+   "BossKey"
+  ],
+  "notes": "BOSS key 0.8 m (gold, antler-crowned bow, amber gem), pivot at the centre"
+ },
+ {
+  "category": "Pickups",
+  "id": "Compass",
+  "size": [
+   0.28,
+   0.06,
+   0.34
+  ],
+  "tris": 894,
+  "objects": [
+   "Compass"
+  ],
+  "notes": "brass compass 0.3 m (face towards -Y, red needle north/up); pivot at the centre"
+ },
+ {
+  "category": "Pickups",
+  "id": "Glimmer",
+  "size": [
+   0.24,
+   0.1,
+   0.32
+  ],
+  "tris": 38,
+  "objects": [
+   "Glimmer"
+  ],
+  "notes": "glimmer crystal 0.24 x 0.13 x 0.34 m (oval brilliant cut, table faces -Y), pivot at the centre. ONE mesh: material M_GlimmerGreen (1); swap to M_GlimmerBlue (5), M_GlimmerRed (20), M_GlimmerViolet (50)"
+ },
+ {
+  "category": "Pickups",
+  "id": "Heart",
+  "size": [
+   0.28,
+   0.15,
+   0.26
+  ],
+  "tris": 672,
+  "objects": [
+   "Heart"
+  ],
+  "notes": "recovery heart 0.3 m, pivot at the centre, front -Y"
+ },
+ {
+  "category": "Pickups",
+  "id": "HeartContainer",
+  "size": [
+   0.44,
+   0.21,
+   0.41
+  ],
+  "tris": 1384,
+  "objects": [
+   "HeartContainer"
+  ],
+  "notes": "heart container 0.42 m: red heart with a gold rim and two gold leaves; pivot at the centre"
+ },
+ {
+  "category": "Pickups",
+  "id": "HeartPiece",
+  "size": [
+   0.24,
+   0.21,
+   0.19
+  ],
+  "tris": 620,
+  "objects": [
+   "HeartPiece"
+  ],
+  "notes": "heart piece: one quarter (upper-left) of the heart container, flat-shaded cut faces; pivot at its centre"
+ },
+ {
+  "category": "Pickups",
+  "id": "MapScroll",
+  "size": [
+   0.42,
+   0.16,
+   0.26
+  ],
+  "tris": 326,
+  "objects": [
+   "MapScroll"
+  ],
+  "notes": "dungeon map: rolled parchment 0.42 m with a red ribbon and wax seal; pivot at the centre"
+ },
+ {
+  "category": "Pickups",
+  "id": "SeedBag",
+  "size": [
+   0.28,
+   0.28,
+   0.29
+  ],
+  "tris": 1020,
+  "objects": [
+   "SeedBag"
+  ],
+  "notes": "seed bag (sling ammo refill) 0.28 m, leather sack with a rope tie and seeds; pivot at the centre"
+ },
+ {
+  "category": "Pickups",
+  "id": "SmallKey",
+  "size": [
+   0.17,
+   0.05,
+   0.46
+  ],
+  "tris": 364,
+  "objects": [
+   "SmallKey"
+  ],
+  "notes": "small key 0.33 m (iron, leaf-shaped bow), pivot at the centre"
+ }
+]
