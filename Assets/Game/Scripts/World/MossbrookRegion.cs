@@ -101,7 +101,7 @@ namespace Elderglen
                 float bed = Y(mid.x, mid.y);
                 seg.transform.position = new Vector3(mid.x, bed + 0.5f, mid.y);
                 seg.transform.rotation = Quaternion.LookRotation(new Vector3(b.x - a.x, 0, b.y - a.y));
-                var bc = seg.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(4f, 1.6f, Vector2.Distance(a, b) + 2f);
+                var shc = seg.AddComponent<BoxCollider>(); shc.isTrigger = true; shc.size = new Vector3(4f, 1.6f, Vector2.Distance(a, b) + 2f);
                 seg.layer = Layers.Interact;
                 seg.AddComponent<WaterVolume>().surfaceY = bed + 1.0f;
             }
