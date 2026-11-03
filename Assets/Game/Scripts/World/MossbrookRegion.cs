@@ -410,12 +410,12 @@ namespace Elderglen
         public override List<string> MapLines(SaveData s) => new()
         {
             "Mossbrook — a glade of giant trees, cut by a quick brook.",
-            "◆ Your home — west",
-            "◆ Elder Ysolde's stump — across the footbridge, east",
-            "◆ Pell's shop — north, by the well",
-            "◆ Training Grove — over the stepping stones, north-east",
-            "◆ The water-wheel and pond — south of the square",
-            "◆ Village gate to Greenreach — follow the south road",
+            "• Your home — west",
+            "• Elder Ysolde's stump — across the footbridge, east",
+            "• Pell's shop — north, by the well",
+            "• Training Grove — over the stepping stones, north-east",
+            "• The water-wheel and pond — south of the square",
+            "• Village gate to Greenreach — follow the south road",
         };
     }
 

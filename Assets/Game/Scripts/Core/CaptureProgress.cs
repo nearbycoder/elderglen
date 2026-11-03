@@ -89,7 +89,9 @@ namespace Elderglen
 
         static Vector3 Ground(Vector3 p)
         {
+            // from just above (rooms with ceilings), else from high above (open terrain)
             if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var h, 6f, Layers.GroundMask, QueryTriggerInteraction.Ignore)) return h.point + Vector3.up * 0.05f;
+            if (Physics.Raycast(new Vector3(p.x, 300f, p.z), Vector3.down, out h, 600f, Layers.GroundMask, QueryTriggerInteraction.Ignore)) return h.point + Vector3.up * 0.05f;
             return p;
         }
 
@@ -357,6 +359,69 @@ namespace Elderglen
             }
             Time.captureFramerate = 0;
             cam.EndShot();
+        }
+    }
+}
+
+namespace Elderglen
+{
+    public partial class Capture
+    {
+        IEnumerator UiTour()
+        {
+            var g = Game.Instance;
+            // title menu
+            yield return Wait(3f);
+            PressSubmit();
+            var title = UIRoot.Instance.Title;
+            yield return Wait(0.3f);
+            // the title reads Submit itself; give it a frame with the flag set
+            yield return Wait(1.0f);
+            yield return Snap("ui_title_menu");
+            UIRoot.Instance.PauseMenu.OpenOptionsFromTitle();
+            yield return Wait(0.6f);
+            yield return Snap("ui_title_options");
+            UIRoot.Instance.PauseMenu.SendMessage("Close");
+            UIRoot.Instance.Dialogue.Say("", "<color=#F2C46B>ELDERGLEN</color>|Credits test.", null);
+            yield return Wait(1.2f);
+            yield return Snap("ui_credits");
+            yield return Drain(6f);
+            g.NewGame();
+            while (g.Mode == GameMode.Title || g.Loading || !g.Player) yield return null;
+            yield return Drain(30f);
+            var s = Game.Save; var p = g.Player;
+            s.Give(ItemId.Wayblade); s.Give(ItemId.BarkShield); s.Give(ItemId.SeedSling); s.Give(ItemId.ReedPipe); s.Give(ItemId.EmberBranch);
+            s.SetSlot(0, ItemId.SeedSling); s.SetSlot(1, ItemId.ReedPipe); s.SetSlot(2, ItemId.EmberBranch); s.seeds = 24; s.emberBranches = 2;
+            s.songs.Add("song_dawn"); s.heartPieces = 1; s.glimmers = 63;
+            p.Vis.RefreshProps();
+            for (int tab = 0; tab < 4; tab++)
+            {
+                UIRoot.Instance.PauseMenu.Open(tab);
+                yield return Wait(0.6f);
+                yield return Snap("ui_pause_" + tab);
+                UIRoot.Instance.PauseMenu.SendMessage("Close");
+                yield return Wait(0.3f);
+            }
+            // the pipe
+            p.DebugUseItem(ItemId.ReedPipe);
+            yield return Wait(1.2f);
+            yield return Snap("ui_pipe");
+            p.SendMessage("EndPipe", SendMessageOptions.DontRequireReceiver);
+            yield return Wait(0.5f);
+            // save, then game over and continue
+            g.SaveGame();
+            Check("save written", SaveData.Exists());
+            GodMode = false;
+            p.Damage(99, p.transform.position + p.transform.forward, 3f, true);
+            yield return Wait(3.5f);
+            yield return Snap("ui_gameover");
+            Check("game over", g.Mode == GameMode.GameOver || UIRoot.Instance.Dialogue.Open);
+            yield return Drain(20f);
+            yield return Wait(2f);
+            Check("continued after game over", g.Mode == GameMode.Playing && s.health > 0 && p.Current != PlayerController.State.Dead);
+            var loaded = SaveData.Read();
+            Check("save reads back", loaded != null && loaded.Has(ItemId.ReedPipe) && loaded.glimmers == 63);
+            Debug.Log($"[EG] UI {passed} passed, {failed} failed");
         }
     }
 }

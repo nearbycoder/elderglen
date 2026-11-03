@@ -535,12 +535,12 @@ namespace Elderglen
             var l = new List<string>
             {
                 "Rootdeep Hollow — chambers beneath the Warden's roots.",
-                "◆ Entry hall → the great root chamber",
-                "◆ West: a chamber with a stone block" + (s.Flag("chest:rd_key1") ? "  ✓" : ""),
-                "◆ East: a chamber of cold braziers" + (s.Flag("chest:rd_compass") ? "  ✓" : ""),
-                "◆ North: the guardian's hall (locked)" + (s.Flag("rd_knight") ? "  ✓" : ""),
-                "◆ North-east: a chamber beyond iron bars, and a chasm",
-                "◆ The thorn-bound door — west, past the block",
+                "• Entry hall → the great root chamber",
+                "• West: a chamber with a stone block" + (s.Flag("chest:rd_key1") ? "  ✓" : ""),
+                "• East: a chamber of cold braziers" + (s.Flag("chest:rd_compass") ? "  ✓" : ""),
+                "• North: the guardian's hall (locked)" + (s.Flag("rd_knight") ? "  ✓" : ""),
+                "• North-east: a chamber beyond iron bars, and a chasm",
+                "• The thorn-bound door — west, past the block",
             };
             if (s.Has(ItemId.Compass))
                 l.Add("<color=#F2C46B>Compass:</color> treasure remains — " + (s.Flag("chest:rd_bosskey") ? "none." : "far east, past the chasm.") + "  The Thornmother sleeps deep below the west.");

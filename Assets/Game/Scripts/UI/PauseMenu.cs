@@ -79,6 +79,7 @@ namespace Elderglen
         public void OpenOptionsFromTitle()
         {
             IsOpen = true; fromTitle = true;
+            UIRoot.Instance.Title.Show(false);
             tab = 3; sel = 0;
             root.gameObject.SetActive(true);
             BuildPage();
@@ -91,11 +92,17 @@ namespace Elderglen
             AudioManager.Sfx("ui_close_menu");
             PlayerPrefs.Save();
             if (!fromTitle) Game.Instance.SetMode(GameMode.Playing);
+            else UIRoot.Instance.Title.Show(true);
         }
 
         void BuildPage()
         {
-            for (int i = 0; i < tabs.Length; i++) { tabs[i].color = i == tab ? UIKit.Gold : new Color(1, 1, 1, 0.5f); tabs[i].rectTransform.localScale = Vector3.one * (i == tab ? 1.1f : 1f); }
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                tabs[i].gameObject.SetActive(!fromTitle || i == 3);
+                tabs[i].color = i == tab ? UIKit.Gold : new Color(1, 1, 1, 0.5f);
+                tabs[i].rectTransform.localScale = Vector3.one * (i == tab ? 1.1f : 1f);
+            }
             foreach (var c in itemCells) Destroy(c.gameObject);
             itemCells.Clear(); itemIds.Clear();
             rowActions.Clear();

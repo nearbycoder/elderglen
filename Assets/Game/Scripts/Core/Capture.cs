@@ -29,7 +29,7 @@ namespace Elderglen
             }
             if (!Active) { enabled = false; return; }
             if (tours.Count == 0) tours.Add("all");
-            SkipTitle = !tours.Contains("title") && !tours.Contains("all") && !tours.Contains("trailer");
+            SkipTitle = !tours.Contains("title") && !tours.Contains("all") && !tours.Contains("trailer") && !tours.Contains("ui");
             Directory.CreateDirectory(dir);
         }
 
@@ -78,6 +78,14 @@ namespace Elderglen
         {
             var g = Game.Instance;
             float fps = 0; int frames = 0;
+            if (tours.Contains("ui"))
+            {
+                yield return UiTour();
+                Debug.Log("[EG] capture tour done");
+                yield return Wait(0.5f);
+                Application.Quit();
+                yield break;
+            }
             if (tours.Contains("trailer"))
             {
                 yield return Trailer();

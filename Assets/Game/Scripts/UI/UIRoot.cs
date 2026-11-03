@@ -18,7 +18,7 @@ namespace Elderglen
         public TitleScreen Title { get; private set; }
         public Minimap Minimap { get; private set; }
         Image fader;
-        Canvas menuCanvas;
+        Canvas menuCanvas, dialogueCanvas;
 
         void Awake()
         {
@@ -31,6 +31,7 @@ namespace Elderglen
             Minimap = gameObject.AddComponent<Minimap>();
             Minimap.Build(hudC.transform);
             var dlgC = UIKit.Canvas("DialogueCanvas", 20, transform);
+            dialogueCanvas = dlgC;
             Dialogue = gameObject.AddComponent<DialogueUI>();
             Dialogue.Build(dlgC.transform);
             menuCanvas = UIKit.Canvas("MenuCanvas", 30, transform);
@@ -75,8 +76,10 @@ namespace Elderglen
         public IEnumerator GameOverMenu(Action<bool> result)
         {
             bool done = false;
+            dialogueCanvas.sortingOrder = 110;   // above the black
             Dialogue.Ask("", "The light fades...|Will you rise again?", new[] { "Continue", "Save and quit" }, i => { result(i == 0); done = true; });
             yield return new WaitUntil(() => done);
+            dialogueCanvas.sortingOrder = 20;
         }
     }
 
@@ -195,7 +198,7 @@ namespace Elderglen
             {
                 press.text = GameInput.LastDevice == Device.Touch ? "Tap to begin" : GameInput.LastDevice == Device.Keyboard ? "Press Enter" : "Press Start";
                 press.alpha = 0.55f + 0.45f * Mathf.Sin(t * 2.5f);
-                bool any = GameInput.Submit.WasPressedThisFrame() || GameInput.Pause.WasPressedThisFrame() ||
+                bool any = GameInput.SubmitDown() || GameInput.Pause.WasPressedThisFrame() ||
                            (UnityEngine.InputSystem.Touchscreen.current != null && UnityEngine.InputSystem.Touchscreen.current.primaryTouch.press.wasPressedThisFrame) ||
                            (UnityEngine.InputSystem.Mouse.current != null && UnityEngine.InputSystem.Mouse.current.leftButton.wasPressedThisFrame);
                 if (any) { menu = true; AudioManager.Sfx("ui_select"); Refresh(); }
@@ -213,7 +216,7 @@ namespace Elderglen
                 items[i].color = i == sel ? UIKit.Gold : UIKit.Cream;
                 items[i].rectTransform.localScale = Vector3.one * (i == sel ? 1.08f + Mathf.Sin(t * 4) * 0.02f : 1f);
             }
-            if (GameInput.Submit.WasPressedThisFrame()) { AudioManager.Sfx("ui_select"); actions[sel](); }
+            if (GameInput.SubmitDown()) { AudioManager.Sfx("ui_select"); actions[sel](); }
             if (GameInput.Cancel.WasPressedThisFrame()) { menu = false; Refresh(); AudioManager.Sfx("ui_back"); }
         }
     }

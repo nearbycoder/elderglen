@@ -217,9 +217,9 @@ namespace Elderglen
         public override List<string> MapLines(SaveData s) => new()
         {
             "The Warden's Grove — a hush of old trees and mist.",
-            "◆ The Antlered Warden — the great stag of stone, north",
-            "◆ Rootdeep Hollow — the way down between his roots",
-            "◆ Greenreach — the path south",
+            "• The Antlered Warden — the great stag of stone, north",
+            "• Rootdeep Hollow — the way down between his roots",
+            "• Greenreach — the path south",
         };
     }
 

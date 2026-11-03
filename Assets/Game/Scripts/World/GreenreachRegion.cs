@@ -290,11 +290,11 @@ namespace Elderglen
         public override List<string> MapLines(SaveData s) => new()
         {
             "Greenreach — rolling fields between the forest and the hills.",
-            "◆ Mossbrook — the forest gap, north-west",
-            "◆ The Warden's Grove — follow the road east, over the stone bridge",
-            "◆ Old ruins — south-west, on the rise",
-            "◆ The lone oak — south, on its knoll",
-            "◆ A ring of standing stones — south-east",
+            "• Mossbrook — the forest gap, north-west",
+            "• The Warden's Grove — follow the road east, over the stone bridge",
+            "• Old ruins — south-west, on the rise",
+            "• The lone oak — south, on its knoll",
+            "• A ring of standing stones — south-east",
             "Beware: the dead wood walks at night.",
         };
     }
