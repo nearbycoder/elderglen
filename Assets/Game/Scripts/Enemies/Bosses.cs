@@ -224,7 +224,9 @@ namespace Elderglen
                     }
                     break;
                 case S.Drop:
-                    transform.position = Vector3.MoveTowards(transform.position, dropAt, dt * 24f);
+                    // the drop animation lands on frame ~20: bring the root down over the same 0.66 s
+                    float dropSpeed = Mathf.Max(8f, (ceilingY - dropAt.y) / 0.66f);
+                    transform.position = Vector3.MoveTowards(transform.position, dropAt, dt * dropSpeed);
                     if (Vector3.Distance(transform.position, dropAt) < 0.05f)
                     {
                         ShowShadow(false);

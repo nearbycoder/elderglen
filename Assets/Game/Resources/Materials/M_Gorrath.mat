@@ -47,18 +47,18 @@ Material:
     - _Flutter: 1
     - _Metallic: 0
     - _OcclusionStrength: 1
-    - _RimPower: 4
+    - _RimPower: 3.2
     - _Smoothness: 0.3
     - _Translucency: 0
     - _VertexColor: 1
     - _WindStrength: 0
     - _WorldUV: 0
-    - _Wrap: 0
+    - _Wrap: 0.45
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _DissolveEdge: {r: 1, g: 0.5, b: 0.1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0}
-    - _RimColor: {r: 1, g: 0.95, b: 0.85, a: 0.06}
+    - _RimColor: {r: 1, g: 0.93, b: 0.8, a: 0.35}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

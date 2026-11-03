@@ -47,8 +47,10 @@ shrine beneath the Warden's roots.
    the **Thorn Key**, and drop into the lair of **Gorrath, the Thornmother**. Stun her eye with the
    sling, then strike. Then the Warden has words for you, and a second song.
 
-There are 4 hearts to find in the slice (3 to start, plus a heart piece and a heart container), a
-dungeon map and compass, a save file, an autosave on every area change, and a minimap.
+Wren starts with 3 hearts. Four pieces of heart are hidden in the slice (up the village lookout, on top of
+the ruin tower, guarded by the standing stones, and on a vine-reached ledge in Rootdeep) and together
+they make a fourth heart; Gorrath leaves a heart container. There's a dungeon map and compass, a
+minimap, a save file and an autosave on every area change.
 
 ## Controls
 
@@ -122,8 +124,9 @@ without a display (`shots-offscreen`).
 
 | Tour | Command | What it does |
 |---|---|---|
-| Full playthrough | `Tools/unity.sh shots-offscreen -egTour progress` | Plays the whole slice through its real mechanics (dialogue, shop, chests, block push, carried flame, keys and doors, the Barkknight, eye switches with the sling, the bridge, Gorrath, the warp, the ending) and logs 35 PASS/FAIL checks in `Logs/shots.log` |
-| Look around | `Tools/unity.sh shots-offscreen -egTour title,village,field,grove,dungeon,combat,menu` | Screenshots of every area, day/night, combat and menus into `Screenshots/shots/` |
+| Full playthrough | `Tools/unity.sh shots-offscreen -egTour progress` | Plays the whole slice through its real mechanics (dialogue, shop, chests, ladders and vine climbs, all four heart pieces, block push, carried flame, keys and doors, the Barkknight, eye switches with the sling, the bridge, Gorrath, the warp, the ending) and logs 44 PASS/FAIL checks in `Logs/shots.log` |
+| Menus and saving | `Tools/unity.sh shots-offscreen -egTour ui` | Title menu, options, credits, every pause tab, the pipe staff, saving, dying and continuing (4 checks) |
+| Look around | `Tools/unity.sh shots-offscreen -egTour title,village,field,grove,dungeon,combat,menu` | Screenshots of every area, day/night, combat and menus into `Screenshots/shots/` (add `-egTouch -egQuality 1` for the phone layout) |
 | Combat | `Tools/unity.sh shots-offscreen -egTour combattest` | Locks on to and defeats each field and dungeon enemy with the real sword, and reflects a Podspitter's seed with the shield (5 checks) |
 | Characters | `... -egTour portraits` | Close-ups of Wren and every villager, and the sword combo frame by frame |
 | Trailer | `Tools/make-trailer.sh` | Records `docs/media/trailer.mp4` |
