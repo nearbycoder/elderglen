@@ -80,6 +80,18 @@ namespace Elderglen
                 }
             }
             if (Mode == GameMode.Playing) save.playSeconds += Time.unscaledDeltaTime;
+            UpdateCursor();
+        }
+
+        /// <summary>Desktop: capture the mouse for camera control while playing; free it in menus, dialogue and the title.</summary>
+        void UpdateCursor()
+        {
+            if (Application.isMobilePlatform || Capture.Active) return;
+            bool capture = Mode == GameMode.Playing && Application.isFocused;
+            var want = capture ? CursorLockMode.Locked : CursorLockMode.None;
+            if (Cursor.lockState != want) Cursor.lockState = want;
+            bool visible = !capture && GameInput.LastDevice == Device.Keyboard;
+            if (Cursor.visible != visible) Cursor.visible = visible;
         }
 
         public void Delay(float seconds, Action a) => timers.Add((Time.unscaledTime + seconds, a));

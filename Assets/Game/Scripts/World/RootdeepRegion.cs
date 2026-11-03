@@ -456,6 +456,8 @@ namespace Elderglen
             g.SetMode(GameMode.Cutscene);
             AudioManager.Instance.PlayMusic(null, 0.3f);
             boss = (Gorrath)Enemies.Spawn("Gorrath", root, ArenaC, 180);
+            var ceilSock = Kit.Find(geo, "socket_boss_ceiling");
+            if (ceilSock) boss.SetCeiling(ceilSock.position.y);
             g.Cam.Shot(ArenaC + new Vector3(0, 3, -10), ArenaC + new Vector3(0, 10, 0));
             yield return new WaitForSeconds(1.2f);
             AudioManager.SfxAt("boss_roar", ArenaC + Vector3.up * 10);

@@ -188,6 +188,13 @@ namespace Elderglen
 
         public void Begin() { s = S.Ceiling; stateTime = 0; }
         public bool IsEyeOpen => s == S.EyeOpen;
+
+        /// <summary>Hang from the arena's own ceiling socket when there is one (clamped so she stays reachable by the sling).</summary>
+        public void SetCeiling(float y)
+        {
+            ceilingY = Mathf.Clamp(y - 2.5f, arenaCenter.y + 7f, arenaCenter.y + 13f);
+            if (s == S.Intro || s == S.Ceiling) transform.position = new Vector3(transform.position.x, ceilingY, transform.position.z);
+        }
         public bool IsStunned => s == S.Stunned;
 
         protected override void Think(float dt)

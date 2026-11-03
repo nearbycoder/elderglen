@@ -458,3 +458,23 @@ namespace Elderglen
         }
     }
 }
+
+namespace Elderglen
+{
+    public partial class Capture
+    {
+        IEnumerator Extras()
+        {
+            yield return Travel("mossbrook", "wren_house", 0.4f);
+            yield return Fixed(new Vector3(-36, 5, 10), new Vector3(-44, 2.5f, 4), "x_lookout");
+            yield return Fixed(new Vector3(-10, 2.5f, -22), new Vector3(-4, -0.5f, -14), "x_pond");
+            yield return Travel("greenreach", "from_mossbrook", 0.45f);
+            yield return Fixed(new Vector3(26, 4, 30), new Vector3(36, 1, 19), "x_bridge");
+            yield return Fixed(new Vector3(-62, 4, 86), new Vector3(-70, 1.5f, 92), "x_waystone");
+            yield return Fixed(new Vector3(-50, 8, -30), new Vector3(-66, 3, -52), "x_ruins");
+            yield return Travel("rootdeep", "entry", 0.5f);
+            yield return Fixed(new Vector3(-2, 3, 22), new Vector3(-9.5f, 3, 25), "x_vinewall");
+            yield return Fixed(new Vector3(-24, 3, 20), new Vector3(-30, 0, 20), "x_spikes");
+        }
+    }
+}

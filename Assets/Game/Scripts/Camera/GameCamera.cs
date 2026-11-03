@@ -107,8 +107,10 @@ namespace Elderglen
             if (TouchControls.Active) look += TouchControls.LookDelta;
             if (!locked && !aim && !pipe && look.sqrMagnitude > 0.0004f)
             {
-                yaw += look.x * 150f * dt;
-                pitch = Mathf.Clamp(pitch - look.y * 95f * dt, -25f, 70f);
+                // sticks are rates (deg/s); the mouse is a per-frame delta
+                float k = GameInput.LookIsMouse ? 2.5f : 150f * dt, kp = GameInput.LookIsMouse ? 1.8f : 95f * dt;
+                yaw += look.x * k;
+                pitch = Mathf.Clamp(pitch - look.y * kp, -25f, 70f);
                 manualTimer = 0;
             }
             manualTimer += dt;

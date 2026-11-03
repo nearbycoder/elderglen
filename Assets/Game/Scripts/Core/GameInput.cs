@@ -88,6 +88,9 @@ namespace Elderglen
         /// <summary>Submit pressed this frame (also the capture tour's simulated presses).</summary>
         public static bool SubmitDown() => Submit.WasPressedThisFrame() || Capture.ConsumeSubmit();
 
+        /// <summary>True when the current look input is a mouse (a per-frame delta, not a rate).</summary>
+        public static bool LookIsMouse => Look != null && Look.activeControl != null && Look.activeControl.device is Mouse;
+
         public static Vector2 LookVec
         {
             get

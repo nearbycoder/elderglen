@@ -143,9 +143,15 @@ namespace Elderglen
 
         void UpdateAim(float dt)
         {
-            Vector2 s = GameInput.MoveVec + GameInput.LookVec * 0.6f;
+            Vector2 s = GameInput.MoveVec + (GameInput.LookIsMouse ? Vector2.zero : GameInput.LookVec * 0.6f);
             aimYaw += s.x * 110f * dt;
             aimPitch = Mathf.Clamp(aimPitch + s.y * 80f * dt, -50f, 60f);
+            if (GameInput.LookIsMouse)
+            {
+                Vector2 m = GameInput.LookVec;
+                aimYaw += m.x * 2f;
+                aimPitch = Mathf.Clamp(aimPitch + m.y * 1.6f, -50f, 60f);
+            }
             transform.rotation = Quaternion.Euler(0, aimYaw, 0);
             ApplyGravityOnly(dt);
             slingCooldown -= dt;
