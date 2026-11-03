@@ -71,7 +71,7 @@ namespace Elderglen
                 {
                     float t = j / (rows - 1f);
                     float r = Mathf.Lerp(inner, outer, t);
-                    float profile = Mathf.Pow(Mathf.Sin(t * Mathf.PI), 1.6f);
+                    float profile = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI)), 1.6f);   // sin(π) is a hair negative in float: pow would give NaN
                     float x = Mathf.Cos(a) * r, z = Mathf.Sin(a) * r;
                     float h = ridge * profile + HeightField.Noise(x * 0.02f, z * 0.02f, 1f, 3, seed + 7) * 22f * profile - 30f;
                     h += (HeightField.Noise(x * 0.07f, z * 0.07f, 1f, 2, seed + 9)) * 7f * profile;
