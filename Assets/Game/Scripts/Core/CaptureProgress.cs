@@ -1,0 +1,259 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Elderglen
+{
+    /// <summary>The "progress" tour: plays the whole slice through its real mechanics (start to ending) and
+    /// reports each step. Run: -egShots dir -egTour progress</summary>
+    public partial class Capture
+    {
+        public static Vector3 FakeWorld;
+        public static bool GodMode;
+        int passed, failed;
+
+        void Check(string step, bool ok)
+        {
+            if (ok) passed++; else failed++;
+            Debug.Log($"[EG] {(ok ? "PASS" : "FAIL")} {step}");
+        }
+
+        IEnumerator Drain(float max = 25f)
+        {
+            float t = 0, quiet = 0;
+            yield return Wait(0.3f);
+            while (t < max && quiet < 0.6f)
+            {
+                bool busy = UIRoot.Instance.Dialogue.Open || Game.Instance.Mode != GameMode.Playing;
+                if (busy) { quiet = 0; PressSubmit(); } else quiet += 0.12f;
+                yield return Wait(0.12f);
+                t += 0.12f;
+            }
+        }
+
+        IEnumerator Talk(string npc)
+        {
+            var n = FindNpc(npc);
+            if (!n) { Check("find " + npc, false); yield break; }
+            var p = Game.Instance.Player;
+            p.Teleport(n.transform.position + n.transform.forward * 1.6f, Quaternion.LookRotation(-n.transform.forward));
+            yield return Wait(0.3f);
+            n.Interact(p);
+            yield return Drain();
+        }
+
+        IEnumerator OpenChest(string id, string shot = null)
+        {
+            Chest c = null;
+            foreach (var x in FindObjectsByType<Chest>(FindObjectsSortMode.None)) if (x.id == id) c = x;
+            if (!c) { Check("find chest " + id, false); yield break; }
+            var p = Game.Instance.Player;
+            p.Teleport(c.transform.position + c.transform.forward * 1.3f, Quaternion.LookRotation(-c.transform.forward));
+            yield return Wait(0.3f);
+            c.Interact(p);
+            if (shot != null) { yield return Wait(c.big ? 3.2f : 1.6f); yield return Snap(shot); }
+            yield return Drain();
+            Check("chest " + id, Game.Save.Flag("chest:" + id));
+        }
+
+        Door FindDoor(string id) { foreach (var d in FindObjectsByType<Door>(FindObjectsSortMode.None)) if (d.id == id) return d; return null; }
+
+        IEnumerator UseDoor(string id)
+        {
+            var d = FindDoor(id);
+            if (!d) { Check("find door " + id, false); yield break; }
+            var p = Game.Instance.Player;
+            p.Teleport(d.transform.position - d.transform.forward * 1.6f, Quaternion.LookRotation(d.transform.forward));
+            yield return Wait(0.2f);
+            if (d.Verb(p) == null) { p.Teleport(d.transform.position + d.transform.forward * 1.6f, Quaternion.LookRotation(-d.transform.forward)); yield return Wait(0.2f); }
+            d.Interact(p);
+            yield return Drain(4f);
+            yield return Wait(1.5f);
+        }
+
+        IEnumerator Push(PushBlock b, Vector3 dir, int times)
+        {
+            var p = Game.Instance.Player;
+            for (int i = 0; i < times; i++)
+            {
+                Vector3 from = b.transform.position - dir * 1.75f;
+                p.Teleport(from, Quaternion.LookRotation(dir));
+                yield return Wait(0.15f);
+                FakeWorld = dir;
+                float t = 0;
+                Vector3 start = b.transform.position;
+                while (t < 2.2f && Vector3.Distance(start, b.transform.position) < 1.9f) { t += Time.deltaTime; yield return null; }
+                FakeWorld = Vector3.zero;
+                yield return Wait(0.8f);
+            }
+        }
+
+        IEnumerator CarryFlame(Torch lit, params Vector3[] targets)
+        {
+            var p = Game.Instance.Player;
+            p.DebugUseItem(ItemId.EmberBranch);
+            yield return Wait(0.3f);
+            p.Teleport(lit.FlamePoint - Vector3.up * 1.35f - Vector3.forward * 0.9f, Quaternion.LookRotation(Vector3.forward));
+            yield return Wait(0.2f);
+            Vector3 off = lit.FlamePoint - p.EmberTip; off.y = 0;
+            p.Teleport(p.transform.position + off, p.transform.rotation);
+            yield return Wait(0.5f);
+            Check("ember caught fire", p.EmberLit);
+            foreach (var tgt in targets)
+            {
+                p.Teleport(tgt - Vector3.forward * 0.9f, Quaternion.LookRotation(Vector3.forward));
+                yield return Wait(0.2f);
+                Vector3 o2 = tgt - p.EmberTip; o2.y = 0;
+                p.Teleport(p.transform.position + o2, p.transform.rotation);
+                yield return Wait(0.6f);
+            }
+        }
+
+        IEnumerator Progress()
+        {
+            var g = Game.Instance;
+            var s = Game.Save;
+            var p = g.Player;
+            GodMode = true;
+            s.items.Clear(); s.slotX = s.slotY = s.slotR = "None"; s.seeds = 0; s.glimmers = 0; s.maxHealth = 12; s.health = 12;
+            p.Vis.RefreshProps();
+
+            // ---------------- Mossbrook
+            yield return Travel("mossbrook", "wren_house", 0.36f);
+            yield return Talk("Ysolde");
+            Check("talked to Ysolde", s.Flag("talked_ysolde"));
+            yield return OpenChest("wayblade", "p_wayblade_get");
+            Check("has Wayblade", s.Has(ItemId.Wayblade));
+            yield return Talk("Kit");
+            Check("Kit blocks without a shield", !s.Flag("gate_open"));
+            s.glimmers = 45;
+            yield return Talk("Pell");
+            Check("bought Bark Shield", s.Has(ItemId.BarkShield) && s.glimmers == 5);
+            yield return Talk("Kit");
+            Check("gate open", s.Flag("gate_open"));
+            yield return Snap("p_gate");
+            yield return Talk("Tamsin");
+            Check("Reed Pipe + Song of Dawn", s.Has(ItemId.ReedPipe) && s.songs.Contains("song_dawn"));
+
+            // ---------------- Greenreach → the grove
+            yield return Travel("greenreach", "from_mossbrook", 0.45f);
+            yield return Walk(new Vector2(0, 1), 1.5f);
+            yield return Snap("p_field");
+            yield return Travel("grove", "entry", 0.6f);
+            var voice = FindAnyObjectByType<WardenVoice>();
+            if (voice) { p.Teleport(voice.transform.position, Quaternion.LookRotation(Vector3.forward)); yield return Wait(0.3f); voice.Interact(p); yield return Drain(); }
+            Check("met the Warden", s.Flag("met_warden"));
+            s.emberBranches = 3; s.Give(ItemId.EmberBranch);
+            Torch lit = null; foreach (var t in Torch.All) if (t.Lit) { lit = t; break; }
+            var thorns = FindAnyObjectByType<Burnable>();
+            if (lit && thorns) yield return CarryFlame(lit, thorns.transform.position + Vector3.up * 1.4f);
+            yield return Wait(1.0f);
+            yield return Snap("p_thorns_burning");
+            yield return Wait(2.0f);
+            Check("thorns burnt", s.Flag("burnt:grove_thorns"));
+
+            // ---------------- Rootdeep Hollow
+            yield return Travel("rootdeep", "entry", 0.5f);
+            yield return OpenChest("rd_embers");
+            yield return UseDoor("rd_r0");
+            yield return UseDoor("rd_r2");
+            var block = FindAnyObjectByType<PushBlock>();
+            if (block)
+            {
+                yield return Push(block, Vector3.left, 2);
+                yield return Push(block, Vector3.forward, 2);
+                yield return Snap("p_block");
+            }
+            yield return Wait(1f);
+            Check("block on the switch (bars open)", s.Flag("door:rd_r2bars"));
+            yield return OpenChest("rd_key1");
+            Check("small key 1", s.Keys("rootdeep") == 1);
+            yield return OpenChest("rd_map");
+            yield return UseDoor("rd_r3");
+            Torch r3lit = null;
+            foreach (var t in Torch.All) if (t.Lit && Vector3.Distance(t.transform.position, new Vector3(14, 0, 14)) < 1f) r3lit = t;
+            var unlit = new System.Collections.Generic.List<Vector3>();
+            foreach (var t in Torch.All) if (!t.Lit && t.group == "rd_r3torch") unlit.Add(t.FlamePoint);
+            if (r3lit) yield return CarryFlame(r3lit, unlit.ToArray());
+            yield return Wait(1.5f);
+            Check("torches lit (bars open)", s.Flag("door:rd_r3bars"));
+            yield return OpenChest("rd_compass");
+            yield return UseDoor("rd_r5");
+            Check("key used on the north door", s.Flag("door:rd_r5"));
+            p.Teleport(new Vector3(0, 0.1f, 33.5f), Quaternion.identity);
+            yield return Wait(0.2f);
+            p.Teleport(new Vector3(0, 0.1f, 36.4f), Quaternion.identity);
+            yield return Wait(2.5f);
+            var knight = FindAnyObjectByType<Barkknight>();
+            Check("Barkknight appeared", knight);
+            if (knight)
+            {
+                yield return Snap("p_barkknight");
+                float t = 0;
+                while (knight && knight.Alive && t < 20f)
+                {
+                    knight.TakeHit(new HitInfo { damage = 1, kind = HitKind.Slash, byPlayer = true, from = knight.transform.position - knight.transform.forward * 2f, point = knight.transform.position + Vector3.up, knockback = 2 });
+                    yield return Wait(0.35f); t += 0.35f;
+                }
+                yield return Wait(3f);
+            }
+            Check("Barkknight defeated", s.Flag("rd_knight"));
+            yield return OpenChest("rd_sling", "p_sling_get");
+            Check("has Seed Sling", s.Has(ItemId.SeedSling) && s.seeds > 0);
+
+            // eye switch above the R3 north bars
+            p.Teleport(new Vector3(21.5f, 0.1f, 25f), Quaternion.identity);
+            yield return Wait(0.4f);
+            p.DebugFire(new Vector3(21.5f, 5.2f, 31.6f));
+            yield return Wait(1.5f);
+            Check("eye switch 1 (R6 bars)", s.Flag("door:rd_r6"));
+            yield return OpenChest("rd_key2");
+            yield return UseDoor("rd_r7");
+            p.Teleport(new Vector3(29.5f, 0.1f, 40f), Quaternion.LookRotation(Vector3.right));
+            yield return Wait(0.4f);
+            p.DebugFire(new Vector3(45.6f, 3.2f, 40f));
+            yield return Wait(1.2f);
+            yield return Snap("p_bridge");
+            yield return Wait(3f);
+            Check("bridge raised", s.Flag("rd_bridge"));
+            yield return OpenChest("rd_bosskey", "p_bosskey_get");
+            Check("has Thorn Key", s.Has(ItemId.BossKey));
+            yield return UseDoor("rd_boss");
+            Check("boss door open", s.Flag("door:rd_boss"));
+            p.Teleport(new Vector3(-33f, 0.2f, 20f), Quaternion.LookRotation(Vector3.left));
+            yield return Wait(6.5f);
+            var boss = FindAnyObjectByType<Gorrath>();
+            Check("Gorrath appeared", boss);
+            if (boss)
+            {
+                float t = 0; bool shot = false;
+                while (boss && boss.Alive && t < 150f)
+                {
+                    if (boss.IsEyeOpen) { boss.TakeHit(new HitInfo { damage = 1, kind = HitKind.Seed, byPlayer = true, from = p.transform.position, point = boss.transform.position + Vector3.up * 1.5f }); }
+                    if (boss.IsStunned)
+                    {
+                        if (!shot) { shot = true; yield return Snap("p_boss_stunned"); }
+                        boss.TakeHit(new HitInfo { damage = 1, kind = HitKind.Slash, byPlayer = true, from = boss.transform.position + boss.transform.forward * 2f, point = boss.transform.position + Vector3.up * 1.5f, knockback = 1 });
+                    }
+                    yield return Wait(0.3f); t += 0.3f;
+                }
+                yield return Wait(6f);
+            }
+            Check("Gorrath defeated", s.Flag("boss_defeated"));
+            yield return Snap("p_boss_defeated");
+            yield return Drain(6f);
+            // heart container
+            foreach (var pk in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+                if (pk.reward.kind == RewardKind.HeartContainer) { p.Teleport(pk.transform.position - Vector3.up * 0.8f, p.transform.rotation); yield return Wait(1f); yield return Drain(); }
+            Check("heart container", s.maxHealth == 16);
+            var warp = GameObject.Find("Warp");
+            Check("warp appeared", warp);
+            if (warp) { p.Teleport(warp.transform.position, p.transform.rotation); yield return Wait(2.5f); while (g.Loading) yield return null; yield return Wait(1f); }
+            Check("back in the grove", g.CurrentRegion is GroveRegion);
+            voice = FindAnyObjectByType<WardenVoice>();
+            if (voice) { p.Teleport(voice.transform.position, Quaternion.LookRotation(Vector3.forward)); yield return Wait(0.3f); voice.Interact(p); yield return Wait(2f); yield return Snap("p_ending"); yield return Drain(40f); }
+            Check("learned Warden's Lullaby", s.songs.Contains("song_warden_lullaby"));
+            Debug.Log($"[EG] PROGRESS {passed} passed, {failed} failed");
+            GodMode = false;
+        }
+    }
+}

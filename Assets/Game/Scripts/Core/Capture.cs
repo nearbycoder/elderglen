@@ -8,7 +8,7 @@ namespace Elderglen
 {
     /// <summary>Automated screenshot tours for checking the game without a person at the controls.
     /// Player args: -egShots &lt;dir&gt; [-egTour name[,name]] [-egQuality 0..3] [-egNight]</summary>
-    public class Capture : MonoBehaviour
+    public partial class Capture : MonoBehaviour
     {
         public static bool Active { get; private set; }
         public static bool SkipTitle { get; private set; }
@@ -89,6 +89,14 @@ namespace Elderglen
             // skip the opening chatter
             for (int i = 0; i < 40 && g.Mode != GameMode.Playing; i++) { PressSubmit(); yield return Wait(0.25f); }
 
+            if (tours.Contains("progress"))
+            {
+                yield return Progress();
+                Debug.Log("[EG] capture tour done");
+                yield return Wait(0.5f);
+                Application.Quit();
+                yield break;
+            }
             var p = g.Player;
             var s = Game.Save;
             s.Give(ItemId.Wayblade); s.Give(ItemId.BarkShield); s.Give(ItemId.SeedSling); s.Give(ItemId.ReedPipe);
@@ -182,9 +190,18 @@ namespace Elderglen
             if (Want("perf"))
             {
                 yield return Travel("greenreach", "from_mossbrook", 0.4f);
+                var cam = g.Cam.Cam;
+                RenderTexture rt = null;
+                if (Offscreen) { rt = new RenderTexture(1920, 1080, 24); cam.targetTexture = rt; }
+                if (!Offscreen) QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+                yield return Wait(1f);
                 float t = 0; frames = 0;
-                while (t < 6f) { t += Time.unscaledDeltaTime; frames++; FakeMove = new Vector2(Mathf.Sin(t), 1); yield return null; }
+                float worst = 0;
+                while (t < 6f) { float dt = Time.unscaledDeltaTime; t += dt; frames++; worst = Mathf.Max(worst, dt); FakeMove = new Vector2(Mathf.Sin(t), 1); yield return null; }
                 FakeMove = Vector2.zero;
+                if (rt) { cam.targetTexture = null; rt.Release(); }
+                Debug.Log($"[EG] perf: worst frame {worst * 1000f:0.0} ms");
                 fps = frames / t;
                 Debug.Log($"[EG] perf: {fps:0.0} fps average over 6 s in Greenreach at quality {Settings.Quality}");
             }

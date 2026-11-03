@@ -73,7 +73,7 @@ namespace Elderglen
             Vector3 P(float x, float z) => new(x, hf.H(x, z), z);
             enemiesRoot = new GameObject("Enemies").transform; enemiesRoot.SetParent(root, false);
 
-            Spawn("from_mossbrook", P(-100, 124), 145);
+            Spawn("from_mossbrook", P(-106, 129), 145);
             Spawn("from_grove", P(176, 60), 265);
             Spawn("bridge", P(14, 20), 90);
 
@@ -196,6 +196,7 @@ namespace Elderglen
             if (rd < 6f) return false;
             if (HeightField.DistToPath(p, River, out _) < 12f) return false;
             if (Vector2.Distance(p, Ruins) < 18f || Vector2.Distance(p, LoneTree) < 14f || Vector2.Distance(p, new Vector2(100, -60)) < 14f) return false;
+            if (Vector2.Distance(p, new Vector2(-106, 129)) < 16f || Vector2.Distance(p, new Vector2(176, 60)) < 16f) return false;
             return true;
         }
 

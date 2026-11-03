@@ -24,6 +24,7 @@ CAM = (0.5, 19.0)
 NO_GROUND = True
 GLOW = ["eye_glow"]
 SIGMA = 0.25
+NSCALE = 12.0
 V3 = lambda *a: np.array(a, float)
 SPD = SP.Spider(span=8.0, body_h=2.3, thick=1.5, abdomen=1.25)
 

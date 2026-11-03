@@ -119,12 +119,12 @@ namespace Elderglen
             r.sharedMaterial = Add;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var m = ps.main;
-            m.loop = true; m.startLifetime = 0.35f; m.startSpeed = 0; m.startSize = size; m.startColor = c * 2f;
+            m.loop = true; m.startLifetime = 0.35f; m.startSpeed = 0; m.startSize = size; m.startColor = c * 1.2f;
             m.simulationSpace = ParticleSystemSimulationSpace.Local;
             m.maxParticles = 6;
             var em = ps.emission; em.rateOverTime = 14;
             var sh = ps.shape; sh.enabled = false;
-            var col = ps.colorOverLifetime; col.enabled = true; col.color = Fade(c * 2f);
+            var col = ps.colorOverLifetime; col.enabled = true; col.color = Fade(c * 1.2f);
             ps.Play();
             if (lightRange > 0)
             {
@@ -181,8 +181,8 @@ namespace Elderglen
             var m = ps.main;
             m.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 1.4f);
             m.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 1.2f);
-            m.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.14f);
-            m.startColor = c * 3f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.08f);
+            m.startColor = c * 2.2f;
             m.gravityModifier = -0.15f;
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Sphere; sh.radius = radius;
             var col = ps.colorOverLifetime; col.enabled = true; col.color = Fade(c * 3f);

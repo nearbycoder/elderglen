@@ -56,7 +56,7 @@ namespace Elderglen
             Game.Instance.StartCoroutine(TalkRoutine(n, p, done));
         }
 
-        static IEnumerator Say(NPC n, string text) => D.SayRoutine(n.displayName, text, n.transform, "voice_" + n.id.ToLower());
+        static IEnumerator Say(NPC n, string text) => n ? D.SayRoutine(n.displayName, text, n.transform, "voice_" + n.id.ToLower()) : D.SayRoutine("", text);
 
         static IEnumerator TalkRoutine(NPC n, PlayerController p, Action done)
         {
@@ -125,8 +125,11 @@ namespace Elderglen
 
         public static IEnumerator TeachSong(PlayerController p, string song)
         {
+            var g = Game.Instance;
+            g.SetMode(GameMode.Cutscene);
             AudioManager.Instance.Jingle(song);
             yield return new WaitForSeconds(Mathf.Clamp(AudioManager.Instance.JingleRemaining, 1.5f, 8f));
+            g.SetMode(GameMode.Playing);
             yield return ItemGet.Present(p, new Reward { kind = RewardKind.Song, song = song });
             string notes = song == "song_dawn" ? "A  ►  ▼  ◄  ►  ▲" : "▲  ◄  ▼  ►  ◄  A  ▼";
             yield return D.SayRoutine("", $"Equip the Reed Pipe and play  <color=#F2C46B>{notes}</color>  to perform the {{{Songbook.Title(song)}}}.");

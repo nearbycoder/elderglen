@@ -130,6 +130,7 @@ namespace Elderglen
             Vector3 f = cam.forward; f.y = 0; f.Normalize();
             Vector3 r = cam.right; r.y = 0; r.Normalize();
             moveWorld = f * s.y + r * s.x;
+            if (Capture.FakeWorld.sqrMagnitude > 0.01f) moveWorld = Capture.FakeWorld;
         }
 
         // ------------------------------------------------------------------ normal locomotion
@@ -424,18 +425,32 @@ namespace Elderglen
             return h;
         }
 
+        bool mantleSnap;
+
         void StartMantle(Vector3 top, float h)
         {
             mantleFrom = transform.position;
-            mantleTo = top + transform.forward * 0.15f;
+            mantleTo = top + transform.forward * 0.25f;
             SetState(State.Mantle);
             planar = Vector3.zero; vy = 0;
-            Vis.Play(h > 1.0f ? "climb_up" : "climb_up", 0.08f, h > 1.0f ? 1f : 1.6f);
+            mantleSnap = h > 0.9f && Vis.HasRealModel;
+            if (mantleSnap)
+            {
+                // the climb animation starts hanging from the ledge with the root already on top
+                Cc.enabled = false; transform.position = mantleTo; Cc.enabled = true;
+                Vis.Play("climb_up", 0.05f, 1.15f);
+            }
+            else Vis.Play("jump", 0.05f, 1.4f);
             AudioManager.SfxAt("land", transform.position, 0.4f, 1.2f);
         }
 
         void UpdateMantle(float dt)
         {
+            if (mantleSnap)
+            {
+                if (stateTime > 0.85f) { Grounded = true; SetState(State.Normal); }
+                return;
+            }
             float dur = (mantleTo.y - mantleFrom.y) > 1.0f ? 0.85f : 0.45f;
             float k = Mathf.Clamp01(stateTime / dur);
             // up first, then forward
@@ -463,7 +478,7 @@ namespace Elderglen
         {
             float v = GameInput.MoveVec.y;
             if (GameInput.Pressed(GameInput.Action) || ladder == null) { ladder = null; SetState(State.Air); fallStartY = transform.position.y; return; }
-            Vector3 p = transform.position + Vector3.up * v * 2.4f * dt;
+            Vector3 p = transform.position + Vector3.up * v * 1.5f * dt;
             float bottom = ladder.Bottom, topY = ladder.Top;
             if (p.y >= topY - 0.05f && v > 0)
             {
@@ -477,7 +492,7 @@ namespace Elderglen
             }
             if (p.y <= bottom && v < 0) { ladder = null; SetState(State.Normal); return; }
             Cc.enabled = false; transform.position = ladder.SnapPoint(p); Cc.enabled = true;
-            Vis.Loco("ladder_climb", Mathf.Abs(v) > 0.1f ? Mathf.Abs(v) * 1.2f : 0f);
+            Vis.Loco("ladder_climb", Mathf.Abs(v) > 0.1f ? Mathf.Abs(v) * 2.5f : 0f);
         }
 
         // ------------------------------------------------------------------ water

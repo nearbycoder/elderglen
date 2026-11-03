@@ -92,11 +92,11 @@
 | Rocks | Boulder_A | 3.58 x 2.96 x 2.24 | M_Moss, M_Rock | 1 |  |  | OK |
 | Rocks | Boulder_B | 4.04 x 5.10 x 2.69 | M_Moss, M_Rock | 1 |  |  | OK |
 | Rocks | Boulder_C | 2.40 x 2.28 x 2.73 | M_Moss, M_Rock | 1 |  |  | OK |
-| Rocks | Cliff_A | 11.20 x 5.43 x 9.22 | M_Moss, M_Rock | 1 |  |  | OK |
-| Rocks | Cliff_B | 11.20 x 5.47 x 13.21 | M_Moss, M_Rock | 1 |  |  | OK |
-| Rocks | Cliff_C | 11.20 x 6.05 x 17.15 | M_Moss, M_Rock | 1 |  |  | OK |
-| Rocks | Cliff_Corner_A | 11.67 x 11.60 x 13.37 | M_Moss, M_Rock | 1 |  |  | OK |
-| Rocks | Cliff_D | 11.20 x 7.06 x 21.26 | M_Moss, M_Rock | 1 |  |  | OK |
+| Rocks | Cliff_A | 11.20 x 5.62 x 9.65 | M_Moss, M_Rock | 1 |  |  | OK |
+| Rocks | Cliff_B | 11.20 x 5.82 x 13.32 | M_Moss, M_Rock | 1 |  |  | OK |
+| Rocks | Cliff_C | 11.20 x 5.83 x 17.11 | M_Moss, M_Rock | 1 |  |  | OK |
+| Rocks | Cliff_Corner_A | 11.35 x 11.64 x 13.94 | M_Moss, M_Rock | 1 |  |  | OK |
+| Rocks | Cliff_D | 11.20 x 7.18 x 21.80 | M_Moss, M_Rock | 1 |  |  | OK |
 | Rocks | RockCluster_A | 2.85 x 2.69 x 1.21 | M_Moss, M_Rock | 1 |  |  | OK |
 | Rocks | Rock_Medium_A | 1.52 x 1.20 x 0.85 | M_Moss, M_Rock | 1 |  |  | OK |
 | Rocks | Rock_Medium_B | 1.60 x 1.63 x 1.29 | M_Moss, M_Rock | 1 |  |  | OK |
@@ -157,4 +157,4 @@
 | Village | Woodpile | 1.29 x 0.90 x 0.78 | M_BarkOak, M_EndGrain | 1 |  |  | OK |
 | Warden | Warden_Rubble_A | 3.58 x 0.80 x 1.50 | M_Moss, M_Stone | 1 |  |  | OK |
 | Warden | Warden_Rubble_B | 2.92 x 3.38 x 1.13 | M_Moss, M_StoneBlocks | 1 |  |  | OK |
-| Warden | Warden_Statue | 15.95 x 19.25 x 21.80 | M_GrassCards, M_HangingRoots, M_Moss, M_RootBark, M_SpiritGlow, M_Stone, M_StoneBlocks, M_StoneFloor, M_Vines | 6 | socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit |  | OK |
+| Warden | Warden_Statue | 15.96 x 19.26 x 21.80 | M_GrassCards, M_HangingRoots, M_Moss, M_RootBark, M_SpiritGlow, M_Stone, M_StoneBlocks, M_StoneFloor, M_Vines | 6 | socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit |  | OK |

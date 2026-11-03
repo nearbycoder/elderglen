@@ -154,7 +154,8 @@ def build(materials):
     tunic_solid = S.subtract(tunic_solid, neck_v, k=0.006)
     neck_hole = S.capsule(b.neck_base + V3(0, 0, -0.05), b.neck_base + V3(0, 0, 0.1), 0.05 * b.hs)
     tunic_solid = S.subtract(tunic_solid, neck_hole, k=0.008)
-    hollow = S.intersect(S.offset(skirt, -0.0065), S.halfspace(V3(0, 0, 0.8), (0, 0, 1)))
+    skirt0, _ = Hm.profile_skirt(waist_z + 0.04, hem_z - 0.05, prof, folds=9, fold_amp=0.0, hem_wave=0.0)
+    hollow = S.intersect(S.offset(skirt0, -0.0185), S.halfspace(V3(0, 0, 0.8), (0, 0, 1)))
     tunic = S.subtract(tunic_solid, hollow, k=0.003)
 
     def hem_band(p):

@@ -289,7 +289,7 @@ namespace Elderglen
         public bool TakeHit(HitInfo hit)
         {
             if (state == State.Dead) return false;
-            if (Time.time < invulnUntil) return false;
+            if (Time.time < invulnUntil || Capture.GodMode) return false;
             if (hit.kind != HitKind.Fall && hit.kind != HitKind.Fire && hit.kind != HitKind.Explosion && ShieldBlocks(hit.from))
             {
                 AudioManager.SfxAt("shield_block", transform.position + transform.forward * 0.5f + Vector3.up);

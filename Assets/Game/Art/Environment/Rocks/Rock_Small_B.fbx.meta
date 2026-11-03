@@ -82,6 +82,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Duskwing
+    second: {fileID: 2100000, guid: 277db2f00f1321378bb01bcda859d1e0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Duskwing_Glow
+    second: {fileID: 2100000, guid: 443b794710dd7a36f91083d04c54ea35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_EmberBranch
     second: {fileID: 2100000, guid: 48c78f351efb99d97833658596ed0beb, type: 2}
   - first:
@@ -139,6 +149,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Gold
     second: {fileID: 2100000, guid: 4aaed0fa2b81cf8a98eef02fbec7c4c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Gorrath
+    second: {fileID: 2100000, guid: 29d65130ed919e05995d9efe5e270c81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Gorrath_Glow
+    second: {fileID: 2100000, guid: 7be391d2ee1ae895bb88a7b41e379481, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -364,6 +384,26 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Thatch
     second: {fileID: 2100000, guid: 5344a1a840ea6e6e1b1a6aad1742dd35, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Thornling
+    second: {fileID: 2100000, guid: 31c269f21dfd4d55893a9684f10240cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Thornling_Glow
+    second: {fileID: 2100000, guid: 85f23046bafbd256887c8ae8bb8878e6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Twigling
+    second: {fileID: 2100000, guid: 3dee17ae7c19828cab0c822a57497d23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Twigling_Glow
+    second: {fileID: 2100000, guid: 778829d84a78b93a8bc38528bdf12a94, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

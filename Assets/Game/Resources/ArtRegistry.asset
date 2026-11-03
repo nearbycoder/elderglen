@@ -13,6 +13,29 @@ MonoBehaviour:
   m_Name: ArtRegistry
   m_EditorClassIdentifier: Elderglen::Elderglen.ArtRegistry
   models:
+  - id: Duskwing
+    prefab: {fileID: 919132149155446097, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    clips:
+    - {fileID: -3156601484481681710, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    - {fileID: -1978303741906493279, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    - {fileID: -251351218608039746, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    - {fileID: 1323920681783110427, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    - {fileID: 2845759425010373711, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    - {fileID: 9123675476771670050, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+    - {fileID: -9131349657557742433, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+  - id: Gorrath
+    prefab: {fileID: 919132149155446097, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    clips:
+    - {fileID: -9131349657557742433, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: -3636017836754594129, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: -1978303741906493279, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: -251351218608039746, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: 297973986383302582, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: 1323920681783110427, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: 2729032188957131136, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: 2845759425010373711, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: 6962076990636332594, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
+    - {fileID: 7675352730985820821, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
   - id: Podspitter
     prefab: {fileID: 919132149155446097, guid: 63949a6d61271d22abcfce851eb3e76d, type: 3}
     clips:
@@ -64,6 +87,23 @@ MonoBehaviour:
     - {fileID: 1323920681783110427, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
     - {fileID: 2845759425010373711, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
     - {fileID: 8773344181014918100, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+  - id: Thornling
+    prefab: {fileID: 919132149155446097, guid: 9530950bbf78a71d48095d58565a90ec, type: 3}
+    clips:
+    - {fileID: -9131349657557742433, guid: 9530950bbf78a71d48095d58565a90ec, type: 3}
+    - {fileID: -1978303741906493279, guid: 9530950bbf78a71d48095d58565a90ec, type: 3}
+    - {fileID: -251351218608039746, guid: 9530950bbf78a71d48095d58565a90ec, type: 3}
+    - {fileID: 1323920681783110427, guid: 9530950bbf78a71d48095d58565a90ec, type: 3}
+    - {fileID: 2845759425010373711, guid: 9530950bbf78a71d48095d58565a90ec, type: 3}
+  - id: Twigling
+    prefab: {fileID: 919132149155446097, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
+    clips:
+    - {fileID: -9131349657557742433, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
+    - {fileID: -6737114609665124441, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
+    - {fileID: -1978303741906493279, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
+    - {fileID: -251351218608039746, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
+    - {fileID: 1323920681783110427, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
+    - {fileID: 2845759425010373711, guid: a5f8e243449e7c82a83628d5a1349942, type: 3}
   - id: Wren
     prefab: {fileID: 919132149155446097, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     clips:
@@ -1122,6 +1162,10 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 2db954ce4882ef874a55a5e815f43170, type: 2}
   - id: M_Cobweb
     material: {fileID: 2100000, guid: 6a42562c7b636da24919b55c8c3a7536, type: 2}
+  - id: M_Duskwing
+    material: {fileID: 2100000, guid: 277db2f00f1321378bb01bcda859d1e0, type: 2}
+  - id: M_Duskwing_Glow
+    material: {fileID: 2100000, guid: 443b794710dd7a36f91083d04c54ea35, type: 2}
   - id: M_EmberBranch
     material: {fileID: 2100000, guid: 48c78f351efb99d97833658596ed0beb, type: 2}
   - id: M_EndGrain
@@ -1146,6 +1190,10 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 8d4d648fac45ac046abd0f5f8c14103d, type: 2}
   - id: M_Gold
     material: {fileID: 2100000, guid: 4aaed0fa2b81cf8a98eef02fbec7c4c3, type: 2}
+  - id: M_Gorrath
+    material: {fileID: 2100000, guid: 29d65130ed919e05995d9efe5e270c81, type: 2}
+  - id: M_Gorrath_Glow
+    material: {fileID: 2100000, guid: 7be391d2ee1ae895bb88a7b41e379481, type: 2}
   - id: M_GrassCards
     material: {fileID: 2100000, guid: cf45e689d8bac89c693276ecedd4e3a4, type: 2}
   - id: M_HangingRoots
@@ -1236,6 +1284,14 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: f8eb2ab6efad631a49aa879d829164bf, type: 2}
   - id: M_Thatch
     material: {fileID: 2100000, guid: 5344a1a840ea6e6e1b1a6aad1742dd35, type: 2}
+  - id: M_Thornling
+    material: {fileID: 2100000, guid: 31c269f21dfd4d55893a9684f10240cd, type: 2}
+  - id: M_Thornling_Glow
+    material: {fileID: 2100000, guid: 85f23046bafbd256887c8ae8bb8878e6, type: 2}
+  - id: M_Twigling
+    material: {fileID: 2100000, guid: 3dee17ae7c19828cab0c822a57497d23, type: 2}
+  - id: M_Twigling_Glow
+    material: {fileID: 2100000, guid: 778829d84a78b93a8bc38528bdf12a94, type: 2}
   - id: M_Vines
     material: {fileID: 2100000, guid: 18a221e2965fc91c09eae55305477370, type: 2}
   - id: M_Wayblade

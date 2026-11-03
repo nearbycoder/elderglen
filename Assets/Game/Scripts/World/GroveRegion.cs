@@ -16,7 +16,7 @@ namespace Elderglen
         {
             Mood = new LightingMood
             {
-                fixedTime = 0.63f, fogMul = 2.2f, fogFalloff = 0.11f, fogHeight = 0f, fogStart = 4f, fogMax = 0.9f,
+                fixedTime = 0.63f, fogMul = 1.1f, fogFalloff = 0.16f, fogHeight = 0f, fogStart = 10f, fogMax = 0.8f,
                 tint = new Color(1f, 0.93f, 0.8f), fogTint = new Color(0.95f, 0.95f, 0.85f), cloudCover = 0.55f, bloom = 0.95f, saturation = 4f,
                 exposure = 0.2f, vignette = 0.3f,
             };
@@ -81,6 +81,27 @@ namespace Elderglen
                     return g;
                 });
             Spawn("dungeon_exit", mouth + fwd * 5f, Quaternion.LookRotation(fwd).eulerAngles.y);
+            foreach (var eyeName in new[] { "socket_eye_L", "socket_eye_R" })
+            {
+                var e = Kit.Find(warden.transform, eyeName);
+                if (!e) continue;
+                var g = Fx.Glow(e, new Color(0.55f, 1f, 0.75f), 0.55f);
+                var l = g.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(0.5f, 1f, 0.7f); l.range = 5f; l.intensity = 2f; l.shadows = LightShadows.None;
+            }
+            var doorLight = Kit.Find(warden.transform, "socket_light");
+            if (doorLight)
+            {
+                var lg = new GameObject("DoorLight"); lg.transform.SetParent(doorLight, false);
+                var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.75f, 0.45f); l.range = 9f; l.intensity = 2.2f; l.shadows = LightShadows.None;
+                lg.AddComponent<Flicker>();
+            }
+            var spirit = Kit.Find(warden.transform, "socket_spirit");
+            if (spirit) Ambient.Motes(spirit, spirit.position, 3f, 40);
+            // a soft key light on the statue so it reads through the mist
+            var key = new GameObject("WardenKey"); key.transform.SetParent(root, false);
+            key.transform.position = warden.transform.position + fwd * 16f + Vector3.up * 20f;
+            key.transform.LookAt(warden.transform.position + Vector3.up * 9f);
+            var kl = key.AddComponent<Light>(); kl.type = LightType.Spot; kl.spotAngle = 50f; kl.range = 45f; kl.intensity = 3.5f; kl.color = new Color(1f, 0.9f, 0.75f); kl.shadows = LightShadows.None;
             var wTalk = new GameObject("WardenVoice");
             wTalk.transform.SetParent(root, false);
             wTalk.transform.position = mouth + fwd * 3.2f;
@@ -142,7 +163,7 @@ namespace Elderglen
             for (int i = 0; i < 9; i++)
             {
                 float a = i * 0.7f;
-                Kit.Shaft(root, new Vector3(Mathf.Cos(a) * 16f, 34f, Mathf.Sin(a) * 16f + 8f), new Vector3(0.3f, -1f, 0.2f), 40f, 5f + (i % 3) * 2f, new Color(1f, 0.88f, 0.6f, 0.2f));
+                Kit.Shaft(root, new Vector3(Mathf.Cos(a) * 18f - 6f, 34f, Mathf.Sin(a) * 14f + 2f), new Vector3(0.3f, -1f, 0.2f), 40f, 4f + (i % 3) * 1.5f, new Color(1f, 0.88f, 0.6f, 0.11f));
             }
             Ambient.Motes(root, new Vector3(0, 2, 10), 40f, 220);
             GrassField.Create(root, hf, new Rect(-46, -60, 92, 100), 4f,

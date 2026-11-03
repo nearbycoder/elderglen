@@ -69,7 +69,13 @@ def face_keys(body, info, head_parts=("head", "mouthbag")):
 
 def build_humanoid(mod, cid, stage, args):
     C.reset_scene()
+    C.KEEP_HIGH = "--normal" in args and stage != "geo"
     parts, info, materials = build_geometry(mod)
+    high = None
+    if C.KEEP_HIGH:
+        PL.delete_hidden({p[0].name + "_hi": bpy.data.objects.get(p[0].get("hi", "")) for p in parts if p[0].get("hi")},
+                         [(n + "_hi", f, m) for n, f, m in info.get("hide", [])])
+        high = B.high_object([p[0] for p in parts])
     if stage == "geo":
         for o, *_ in parts:
             PL.flat_preview_materials(o, mod.MATS)
@@ -91,9 +97,13 @@ def build_humanoid(mod, cid, stage, args):
     size = 2048 if "--quick" not in args else 1024
     t = time.time()
     alb, mask = B.bake_character(body, cid, size=size)
+    nrm = None
+    if high is not None:
+        nrm = B.bake_normal(body, high, cid, size)
+        bpy.data.objects.remove(high)
     PL.log("bake", f"{time.time() - t:.1f}s")
-    B.final_material(body, cid, alb, mask)
-    B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, shader="character", smoothness=0.35))
+    B.final_material(body, cid, alb, mask, nrm)
+    B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, nrm, shader="character", smoothness=0.35))
     # clean attributes not needed in the FBX
     for nm in ("uvgroup", "part", "lidup", "tint", "eye_uv"):
         if nm in body.data.attributes:

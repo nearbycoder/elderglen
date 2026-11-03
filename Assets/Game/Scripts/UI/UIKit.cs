@@ -31,6 +31,12 @@ namespace Elderglen
                 if (fa) fa.name = f.name + " SDF";
             }
             if (!fa) fa = TMP_Settings.defaultFontAsset;
+            else if (TMP_Settings.defaultFontAsset && fa != TMP_Settings.defaultFontAsset)
+            {
+                // symbols (▲ ▼ ◄ ► ■ ◎ ✦ ♪) come from the default font
+                fa.fallbackFontAssetTable ??= new List<TMP_FontAsset>();
+                if (!fa.fallbackFontAssetTable.Contains(TMP_Settings.defaultFontAsset)) fa.fallbackFontAssetTable.Add(TMP_Settings.defaultFontAsset);
+            }
             fonts[key] = fa;
             return fa;
         }

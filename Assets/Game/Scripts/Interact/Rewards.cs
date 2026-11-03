@@ -93,9 +93,13 @@ namespace Elderglen
             g.SetMode(GameMode.Cutscene);
             bool big = r.IsBig;
             p.StartBusy(999f, big ? "item_get" : "item_get", 0.1f);
-            // camera in front of the hero
-            Vector3 front = p.transform.position + p.transform.forward * 2.6f + Vector3.up * 1.6f + p.transform.right * 0.7f;
-            g.Cam.Shot(front, p.transform.position + Vector3.up * 1.55f);
+            // the hero turns to face the camera, which stands on the open side (away from the chest or person)
+            Vector3 away = -p.transform.forward;
+            Vector3 front = p.transform.position + away * 2.7f + Vector3.up * 1.55f + Vector3.Cross(Vector3.up, away) * 0.6f;
+            if (Physics.Linecast(p.transform.position + Vector3.up * 1.4f, front, Layers.CameraMask, QueryTriggerInteraction.Ignore))
+                front = p.transform.position + p.transform.right * 2.7f + Vector3.up * 1.55f;
+            p.FaceTowards(front);
+            g.Cam.Shot(front, p.transform.position + Vector3.up * 1.5f);
             PostFX.Instance?.Focus(true, 2.6f);
             AudioManager.Instance.Jingle(big ? (r.kind == RewardKind.HeartContainer ? "jingle_heart_container" : r.kind == RewardKind.Song ? "jingle_song_learned" : "jingle_item_get") : "jingle_small_item");
 
@@ -105,8 +109,8 @@ namespace Elderglen
             Vector3 above = p.transform.position + Vector3.up * 2.05f;
             model.transform.position = above;
             model.transform.localScale = Vector3.one * (big ? 1.2f : 1f);
-            var glow = Fx.Glow(model.transform, new Color(1f, 0.9f, 0.6f), big ? 1.6f : 1f, 4f);
-            Fx.Sparkle(above, new Color(1f, 0.9f, 0.6f), big ? 40 : 16, 0.5f);
+            var glow = Fx.Glow(model.transform, new Color(1f, 0.85f, 0.55f) * 0.6f, big ? 1.1f : 0.7f, 4f);
+            Fx.Sparkle(above, new Color(1f, 0.9f, 0.6f), big ? 30 : 12, 0.5f);
             float t = 0;
             while (t < (big ? 1.4f : 0.6f)) { t += Time.unscaledDeltaTime; model.transform.Rotate(0, 90f * Time.unscaledDeltaTime, 0); yield return null; }
             r.Grant();

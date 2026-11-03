@@ -35,7 +35,7 @@ case "${1:-}" in
                  "$PROJECT/Builds/Linux/Elderglen.x86_64" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 \
                    -egShots "$PROJECT/Screenshots/shots" -logFile "$PROJECT/Logs/shots.log" "$@" ;;
   shots-offscreen) shift; mkdir -p "$PROJECT/Screenshots/shots"
-                 "$PROJECT/Builds/Linux/Elderglen.x86_64" -batchmode -screen-width 1920 -screen-height 1080 \
+                 env -u DISPLAY -u WAYLAND_DISPLAY SDL_VIDEODRIVER=offscreen "$PROJECT/Builds/Linux/Elderglen.x86_64" -batchmode -screen-width 1920 -screen-height 1080 \
                    -egShots "$PROJECT/Screenshots/shots" -logFile "$PROJECT/Logs/shots.log" "$@" ;;
   *) echo "unknown command: $1"; exit 2 ;;
 esac

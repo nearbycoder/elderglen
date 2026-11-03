@@ -78,18 +78,28 @@ def cliff_surface(seed, width, height, depth, res=0.35, overlap=0.6):
     layers = []
     z = -0.6
     while z < height + 1:
-        lh = rnd.uniform(1.3, 3.2)
+        lh = rnd.uniform(1.8, 4.6)
         cols = []
         x = -width / 2 - overlap - rnd.uniform(0, 1.5)
         while x < width / 2 + overlap:
-            cw = rnd.uniform(1.2, 3.0)
-            cols.append((x, x + cw, rnd.uniform(-0.45, 0.45), rnd.uniform(-0.22, 0.22), rnd.uniform(-0.25, 0.15)))
+            cw = rnd.uniform(1.8, 4.5)
+            cols.append((x, x + cw, rnd.uniform(-0.35, 0.35), rnd.uniform(-0.15, 0.15), rnd.uniform(-0.2, 0.12)))
             x += cw
-        layers.append((z, z + lh, rnd.uniform(-0.5, 0.5), cols, rnd.uniform(-0.35, 0.35)))
+        layers.append((z, z + lh, rnd.uniform(-0.4, 0.4), cols, rnd.uniform(-0.4, 0.4)))
         z += lh
     off = V((seed * 3.1, seed * 1.7, seed * 0.9))
 
     def face_disp(x, zz):
+        # average a few taps: turns hard cell steps into chiselled bevels
+        acc = 0.0
+        taps = [(dx, dz) for dx in (-0.22, 0, 0.22) for dz in (-0.22, 0, 0.22)]
+        for dx, dz in taps:
+            acc += face_disp1(x + dx, zz + dz)
+        d = acc / len(taps)
+        d += noise.fractal(V((x * 0.12, zz * 0.12, 7.0)) + off, 0.5, 2.0, 2) * 0.9   # large bulges / bays
+        return d
+
+    def face_disp1(x, zz):
         for z0, z1, lo, cols, slant in layers:
             if z0 <= zz < z1:
                 xs_ = x - slant * (zz - (z0 + z1) / 2)
@@ -133,6 +143,11 @@ def cliff_surface(seed, width, height, depth, res=0.35, overlap=0.6):
                 p = V((x, py - d * 0.6 + height * 0.06, pz + noise.noise(V((x * 0.5, 1, 2)) + off) * 0.25))
             else:
                 p = V((x, py + height * 0.06, pz + noise.fractal(V((x * 0.3, py * 0.3, 5)) + off, 0.5, 2.0, 3) * 0.35))
+            topn = noise.fractal(V((x * 0.22, 3.0, 1.0)) + off, 0.5, 2.0, 2) * 1.2
+            if kind == "f":
+                p.z += topn * max(0.0, (pz - (height - 3.0)) / 3.0)
+            else:
+                p.z += topn
             row.append(bm.verts.new(p))
         grid.append(row)
     for j in range(len(grid) - 1):
@@ -159,11 +174,11 @@ def cliff(asset_id, seed, width=10.0, height=12.0, depth=4.0, corner=False):
     for lod, res in ((0, 0.34), (1, 0.75)):
         b = C.Builder(f"{asset_id}_LOD{lod}")
         bm = cliff_surface(seed, width, height, depth, res)
-        b.add(bm, "M_Rock", smooth=32, moss=(0.5, 0.18, seed, "M_Moss", 0.15), tint=tint(rnd, 0.04), uv_offset=(0, 0))
+        b.add(bm, "M_Rock", smooth=32, moss=(0.6, 0.18, seed, "M_Moss", 0.1), tint=tint(rnd, 0.04), uv_offset=(0, 0))
         if corner:
             bm2 = cliff_surface(seed + 7, width, height, depth, res)
             C.transform(bm2, loc=(width / 2, width / 2, 0), rot=(0, 0, math.pi / 2))
-            b.add(bm2, "M_Rock", smooth=32, moss=(0.5, 0.18, seed + 7, "M_Moss", 0.15), tint=tint(rnd, 0.04), uv_offset=(0, 0))
+            b.add(bm2, "M_Rock", smooth=32, moss=(0.6, 0.18, seed + 7, "M_Moss", 0.1), tint=tint(rnd, 0.04), uv_offset=(0, 0))
         objs.append(b.build(ao_dist=2.5, ao_samples=14 if lod == 0 else 6))
     col = C.collider_decimate(objs[1], 0.5)
     C.finish_asset(objs + [col], CAT, asset_id,

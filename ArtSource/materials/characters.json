@@ -15,6 +15,53 @@
       1
     ]
   },
+  "M_Barkknight": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Barkknight_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Barkknight_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Barkknight_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Barkknight_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#ffc840",
+    "emissionStrength": 5.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Bram": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Bram_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Bram_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_BramAxe": {
     "shader": "lit",
     "color": "#ffffff",
@@ -117,6 +164,54 @@
     "metallic": 0.0,
     "emission": "#ff9418",
     "emissionStrength": 6.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Kit": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Kit_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Kit_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Lia": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Lia_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Lia_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Pell": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Pell_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Pell_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
     "doubleSided": false,
     "alphaClip": 0.0,
     "tiling": [
@@ -235,6 +330,22 @@
       1
     ]
   },
+  "M_Tamsin": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Tamsin_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Tamsin_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_Thornling": {
     "shader": "lit",
     "color": "#ffffff",
@@ -318,6 +429,22 @@
     "color": "#ffffff",
     "albedo": "Assets/Game/Art/Textures/characters/T_Wren_albedo.png",
     "mask": "Assets/Game/Art/Textures/characters/T_Wren_mask.png",
+    "smoothness": 0.35,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Ysolde": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Ysolde_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Ysolde_mask.png",
     "smoothness": 0.35,
     "metallic": 0.0,
     "emission": "#000000",

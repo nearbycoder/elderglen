@@ -227,7 +227,6 @@ namespace Elderglen
             Physics.IgnoreLayerCollision(Hitbox, Hitbox, true);
             Physics.IgnoreLayerCollision(Projectile, Projectile, true);
             Physics.IgnoreLayerCollision(Interact, Interact, true);
-            Physics.IgnoreLayerCollision(Player, Interact, true);
             Physics.IgnoreLayerCollision(Enemy, Interact, true);
         }
     }

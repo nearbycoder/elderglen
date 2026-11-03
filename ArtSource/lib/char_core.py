@@ -69,6 +69,9 @@ def flat_material(name, hexstr, rough=0.6, metal=0.0):
 
 # ----------------------------------------------------------------------------- meshing
 
+KEEP_HIGH = False   # keep a copy of each part before decimation (for normal-map baking)
+
+
 class Part:
     """A mesh part: a field, its sampling box, region fields (name, field) checked in order (first
     hit wins, the part's own `region` otherwise), and skinning hints."""
@@ -115,6 +118,12 @@ def build_part(part, materials):
         m = obj.modifiers.new("smooth", "SMOOTH")
         m.factor, m.iterations = 0.5, part.smooth
         apply_modifiers(obj)
+    if KEEP_HIGH:
+        hi = obj.copy()
+        hi.data = obj.data.copy()
+        hi.name = part.name + "_hi"
+        link(hi)
+        obj["hi"] = hi.name
     if part.tris:
         sym = part.sym
         if sym is None:   # symmetric if the mesh mirrors onto itself in X

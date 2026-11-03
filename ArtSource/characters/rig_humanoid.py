@@ -24,9 +24,15 @@ def mirror_val(v):
 
 
 def sym(d):
+    """Mirror .L keys to .R unless .R is given. A key ending in ".L!" sets the left side only."""
+    d = {k: v for k, v in d.items()}
+    only = [k for k in d if k.endswith(".L!")]
+    for k in only:
+        d[k[:-1]] = d.pop(k)
     out = dict(d)
+    skip = set(k[:-1] for k in only)
     for k, v in d.items():
-        if k.endswith(".L"):
+        if k.endswith(".L") and k not in skip:
             r = k[:-2] + ".R"
             if r not in d:
                 out[r] = mirror_val(v)

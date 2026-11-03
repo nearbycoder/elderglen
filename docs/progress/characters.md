@@ -1,64 +1,92 @@
 # Characters workstream — progress log
 
 Owner: characters (character art + animation). Generators live in `ArtSource/characters/`
-(see `ArtSource/characters/README.md` for how to regenerate).
+(see `ArtSource/characters/README.md` for how to regenerate everything).
 
-## Status
+## Status (all first-pass assets exported; polish passes ongoing)
 
-| Asset | State | File |
-|---|---|---|
-| Wren (hero) | **first pass exported**: rigged, skinned, 3 shape keys, all 44 actions | `Assets/Game/Art/Characters/Wren.fbx` |
-| Wren textures | baked 2048 albedo + mask | `Assets/Game/Art/Textures/characters/T_Wren_{albedo,mask}.png` |
-| Props | in progress | `Assets/Game/Art/Characters/Props/` |
-| Enemies | not started | |
-| NPCs | not started (shared humanoid generator + clip library ready) | |
+| Asset | File | Tris | Materials | Actions |
+|---|---|---|---|---|
+| **Wren** (hero) | `Characters/Wren.fbx` | ~34.5k | `M_Wren` | all 44 from DESIGN 3.3 |
+| Ysolde | `Characters/Ysolde.fbx` | ~20k | `M_Ysolde` | idle, idle_2, talk, walk, wave, staff_idle |
+| Tamsin | `Characters/Tamsin.fbx` | ~20k | `M_Tamsin` | idle, idle_2, talk, walk, wave, play_pipe |
+| Pell | `Characters/Pell.fbx` | ~18k | `M_Pell` | idle, idle_2, talk, walk, wave, wipe_counter |
+| Kit | `Characters/Kit.fbx` | ~19k | `M_Kit` | idle, idle_2, talk, walk, wave, swing_practice |
+| Bram | `Characters/Bram.fbx` | ~19k | `M_Bram` | idle, idle_2, talk, walk, wave, chop |
+| Lia | `Characters/Lia.fbx` | ~19k | `M_Lia` | idle, idle_2, talk, walk, wave, sweep |
+| Snapvine | `Characters/Snapvine.fbx` | 7.3k | `M_Snapvine` | idle, move, attack, hurt, die, lunge, recoil |
+| Podspitter | `Characters/Podspitter.fbx` | 4.5k | `M_Podspitter`, `M_Podspitter_Glow` | idle, move, attack, hurt, die, hide, popup, spit |
+| Duskwing | `Characters/Duskwing.fbx` | 5.8k | `M_Duskwing`, `M_Duskwing_Glow` | idle, move, attack, hurt, die, fly, swoop |
+| Twigling | `Characters/Twigling.fbx` | 10.5k | `M_Twigling`, `M_Twigling_Glow` | idle, move, attack, hurt, die, rise |
+| Thornling | `Characters/Thornling.fbx` | 4.6k | `M_Thornling`, `M_Thornling_Glow` | idle, move, attack, hurt, die |
+| Barkknight | `Characters/Barkknight.fbx` | 15.3k | `M_Barkknight`, `M_Barkknight_Glow` | idle, move, attack, hurt, die, block, heavy_attack, stagger |
+| Gorrath (boss) | `Characters/Gorrath.fbx` | 27.2k | `M_Gorrath`, `M_Gorrath_Glow` | idle, move, attack, hurt, die, ceiling_idle, drop, stunned, roar, summon |
+
+Props (`Characters/Props/`, static, one material `M_<Id>` each): `Wayblade` (2.6k), `Sheath` (2.2k),
+`BarkShield` (3k), `SeedSling` (2k), `ReedPipe` (2k), `EmberBranch` (1.5k, empty `socket_light` at
+the tip), `PracticeSword` (1.5k), `YsoldeStaff` (3k, plus `M_YsoldeStaff_Glow` on the seed-pod and an
+empty `socket_light`), `BramAxe` (2.2k), `FenWings` (4 quads objects `wing_FL/FR/BL/BR`, pivot at
+the body centre, `M_FenWings` cutout and double-sided; flap them about their local axes).
+
+Textures: `Assets/Game/Art/Textures/characters/T_<Id>_albedo.png` (+ `T_<Id>_mask.png`: R
+metallic, G AO, A smoothness). Humanoids use 2048, Barkknight and Gorrath 2048, other enemies 1024 or 512,
+props 512 or 1024. Manifest: `ArtSource/materials/characters.json` (every `M_*` above;
+regenerate with `python3 ArtSource/characters/write_manifest.py`).
 
 ## Notes for the Unity integrator (important)
 
 1. **Clip names carry a prefix.** With the contract's export settings (`bake_anim_use_all_actions`),
-   Blender names every FBX take `Armature|<action>` (e.g. `Armature|idle`, `Armature|slash_1`).
-   Strip everything up to and including the last `|` when mapping clips. The part after the
-   `|` is exactly the DESIGN 3.3 name.
-2. **Loops**: `idle, idle_alert, walk, run, walk_back, strafe_left, strafe_right, shield_walk,
-   shield_hold, spin_charge, fall, push, pull, hang, ladder_climb, talk, play_pipe, aim, swim,
-   crouch, sit` loop: first frame == last frame, so set loop time on with no extra blend.
-   `item_get` ends in a held pose (last ~20 frames static), so play it once and hold the last frame.
-   `die` ends lying down (hold the last frame).
-3. **Everything is in place**: the root bone never moves. `hips` moves vertically, and slightly
-   horizontally in a few clips: roll, backflip, knockback, die, sit, climbing.
-4. **Climbing conventions**: `hang` and `climb_up` assume the **root is on the ledge top** at the
-   spot where Wren ends up standing, about 0.25 m behind the ledge edge. While hanging, the hands
-   are at root height + 0.02 m, 0.2 m in front of (+Y, i.e. towards the wall face) the root, and the
-   body hangs below. `climb_up` ends standing exactly on the root. So snap the root to the ledge top
-   when the hang starts. `ladder_climb` keeps the body still while hands and feet cycle over rungs
-   0.3 m apart about 0.2 m in front of the character; move the character up 0.6 m per loop (30 frames).
-5. **Mesh**: one SkinnedMeshRenderer, mesh `Wren` (about 37k tris; it will drop below 35k in the
-   polish pass), one material `M_Wren` (shader `character`, manifest
-   `ArtSource/materials/characters.json`). The shape keys `blink`, `mouth_open` and `smile` are on that
-   mesh. A vertex colour `Col` is exported and is all white.
-6. **Sockets** are bones (not empties): `socket_weapon` (child of `hand.R`, +Y along the blade,
-   out of the fist's thumb side), `socket_shield` (child of `forearm.L`, +Y towards the wrist, +Z =
-   outward, i.e. the shield face normal), `socket_back` (child of `chest`, on the upper back, +Y
-   diagonally up towards the right shoulder, +Z pointing backwards), `socket_head_top`.
-7. **Props** are modelled with the grip at the origin and the blade/handle along Blender +Z, which
-   is Unity +Y once axis conversion is baked. The shield face points along Blender −Y (Unity +Z).
-   With the model importer's *Bake Axis Conversion* enabled, parenting a prop under a socket with
-   identity local transform gives the intended grip. In Blender previews the same thing is done
-   with `bone_matrix @ Rx(-90°)`.
-8. Facing −Y in Blender (Unity +Z), feet on Z=0, metres.
+   Blender names every FBX take `Armature|<action>` (e.g. `Armature|idle`). Strip everything up to
+   and including the last `|`. The rest is exactly the DESIGN 3.3 name.
+2. **Loops** (first frame == last frame): Wren `idle, idle_alert, walk, run, walk_back, strafe_left,
+   strafe_right, shield_walk, shield_hold, spin_charge, fall, push, pull, hang, ladder_climb, talk,
+   play_pipe, aim, swim, crouch, sit`. NPCs `idle, idle_2, talk, walk` + the personality loop (`wave`
+   is one-shot). Enemies: `idle, move` (+ `fly`, `ceiling_idle`, `stunned`, `block`). `item_get` ends in
+   a held pose (hold the last frame). `die` ends lying down (hold the last frame).
+3. **In place**: the root bone never moves. `hips` (humanoids) or `body` (creatures) carries vertical
+   motion, plus some horizontal motion in roll/backflip/knockback/die/sit/climbing.
+4. **Climbing (Wren)**: `hang` and `climb_up` have the **root on the ledge top** where Wren ends up
+   standing, 0.25 m behind the edge. While hanging, the hands are at root height + 0.02 m, 0.2 m in
+   front (+Y), with the body below. `climb_up` ends standing on the root. `ladder_climb`: the body stays
+   still while hands and feet cycle on rungs 0.3 m apart about 0.2 m in front. Move the character up
+   0.6 m per 30-frame loop.
+5. **Special enemy conventions**: Podspitter `hide` ends with the body 0.5 m underground and `popup`
+   starts there. Twigling `rise` starts 1.3 m underground. Duskwing's root is the body centre (it
+   flies). Gorrath `ceiling_idle` has the root **on the ceiling** (feet at z=0, body hanging upside
+   down below). `drop` starts in that pose, flips upright and lands at frame ~20, so translate the
+   root from ceiling to floor over frames 0–20.
+6. **Meshes**: one SkinnedMeshRenderer per character (mesh named like the Id). Humanoid shape keys
+   `blink`, `mouth_open` and `smile` are on that mesh. A white vertex colour `Col` is exported.
+7. **Sockets are bones** (humanoids): `socket_weapon` (child of `hand.R`, +Y along the blade out of
+   the fist's thumb side), `socket_shield` (child of `forearm.L`, +Y towards the wrist, +Z outward =
+   shield face normal), `socket_back` (child of `chest`, upper back, +Y diagonally up towards the right
+   shoulder, +Z backwards), `socket_head_top`.
+8. **Props** have the grip at the origin, the blade/handle along Blender +Z (Unity +Y), and the
+   front/face along Blender −Y (Unity +Z). With *Bake Axis Conversion* on, parenting a prop under a
+   socket with identity local transform gives the intended grip. Blender previews use
+   `bone_matrix @ Rx(-90°)`, which is the same thing. The Sheath pivot is its middle, with the
+   opening towards +Z (fits `socket_back`). The BarkShield pivot is the handle on its back.
+   Barkknight's axe and shield are part of its mesh.
+   NPC prop usage: Ysolde holds `YsoldeStaff` in `socket_weapon` in all her clips. Bram holds
+   `BramAxe` in `socket_weapon` on his shoulder (and chops with it in `chop`). Kit wears
+   `PracticeSword` on `socket_back`; move it to `socket_weapon` for `swing_practice`. Tamsin can hold
+   `ReedPipe` during `play_pipe`.
+9. Facing −Y in Blender (Unity +Z), feet on Z=0, metres, 30 fps.
 
-## Verification done
+## Verification
 
-- `ArtSource/characters/verify_fbx.py` re-imports the FBX into an empty scene. Wren: all 30
-  contract bones present, 44/44 actions, shape keys `blink/mouth_open/smile`, one material `M_Wren`,
-  UV `UVMap`, colour `Col`, bbox z from 0.0 to 1.503 m, face on the −Y side → OK.
-- Preview renders: `ArtSource/_renders/characters/Wren_turn.png`, `Wren_face.png` (rest / blink /
-  mouth_open / smile), `Wren_anim*.png` (6 frames per action, one action per row, alphabetical).
+- `ArtSource/characters/verify_fbx.py` re-imports an FBX into an empty scene and checks bones,
+  actions, shape keys, materials, bbox and facing. Wren: all 30 contract bones present, 44/44 actions,
+  shape keys `blink/mouth_open/smile`, one material `M_Wren`, `UVMap`, `Col`, bbox z from 0 to 1.50 m,
+  face on the −Y side → OK.
+- Preview renders in `ArtSource/_renders/characters/`: `<Id>_turn.png`, `<Id>_face.png` (rest /
+  blink / mouth_open / smile), `<Id>_anim*.png` (6 frames per action, one row per action,
+  alphabetical), `props_all.png`.
 
-## Known issues / todo
+## Known issues / todo (polish passes)
 
-- Tri count about 37k (budget 35k); trim in polish.
-- Animations are a first pass: timing and arcs need a polish pass; die/knockback and the
-  climbing clips still need work. Sword swings have no smear geometry (VFX can add trails).
-- No hair/mantle secondary bones yet.
-- Normal map not baked yet (albedo + mask only).
+- Animation polish (timing, arcs, overlap) is ongoing. Climbing and swim are serviceable but
+  simple. Sword swings have no smear geometry (use a VFX trail between the Wayblade's guard and tip).
+- No hair/mantle secondary bones yet (the hair is rigid on `head`).
+- Normal maps not baked yet (albedo + mask only).
+- Enemies use `lit` shader entries. Switch to `character` if you want the rim light on them too.

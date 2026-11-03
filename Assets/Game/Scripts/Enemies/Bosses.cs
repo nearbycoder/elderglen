@@ -185,6 +185,8 @@ namespace Elderglen
         }
 
         public void Begin() { s = S.Ceiling; stateTime = 0; }
+        public bool IsEyeOpen => s == S.EyeOpen;
+        public bool IsStunned => s == S.Stunned;
 
         protected override void Think(float dt)
         {

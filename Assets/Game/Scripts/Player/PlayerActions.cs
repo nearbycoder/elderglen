@@ -157,6 +157,14 @@ namespace Elderglen
                 EndAim();
         }
 
+        // ---- hooks for the automated playthrough
+        public void DebugUseItem(ItemId item) => UseItem(item, GameInput.ItemX);
+        public void DebugFire(Vector3 target)
+        {
+            FaceTowards(target);
+            FireSeed((target - SlingOrigin).normalized);
+        }
+
         void EndAim()
         {
             SetState(State.Normal);

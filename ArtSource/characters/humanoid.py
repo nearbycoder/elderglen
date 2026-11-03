@@ -450,13 +450,13 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
         # lids: partial sphere shells around E, slightly bigger than the eyeball
         for kind in ("upper", "lower"):
             bm = bmesh.new()
-            R1, R2 = er * 1.07, er * 1.0
+            R1, R2 = er * 1.075, er * 1.01
             nu, nv = 18, 7
             # angles: around X axis (pitch) from the lid edge to the back; around Z for width
             if kind == "upper":
-                p0, p1 = math.radians(upper_deg), math.radians(150)
+                p0, p1 = math.radians(upper_deg), math.radians(178)
             else:
-                p0, p1 = math.radians(lower_deg), math.radians(-140)
+                p0, p1 = math.radians(lower_deg), math.radians(-172)
             yaw = math.radians(78)
             vs = []
             rows = []
@@ -500,7 +500,7 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
                     me.materials.append(bpy.data.materials.get("R_" + lash_region) or bpy.data.materials.new("R_" + lash_region))
                     lash_idx = len(me.materials) - 1
                 for pi, poly in enumerate(me.polygons):
-                    if pi < nu or pi >= nv * nu:   # first row of the shell and the rim faces
+                    if pi >= nv * nu:   # the rim faces (lash line)
                         poly.material_index = lash_idx
                 blink.append((lo.name, E, side, math.radians(upper_deg - lower_deg - 3)))
             objs.append(lo)
@@ -513,7 +513,7 @@ def blink_delta(verts, lid_mask, E_list, angles, tilt_list):
     for (E, ang, ax), m in zip(zip(E_list, angles, tilt_list), lid_mask):
         q = verts[m] - E
         axv = norm(ax)
-        c, s = math.cos(-ang), math.sin(-ang)
+        c, s = math.cos(ang), math.sin(ang)
         rq = q * c + np.cross(axv, q) * s + np.outer(q @ axv, axv) * (1 - c)
         out[m] = rq + E - verts[m]
     return out

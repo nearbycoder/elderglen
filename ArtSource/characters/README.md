@@ -1,0 +1,73 @@
+# Elderglen characters: scripted Blender pipeline
+
+Everything here is generated from Python in Blender 4.5 (headless). No hand-edited .blend files.
+Outputs:
+
+- `Assets/Game/Art/Characters/<Id>.fbx`: skinned characters with all their actions.
+- `Assets/Game/Art/Characters/Props/<Id>.fbx`: props (static).
+- `Assets/Game/Art/Textures/characters/T_<Id>_{albedo,mask}.png`: baked atlases (mask: R metallic, G AO, A smoothness).
+- `ArtSource/materials/characters.json`: material manifest (DESIGN 3.4).
+- `ArtSource/_renders/characters/`: preview renders (gitignored).
+
+## Regenerate
+
+```sh
+# one character (Wren, Ysolde, Tamsin, Pell, Kit, Bram, Lia, Snapvine, Podspitter, Duskwing,
+#                Twigling, Thornling, Barkknight, Gorrath)
+blender -b -P ArtSource/characters/build_character.py -- Wren
+#   --stage geo   quick geometry-only turnaround (no rig/bake/export)
+#   --quick       1024 bake instead of 2048 (512 for creatures)
+#   --noanim      skip actions
+#   --nosheets    skip the animation contact sheets
+
+# props (all, or a list)
+blender -b -P ArtSource/characters/props.py
+blender -b -P ArtSource/characters/props.py -- Wayblade BarkShield
+
+# everything (props first: character previews attach them)
+sh ArtSource/characters/build_all.sh
+
+# rebuild the manifest from the baked textures (plain python)
+python3 ArtSource/characters/write_manifest.py
+
+# verify an export by re-importing it into an empty scene
+blender -b -P ArtSource/characters/verify_fbx.py -- Assets/Game/Art/Characters/Wren.fbx --humanoid --expect idle,walk
+```
+
+Build times on the dev box: Wren about 2.5 min, an NPC about 1.5 min, a creature 15-70 s, all props about 1.5 min.
+
+## How it works
+
+| File | Role |
+|---|---|
+| `../lib/char_sdf.py` | Signed distance field primitives and operators, plus `polygonise()`: numpy surface nets (narrow-band sampling, Newton projection). Runs in Blender's Python (no scikit-image). |
+| `../lib/char_core.py` | Field → mesh parts with material *regions*, decimation (border-aware), joining, armature from `BoneSpec`s (mirrored rolls), envelope skin weights, shape keys, FBX export with the DESIGN 3.2 settings. |
+| `../lib/char_bake.py` | Procedural region materials (weave / leather / bark / hair / metal / eye / plaid…), numpy `tint` paint layer, per-group smart UV + pack, Cycles bakes (base colour via emission, AO ×2, roughness, metal) → albedo + mask, final `M_<Id>` material, manifest entries. |
+| `../lib/char_render.py` | EEVEE preview setup, turnarounds, contact sheets. |
+| `humanoid.py` | Parametric humanoid: `Body` joints from params, `skeleton()` (DESIGN 3.3 bone names; roll conventions in the docstring), body/head/hand/foot fields, cloth helpers (skirt profiles, bands), hair clumps, eyes + lids, mouth/blink shape-key deltas. |
+| `wren.py` | The hero: head, body (sleeves/leggings/boots with wraps), fingerless gloves, tunic (solid over the hips, hollow skirt), dagged hooded mantle, belt/buckle/pouch, leaf bracer, clump hair, brows, eyes. |
+| `npc_common.py` + `ysolde.py tamsin.py pell.py kit.py bram.py lia.py` | Composable NPC builder (same head/eye/hand/face-key code as Wren) + garments (skirt/robe, shawl, apron, braid, beard…). |
+| `humanoid_build.py` | Humanoid pipeline: geometry → hide covered faces → skin → join → face keys → tint → bake → rig → actions → FBX → previews. |
+| `rig_humanoid.py` | Animation runtime: pose dict DSL (auto-mirroring `.L`→`.R`; `.L!` = left only), monotone-cubic interpolation (cyclic for loops), analytic 2-bone IK for legs/arms/creature legs, per-frame quaternion baking into actions, contact sheets. |
+| `anim_humanoid.py` | Shared humanoid clip library: all 44 hero clips (procedural locomotion with IK feet, keyed combat/traversal clips) + NPC sets and personality loops. Poses are bone-local Euler degrees, so they transfer to every humanoid. |
+| `creature_build.py` | Pipeline for enemies/boss (custom skeletons, optional emissive `M_<Id>_Glow`). |
+| `snapvine.py podspitter.py duskwing.py thornling.py gorrath.py spider.py twigling.py barkknight.py` | Enemies (Twigling and Barkknight use the humanoid skeleton and clip library). |
+| `props.py` | Wayblade, Sheath, BarkShield, SeedSling, ReedPipe, EmberBranch, FenWings, PracticeSword, YsoldeStaff, BramAxe. |
+| `verify_fbx.py` | Re-import check: bones, actions, shape keys, materials, bbox, facing. |
+
+### Modelling approach
+
+Each body part or garment is a smooth SDF (smooth unions of ellipsoids, round cones, chains, tori
+and profiled skirts). Surface nets turn it into a quad mesh, which is then decimated to budget.
+Material regions are assigned per face from region fields, and borders are protected during
+decimation. Faces hidden under clothing are deleted. Every part is skinned before joining:
+envelope-capsule soft-min ownership plus Laplacian smoothing, with special modes for skirts
+(hips plus a fading thigh influence), mantles and rigid accessories. All parts are then joined
+into one mesh with one material.
+
+### Animation approach
+
+Clips are lists of keyed poses (bone-local Euler degrees) interpolated with monotone cubics.
+Procedural layers (breathing, sway, tremble) and IK targets (planted feet, hands on ledges and
+rungs, spider gaits) are evaluated per frame. Every frame is baked as quaternion keys. Loops have
+identical first and last frames, and the root never moves.

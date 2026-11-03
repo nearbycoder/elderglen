@@ -186,6 +186,18 @@ def region_material(name, spec):
         nb.link(vec, w.inputs["Vector"])
         stp = nb.math("GREATER_THAN", w.outputs["Fac"], 0.5)
         col = nb.mix(stp, col, spec.get("stripe", "#ffffff"))
+    elif pat == "plaid":
+        acc = None
+        for d_, sc_ in (("X", spec.get("pscale", 30.0)), ("Z", spec.get("pscale", 30.0))):
+            w = nb.n.new("ShaderNodeTexWave")
+            w.wave_type = "BANDS"
+            w.bands_direction = d_
+            w.wave_profile = "SAW"
+            w.inputs["Scale"].default_value = sc_
+            nb.link(vec, w.inputs["Vector"])
+            band_ = nb.math("GREATER_THAN", w.outputs["Fac"], 0.62)
+            acc = band_ if acc is None else nb.math("ADD", acc, band_)
+        col = nb.mix(nb.math("MULTIPLY", acc, 0.5), col, spec.get("stripe", "#202020"))
     elif pat == "eye":
         uv = nb.attr("eye_uv", "Vector")
         sep = nb.n.new("ShaderNodeSeparateXYZ")
@@ -541,3 +553,46 @@ def manifest_entry(albedo, mask=None, normal=None, shader="character", smoothnes
               "emissionStrength": emission_strength, "doubleSided": double_sided,
               "alphaClip": alpha_clip, "tiling": [1, 1]})
     return e
+
+
+def high_object(low_parts, name="_HIGH"):
+    """Join the kept pre-decimation copies (or the low part itself when none) into one object."""
+    his = []
+    for o in low_parts:
+        hn = o.get("hi")
+        h = bpy.data.objects.get(hn) if hn else None
+        if h is None:
+            h = o.copy()
+            h.data = o.data.copy()
+            C.link(h)
+        his.append(h)
+    for h in his:
+        h.modifiers.clear()
+        for vg in list(h.vertex_groups):
+            h.vertex_groups.remove(vg)
+    hi = C.join(his, name)
+    return hi
+
+
+def bake_normal(low, high, cid, size, cage=0.006, dist=0.02):
+    _cycles(1)
+    img = bpy.data.images.new(f"_bake_N_{cid}", size, size, alpha=True, float_buffer=True)
+    img.colorspace_settings.name = "Non-Color"
+    _target(low, img)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    high.select_set(True)
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    sc = bpy.context.scene
+    sc.render.bake.use_selected_to_active = True
+    sc.render.bake.cage_extrusion = cage
+    sc.render.bake.max_ray_distance = dist
+    bpy.ops.object.bake(type="NORMAL", use_clear=True, margin=12, use_selected_to_active=True, cage_extrusion=cage,
+                        max_ray_distance=dist, normal_space="TANGENT")
+    sc.render.bake.use_selected_to_active = False
+    a = _np_img(img)
+    a[..., 3] = 1.0
+    path = os.path.join(C.TEX_OUT, f"T_{cid}_normal.png")
+    save_png(a, path, srgb=False)
+    return path

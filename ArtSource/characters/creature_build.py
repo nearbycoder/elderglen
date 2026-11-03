@@ -26,11 +26,13 @@ import rig_humanoid as RH  # noqa: E402
 
 def build_creature(mod, cid, stage, args):
     C.reset_scene()
+    C.KEEP_HIGH = "--normal" in args and stage != "geo"
     materials = []
     t = time.time()
     parts, info = mod.build(materials)
     PL.log("geometry", f"{time.time() - t:.1f}s", [(p[0].name, C.tri_count(p[0])) for p in parts])
     PL.delete_hidden({p[0].name: p[0] for p in parts}, info.get("hide", []))
+    high = B.high_object([p[0] for p in parts]) if C.KEEP_HIGH else None
     if stage == "geo":
         for o, *_ in parts:
             PL.flat_preview_materials(o, mod.MATS)
@@ -62,8 +64,12 @@ def build_creature(mod, cid, stage, args):
     B.unwrap(body, getattr(mod, "UV_DENSITY", {}))
     size = getattr(mod, "TEX", 1024) if "--quick" not in args else 512
     alb, mask = B.bake_character(body, cid, size=size)
-    B.final_material(body, cid, alb, mask)
-    B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, shader="lit", smoothness=0.3))
+    nrm = None
+    if high is not None:
+        nrm = B.bake_normal(body, high, cid, size, cage=0.006 * getattr(mod, "NSCALE", 1.0), dist=0.02 * getattr(mod, "NSCALE", 1.0))
+        bpy.data.objects.remove(high)
+    B.final_material(body, cid, alb, mask, nrm)
+    B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, nrm, shader="lit", smoothness=0.3))
     if glow_idx:
         gspec = mod.MATS[glow[0]]
         gm = bpy.data.materials.new(f"M_{cid}_Glow")

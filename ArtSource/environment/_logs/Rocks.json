@@ -52,80 +52,80 @@
   "id": "Cliff_A",
   "size": [
    11.2,
-   5.43,
-   9.22
+   5.62,
+   9.65
   ],
-  "tris": 2644,
+  "tris": 2548,
   "objects": [
    "Cliff_A_LOD0",
    "Cliff_A_LOD1",
    "collider"
   ],
-  "notes": "cliff module 10 m wide x 8 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 2644 tris"
+  "notes": "cliff module 10 m wide x 8 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 2548 tris"
  },
  {
   "category": "Rocks",
   "id": "Cliff_B",
   "size": [
    11.2,
-   5.47,
-   13.21
+   5.82,
+   13.32
   ],
-  "tris": 3614,
+  "tris": 3634,
   "objects": [
    "Cliff_B_LOD0",
    "Cliff_B_LOD1",
    "collider"
   ],
-  "notes": "cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 3614 tris"
+  "notes": "cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 3634 tris"
  },
  {
   "category": "Rocks",
   "id": "Cliff_C",
   "size": [
    11.2,
-   6.05,
-   17.15
+   5.83,
+   17.11
   ],
-  "tris": 4412,
+  "tris": 4390,
   "objects": [
    "Cliff_C_LOD0",
    "Cliff_C_LOD1",
    "collider"
   ],
-  "notes": "cliff module 10 m wide x 16 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 4412 tris"
+  "notes": "cliff module 10 m wide x 16 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 4390 tris"
  },
  {
   "category": "Rocks",
   "id": "Cliff_Corner_A",
   "size": [
-   11.67,
-   11.6,
-   13.37
+   11.35,
+   11.64,
+   13.94
   ],
-  "tris": 7242,
+  "tris": 7246,
   "objects": [
    "Cliff_Corner_A_LOD0",
    "Cliff_Corner_A_LOD1",
    "collider"
   ],
-  "notes": "cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; outer corner: second face on the +X side runs back along +Y; LOD0 7242 tris"
+  "notes": "cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; outer corner: second face on the +X side runs back along +Y; LOD0 7246 tris"
  },
  {
   "category": "Rocks",
   "id": "Cliff_D",
   "size": [
    11.2,
-   7.06,
-   21.26
+   7.18,
+   21.8
   ],
-  "tris": 5364,
+  "tris": 5382,
   "objects": [
    "Cliff_D_LOD0",
    "Cliff_D_LOD1",
    "collider"
   ],
-  "notes": "cliff module 10 m wide x 20 m tall x ~5 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 5364 tris"
+  "notes": "cliff module 10 m wide x 20 m tall x ~5 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 5382 tris"
  },
  {
   "category": "Rocks",

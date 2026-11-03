@@ -92,11 +92,11 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Boulder_A` | 3.58 x 2.96 x 2.24 | 1280 | Boulder_A_LOD0, Boulder_A_LOD1, collider | rock ~3.0 m |
 | `Boulder_B` | 4.04 x 5.10 x 2.69 | 1280 | Boulder_B_LOD0, Boulder_B_LOD1, collider | rock ~4.0 m |
 | `Boulder_C` | 2.40 x 2.28 x 2.73 | 1280 | Boulder_C_LOD0, Boulder_C_LOD1, collider | tall boulder ~3 m |
-| `Cliff_A` | 11.20 x 5.43 x 9.22 | 2644 | Cliff_A_LOD0, Cliff_A_LOD1, collider | cliff module 10 m wide x 8 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 2644 tris |
-| `Cliff_B` | 11.20 x 5.47 x 13.21 | 3614 | Cliff_B_LOD0, Cliff_B_LOD1, collider | cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 3614 tris |
-| `Cliff_C` | 11.20 x 6.05 x 17.15 | 4412 | Cliff_C_LOD0, Cliff_C_LOD1, collider | cliff module 10 m wide x 16 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 4412 tris |
-| `Cliff_Corner_A` | 11.67 x 11.60 x 13.37 | 7242 | Cliff_Corner_A_LOD0, Cliff_Corner_A_LOD1, collider | cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; outer corner: second face on the +X side runs back along +Y; LOD0 7242 tris |
-| `Cliff_D` | 11.20 x 7.06 x 21.26 | 5364 | Cliff_D_LOD0, Cliff_D_LOD1, collider | cliff module 10 m wide x 20 m tall x ~5 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 5364 tris |
+| `Cliff_A` | 11.20 x 5.62 x 9.65 | 2548 | Cliff_A_LOD0, Cliff_A_LOD1, collider | cliff module 10 m wide x 8 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 2548 tris |
+| `Cliff_B` | 11.20 x 5.82 x 13.32 | 3634 | Cliff_B_LOD0, Cliff_B_LOD1, collider | cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 3634 tris |
+| `Cliff_C` | 11.20 x 5.83 x 17.11 | 4390 | Cliff_C_LOD0, Cliff_C_LOD1, collider | cliff module 10 m wide x 16 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 4390 tris |
+| `Cliff_Corner_A` | 11.35 x 11.64 x 13.94 | 7246 | Cliff_Corner_A_LOD0, Cliff_Corner_A_LOD1, collider | cliff module 10 m wide x 12 m tall x ~4 m deep, front faces -Y, overlaps 0.6 m each side; outer corner: second face on the +X side runs back along +Y; LOD0 7246 tris |
+| `Cliff_D` | 11.20 x 7.18 x 21.80 | 5382 | Cliff_D_LOD0, Cliff_D_LOD1, collider | cliff module 10 m wide x 20 m tall x ~5 m deep, front faces -Y, overlaps 0.6 m each side; LOD0 5382 tris |
 | `RockCluster_A` | 2.85 x 2.69 x 1.21 | 1600 | RockCluster_A, collider | rock cluster ~4 m |
 | `Rock_Medium_A` | 1.52 x 1.20 x 0.85 | 1280 | Rock_Medium_A, collider | rock ~1.2 m |
 | `Rock_Medium_B` | 1.60 x 1.63 x 1.29 | 1280 | Rock_Medium_B, collider | rock ~1.5 m |
@@ -154,7 +154,7 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 |---|---|---|---|---|
 | `Warden_Rubble_A` | 3.58 x 0.80 x 1.50 | 114 | Warden_Rubble_A, collider | fallen antler tine (stone) ~3.5 m |
 | `Warden_Rubble_B` | 2.92 x 3.38 x 1.13 | 440 | Warden_Rubble_B, collider | tumbled plinth blocks ~3 m cluster |
-| `Warden_Statue` | 15.95 x 19.25 x 21.80 | 18368 | Warden_Statue_LOD0, Warden_Statue_LOD1, collider, collider_plinth_L, collider_plinth_R, collider_plinth_lintel, collider_stag_body, collider_stag_neck, socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit | Antlered Warden statue: plinth ~13.6 x 13.6 m, top at z=4.0; stag faces -Y; head top ~12.9 m, antler tips ~14.5 m. Dungeon doorway 3.2 x 3.6 m in the plinth's -Y face (centre x=0, y~-6.8), steps descend inside; sockets: socket_entrance (door threshold, trigger/teleport), socket_eye_L/R (glow FX), socket_spirit (Warden voice/spirit FX), socket_light (warm light over the door). LOD0 18368 tris, LOD1 10806 tris. |
+| `Warden_Statue` | 15.96 x 19.26 x 21.80 | 18352 | Warden_Statue_LOD0, Warden_Statue_LOD1, collider, collider_plinth_L, collider_plinth_R, collider_plinth_lintel, collider_stag_body, collider_stag_neck, socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit | Antlered Warden statue: plinth ~13.6 x 13.6 m, top at z=4.0; stag faces -Y; head top ~12.9 m, antler tips ~14.5 m. Dungeon doorway 3.2 x 3.6 m in the plinth's -Y face (centre x=0, y~-6.8), steps descend inside; sockets: socket_entrance (door threshold, trigger/teleport), socket_eye_L/R (glow FX), socket_spirit (Warden voice/spirit FX), socket_light (warm light over the door). LOD0 18352 tris, LOD1 10800 tris. |
 
 ## Field (15 assets): `Assets/Game/Art/Environment/Field/`
 

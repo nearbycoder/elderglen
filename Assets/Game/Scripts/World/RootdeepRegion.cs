@@ -270,6 +270,8 @@ namespace Elderglen
                 Vector3 p = ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR + 0.6f);
                 var w = Prim.Box(geo, p + Vector3.up * 6f, new Vector3(4.2f, 12f, 1f), Art.Mat("DungeonWall"), true, "arena_wall");
                 w.transform.rotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg + 90, 0);
+                WorldUV(w);
+                w.AddComponent<SurfaceTag>().surface = Surface.Stone;
                 Kit.Prop(geo, "RootColumn", p + Vector3.up * 0f, a * 57f, 0.5f, false, Surface.Wood, null);
             }
             // a webbed ceiling with a hole where you fell through

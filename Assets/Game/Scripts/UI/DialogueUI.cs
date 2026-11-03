@@ -96,6 +96,8 @@ namespace Elderglen
             if (speakerT && g.Player) { g.Cam.DialogueFocus(speakerT, g.Player.transform); PostFX.Instance?.Focus(true, 3f); }
             nameTag.gameObject.SetActive(!string.IsNullOrEmpty(speaker));
             nameText.text = speaker;
+            nameText.textWrappingMode = TextWrappingModes.NoWrap;
+            nameTag.sizeDelta = new Vector2(Mathf.Max(220f, nameText.GetPreferredValues(speaker ?? "").x + 60f), 56);
             if (voice == null && !string.IsNullOrEmpty(speaker)) voice = "voice_" + speaker.ToLower();
             float a = 0;
             while (a < 1) { a = Mathf.MoveTowards(a, 1, Time.unscaledDeltaTime * 6f); group.alpha = a; box.localScale = Vector3.one * Mathf.Lerp(0.96f, 1f, a); yield return null; }

@@ -32,6 +32,8 @@ namespace Elderglen.EditorTools
             mi.importTangents = ModelImporterTangents.CalculateMikk;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            // props are authored for baked axis conversion: grip at the origin, blade along +Y
+            mi.bakeAxisConversion = assetPath.Replace('\\', '/').Contains("/Characters/Props/");
             if (IsCharacter(assetPath))
             {
                 mi.animationType = ModelImporterAnimationType.Generic;

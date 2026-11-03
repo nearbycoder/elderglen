@@ -169,8 +169,8 @@ namespace Elderglen
             {
                 bool inHand = drawn || pc.ShieldUp;
                 shield.transform.SetParent(inHand ? sockShield : sockBack, false);
-                shield.transform.localPosition = inHand ? Vector3.zero : (HasRealModel ? new Vector3(0, -0.05f, -0.08f) : new Vector3(0, 0.25f, -0.2f));
-                shield.transform.localRotation = inHand ? Quaternion.identity : Quaternion.Euler(0, 180, 0);
+                shield.transform.localPosition = inHand ? Vector3.zero : (HasRealModel ? new Vector3(0, -0.06f, 0.06f) : new Vector3(0, 0.25f, -0.2f));
+                shield.transform.localRotation = inHand || HasRealModel ? Quaternion.identity : Quaternion.Euler(0, 180, 0);
             }
         }
 

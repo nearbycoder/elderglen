@@ -31,7 +31,7 @@ def ss(t):
 STAND = {
     "spine": (2, 0, 0), "chest": (-1, 0, 0), "neck": (3, 0, 0), "head": (-3, 0, 0),
     "shoulder.L": (0, 0, -2),
-    "upper_arm.L": (5, 8, -34), "forearm.L": (16, 0, 0), "hand.L": (8, 0, 4),
+    "upper_arm.L": (-3, 4, -31), "forearm.L": (9, 0, 0), "hand.L": (6, 0, 4),
     "fingers.L": (24, 0, 0), "thumb.L": (12, 0, 0),
 }
 FIST = {"fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0)}
@@ -41,7 +41,7 @@ SWORD_GRIP = {"fingers.R": (98, 0, 0), "thumb.R": (55, 0, 0)}
 ALERT = merge(STAND, {
     "hips_loc": (0, 0.0, -0.05), "spine": (6, 14, 0), "chest": (4, 8, 0), "neck": (-2, -10, 0), "head": (-4, -10, 0),
     "upper_arm.R": (32, 0, 14), "forearm.R": (62, 0, 0), "hand.R": (-12, 0, 18),
-    "upper_arm.L": (42, -20, -10), "forearm.L": (78, 0, 0), "hand.L": (10, 0, 0),
+    "upper_arm.L": (40, 48, -2), "forearm.L": (88, 0, 0), "hand.L": (6, 0, 0),
     "fingers.L": (90, 0, 0), "thumb.L": (40, 0, 0),
 }, SWORD_GRIP)
 
@@ -198,7 +198,7 @@ def hero_clips(body):
     A(locomotion("strafe_right", F, 24, 0.32, 0.07, 0.02, 2, 0, direction=(-1, 0), stance=0.55, base=strafe_base,
                  drop=0.05, twist=0, arms_fixed=True, side_step=True))
     shield_pose = merge(STAND, {
-        "upper_arm.L": (55, -25, -5), "forearm.L": (95, 0, 0), "hand.L": (0, 0, 0), "fingers.L": (90, 0, 0), "thumb.L": (40, 0, 0),
+        "upper_arm.L": (58, 64, 6), "forearm.L": (104, 0, 0), "hand.L": (0, 0, 0), "fingers.L": (90, 0, 0), "thumb.L": (40, 0, 0),
         "spine": (10, 6, 0), "chest": (4, 4, 0), "neck": (-4, -6, 0), "head": (-6, -4, 0),
         "upper_arm.R": (10, 0, 12), "forearm.R": (40, 0, 0), "hand.R": (-10, 0, 10)}, SWORD_GRIP)
     A(locomotion("shield_walk", F, 32, 0.3, 0.05, 0.015, 6, 0, stance=0.62, base=shield_pose, drop=0.06,
@@ -209,7 +209,7 @@ def hero_clips(body):
                                 (30, merge(shield_pose, {"hips_loc": (0, 0, -0.07)}))], loop=True, base=shield_pose, feet=feet_wide))
     sh = merge(shield_pose, {"hips_loc": (0, 0, -0.07)})
     A(keyed("shield_hit", 12, [(0, sh), (2, merge(sh, {"hips_loc": (0, 0.05, -0.08), "spine": (-4, 6, 0), "chest": (-6, 4, 0),
-                                                        "upper_arm.L": (40, -25, -5), "head": (4, -4, 0)})),
+                                                        "upper_arm.L!": (48, 64, 6), "forearm.L!": (112, 0, 0), "head": (4, -4, 0)})),
                                (6, merge(sh, {"hips_loc": (0, 0.02, -0.075), "spine": (6, 6, 0)})), (12, sh)],
             base=shield_pose, feet=feet_wide))
 
@@ -510,6 +510,10 @@ def hero_clips(body):
     return clips
 
 
+STAFF_HOLD = {"upper_arm.R": (38, 10, 10), "forearm.R": (62, 0, 0), "hand.R": (-20, 0, 10), "fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0)}
+SHOULDER_HOLD = {"upper_arm.R": (60, -20, 30), "forearm.R": (135, 0, 0), "hand.R": (-30, 0, -40), "fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0)}
+
+
 def npc_clips(body, personality, style=None):
     """Shared NPC set: idle, idle_2, talk, walk, wave + one personality loop."""
     style = style or {}
@@ -525,6 +529,22 @@ def npc_clips(body, personality, style=None):
                      feet=static_feet(F, (0.0, 0.02, 0), (0.0, -0.01, 0)), fn=breathe(1.0, 40)))
     out.append(locomotion("walk", F, 36, 0.4 * style.get("stride", 1.0), 0.06, 0.018, 3 + sl, 18, stance=0.62))
     out.append(personality(body, F))
+    hold = style.get("hold_R")
+    if hold:
+        # the right hand keeps holding its prop in every clip except the personality loop; wave with the left
+        wv = [c for c in out if c.name == "wave"][0]
+        wv.keys = [(f, flip(p)) for f, p in wv.keys]
+        wv.base = flip(wv.base)
+        for c in out:
+            if c.name == out[-1].name:
+                continue
+            c0 = c.fn
+            def held(f, p, c0=c0):
+                p = c0(f, p) if c0 else p
+                p = dict(p)
+                p.update(hold)
+                return p
+            c.fn = held
     for c in out:
         if sl:
             c0 = c.fn
@@ -543,3 +563,79 @@ def clips_for(mod, body):
     if hasattr(mod, "clips"):
         return mod.clips(body)
     return hero_clips(body)
+
+
+# ----------------------------------------------------------------------------- NPC personality loops
+
+def staff_idle(body, F):
+    """Ysolde: both hands resting on the staff (held in the right hand), slow sway and nods."""
+    lean = merge(STAND, {"spine": (8, -6, 0), "chest": (4, -4, 0), "neck": (4, 0, 0), "head": (-2, 6, 0),
+                         "upper_arm.R": (38, 10, 10), "forearm.R": (62, 0, 0), "hand.R": (-20, 0, 10), "fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0),
+                         "upper_arm.L!": (40, -20, 2), "forearm.L!": (70, 0, 0), "hand.L!": (-30, 0, -10), "fingers.L!": (60, 0, 0),
+                         "hips_loc": (-0.01, 0, -0.01)})
+    return keyed("staff_idle", 90, [(0, lean), (30, merge(lean, {"head": (4, 2, 0), "neck": (8, 0, 0)})), (60, merge(lean, {"head": (-4, 10, 2)})), (90, lean)],
+                 base=lean, loop=True, feet=static_feet(F, (0.0, -0.02, 0), (0.0, 0.02, 0)), fn=breathe(1.0, 45))
+
+
+def wipe_counter(body, F):
+    """Pell: leaning forward, right hand wiping circles on a counter in front (counter ~0.95 m)."""
+    lean = merge(STAND, {"spine": (14, 0, 0), "chest": (6, 0, 0), "neck": (-6, 0, 0), "head": (-6, 0, 0),
+                         "upper_arm.L!": (35, 0, -20), "forearm.L!": (70, 0, 0), "hand.L!": (-40, 0, 0), "fingers.L!": (10, 0, 0)})
+    def fn(f, p):
+        p = dict(p)
+        u = f / 40 * TAU
+        p["upper_arm.R"] = (45 + 10 * math.sin(u), -10 + 14 * math.cos(u), 20 + 8 * math.cos(u))
+        p["forearm.R"] = (50 - 12 * math.sin(u), 0, 0)
+        p["hand.R"] = (-35, 0, 0)
+        p["fingers.R"] = (20, 0, 0)
+        sp = p["spine"]
+        p["spine"] = (sp[0], sp[1] - 3 * math.cos(u), sp[2])
+        return p
+    return keyed("wipe_counter", 40, [(0, lean), (40, lean)], base=lean, loop=True, feet=static_feet(F, (0.02, -0.04, 0), (-0.02, 0.04, 0)), fn=fn)
+
+
+def chop(body, F):
+    """Bram: two-handed axe chop on a log in front (axe in socket_weapon)."""
+    ready = merge(STAND, {"hips_loc": (0, 0, -0.05), "spine": (14, 0, 0), "upper_arm.R": (40, 0, 10), "forearm.R": (40, 0, 0), "hand.R": (-20, 0, 0),
+                          "upper_arm.L!": (50, -30, 0), "forearm.L!": (50, 0, 0), "hand.L!": (-20, 0, 0), "fingers.L!": (95, 0, 0)}, SWORD_GRIP)
+    up = merge(ready, {"hips_loc": (0, 0.02, -0.02), "spine": (-16, 0, 0), "chest": (-8, 0, 0), "head": (-10, 0, 0),
+                       "upper_arm.R": (165, -10, 15), "forearm.R": (60, 0, 0), "hand.R": (-40, 0, 0),
+                       "upper_arm.L!": (160, 10, -10), "forearm.L!": (70, 0, 0)})
+    hit = merge(ready, {"hips_loc": (0, -0.03, -0.14), "spine": (38, 0, 0), "chest": (14, 0, 0), "head": (-16, 0, 0),
+                        "upper_arm.R": (70, 0, 10), "forearm.R": (5, 0, 0), "hand.R": (-30, 0, 0),
+                        "upper_arm.L!": (75, -20, 5), "forearm.L!": (15, 0, 0)})
+    return keyed("chop", 50, [(0, ready), (14, up), (20, up), (24, hit), (32, hit), (42, merge(ready, {"spine": (20, 0, 0)})), (50, ready)], base=ready, loop=True,
+                 feet=static_feet(F, (0.05, -0.08, 0), (-0.05, 0.1, 0)))
+
+
+def sweep(body, F):
+    """Lia: sweeping the floor (both hands as if on a broom, side to side)."""
+    base = merge(STAND, {"spine": (16, 0, 0), "chest": (4, 0, 0), "head": (-10, 0, 0), "hips_loc": (0, 0, -0.03),
+                         "upper_arm.R": (40, 0, 10), "forearm.R": (60, 0, 0), "hand.R": (-10, 0, 0), "fingers.R": (90, 0, 0), "thumb.R": (40, 0, 0),
+                         "upper_arm.L!": (30, -20, -5), "forearm.L!": (40, 0, 0), "fingers.L!": (90, 0, 0)})
+    def fn(f, p):
+        p = dict(p)
+        u = f / 40 * TAU
+        s = math.sin(u)
+        sp = p["spine"]
+        p["spine"] = (sp[0] + 3 * abs(s), -14 * s, sp[2])
+        p["hips"] = (0, 6 * s, 0)
+        ua = p["upper_arm.R"]
+        p["upper_arm.R"] = (ua[0] + 10 * s, ua[1], ua[2])
+        ul = p["upper_arm.L"]
+        p["upper_arm.L"] = (ul[0] - 8 * s, ul[1], ul[2])
+        return p
+    return keyed("sweep", 40, [(0, base), (40, base)], base=base, loop=True, feet=static_feet(F, (0.04, -0.06, 0), (-0.04, 0.08, 0)), fn=fn)
+
+
+def swing_practice(body, F):
+    """Kit: cocky practice swings with the wooden sword (socket_weapon)."""
+    hero = {c.name: c for c in hero_clips(body)}
+    s1, s2 = hero["slash_1"], hero["slash_2"]
+    keys = [(f, p) for f, p in s1.keys] + [(16 + f, p) for f, p in s2.keys[1:]]
+    keys.append((44, ALERT))
+    return Clip("swing_practice", 44, keys, loop=True, base=ALERT, feet=s1.feet)
+
+
+def play_pipe_npc(body, F):
+    return {c.name: c for c in hero_clips(body)}["play_pipe"]
