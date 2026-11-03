@@ -137,6 +137,10 @@ namespace Elderglen
             if (!Game.Save.Has(ItemId.EmberBranch)) Chest.Create(root, "grove_embers", P(-12, 4), 60, new Reward { kind = RewardKind.EmberBranches, amount = 3 }, false);
             Enemies.Spawn("Snapvine", root, P(-14, -14));
             Enemies.Spawn("Snapvine", root, P(13, -20));
+            // fallen pieces of the Warden's antlers and plinth
+            Prim.Place("Warden_Rubble_A", root, mouth + fwd * 9f + side * 8f, 40, 1f, true, Surface.Stone);
+            Prim.Place("Warden_Rubble_B", root, mouth + fwd * 4f - side * 10f, 200, 1f, true, Surface.Stone);
+            Prim.Place("Warden_Rubble_A", root, mouth - fwd * 2f + side * 11f, 290, 0.8f, true, Surface.Stone);
 
             // the grove
             for (int i = 0; i < 28; i++)

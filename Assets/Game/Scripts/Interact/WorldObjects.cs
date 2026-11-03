@@ -116,6 +116,8 @@ namespace Elderglen
             GameObject go = Art.Spawn(r.Model);
             if (go) Skin(go, r); else go = FallbackModel(r);
             foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
+            // pickups belong to the area they were dropped in
+            if (Game.Instance && Game.Instance.RegionRoot) go.transform.SetParent(Game.Instance.RegionRoot, true);
             go.transform.position = pos + Vector3.up * 0.3f;
             var p = go.AddComponent<Pickup>();
             p.reward = r;
@@ -177,6 +179,7 @@ namespace Elderglen
         {
             var go = Art.Spawn("Heart");
             if (!go) { go = new GameObject("Heart"); Prim.Sphere(go.transform, Vector3.up * 0.25f, 0.14f, Art.Mat("GemRed")); }
+            if (Game.Instance && Game.Instance.RegionRoot) go.transform.SetParent(Game.Instance.RegionRoot, true);
             go.transform.position = pos + Vector3.up * 0.3f;
             var p = go.AddComponent<Pickup>();
             p.reward = new Reward { kind = RewardKind.HeartPiece, amount = -4 }; // amount -4 marks "heal one heart"
@@ -840,4 +843,54 @@ namespace Elderglen
 {
     /// <summary>A volume that cancels fall damage (the drop into a boss lair).</summary>
     public class FallReset : UnityEngine.MonoBehaviour { }
+}
+
+namespace Elderglen
+{
+    /// <summary>Floor spikes that thrust up on a rhythm. Time your crossing.</summary>
+    public class SpikeTrap : UnityEngine.MonoBehaviour
+    {
+        UnityEngine.Transform spikes;
+        float phase, period = 2.4f, up;
+        UnityEngine.Vector3 restPos;
+        float hurtCooldown;
+
+        public static SpikeTrap Create(UnityEngine.Transform parent, UnityEngine.Vector3 pos, float phase)
+        {
+            var go = Prim.Place("Dng_SpikeTrap", parent, pos, 0, 1f, true, Surface.Stone, t =>
+            {
+                var g = new UnityEngine.GameObject("spikes"); g.transform.SetParent(t, false);
+                for (int i = 0; i < 9; i++)
+                    Prim.Mesh(g.transform, new MeshBuilder().Cone(new UnityEngine.Vector3((i % 3 - 1) * 0.6f, -0.1f, (i / 3 - 1) * 0.6f), 0.08f, 0.7f, 6), Art.Mat("Iron"));
+                Prim.Box(t, new UnityEngine.Vector3(0, -0.04f, 0), new UnityEngine.Vector3(2f, 0.08f, 2f), Art.Mat("StoneDark"), true);
+                return g;
+            });
+            var s = go.AddComponent<SpikeTrap>();
+            s.phase = phase;
+            s.spikes = Kit.Find(go.transform, "spikes");
+            if (s.spikes) s.restPos = s.spikes.localPosition;
+            return s;
+        }
+
+        void Update()
+        {
+            float t = UnityEngine.Mathf.Repeat(UnityEngine.Time.time + phase, period) / period;
+            // rest, a quick thrust, hold, retract
+            float target = t < 0.45f ? 0f : t < 0.5f ? (t - 0.45f) / 0.05f : t < 0.8f ? 1f : UnityEngine.Mathf.Max(0, 1f - (t - 0.8f) / 0.1f);
+            if (target > 0.95f && up < 0.95f) AudioManager.SfxAt("sword_hit_stone", transform.position, 0.5f, 0.6f);
+            up = target;
+            if (spikes) spikes.localPosition = restPos + UnityEngine.Vector3.up * 0.68f * up;
+            hurtCooldown -= UnityEngine.Time.deltaTime;
+            var p = Game.Instance ? Game.Instance.Player : null;
+            if (p && up > 0.6f && hurtCooldown <= 0)
+            {
+                var d = p.transform.position - transform.position;
+                if (UnityEngine.Mathf.Abs(d.x) < 1.05f && UnityEngine.Mathf.Abs(d.z) < 1.05f && d.y < 0.9f && d.y > -0.3f)
+                {
+                    hurtCooldown = 0.8f;
+                    p.TakeHit(new HitInfo { damage = 2, kind = HitKind.Enemy, from = p.transform.position - p.transform.forward, knockback = 6f, source = gameObject });
+                }
+            }
+        }
+    }
 }

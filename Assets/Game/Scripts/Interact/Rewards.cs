@@ -74,6 +74,7 @@ namespace Elderglen
                 case RewardKind.Compass: s.Give(ItemId.Compass); break;
                 case RewardKind.HeartPiece:
                     s.heartPieces++;
+                    if (Capture.Active) Debug.Log($"[EG] heart piece granted -> {s.heartPieces}\n{System.Environment.StackTrace}");
                     if (s.heartPieces % 4 == 0) { s.maxHealth += 4; s.health = s.maxHealth; }
                     break;
                 case RewardKind.HeartContainer: s.maxHealth += 4; s.health = s.maxHealth; break;

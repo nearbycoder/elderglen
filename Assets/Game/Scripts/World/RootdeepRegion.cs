@@ -22,6 +22,7 @@ namespace Elderglen
         readonly List<Room> rooms = new();
         readonly List<Vector3> doors = new();          // positions on wall lines
         readonly List<Rect> holes = new();
+        readonly Dictionary<Vector2Int, string> specialWalls = new();
         Transform geo;
         Gorrath boss;
         bool kit;
@@ -73,6 +74,8 @@ namespace Elderglen
             doors.Add(new Vector3(-26, 0, 20));          // R2 - corridor (boss door)
             holes.Add(R(-38, 14, -30, 26));              // the shaft down to Gorrath
             holes.Add(R(30, 34, 42, 42));                // R7 chasm
+
+            specialWalls[new Vector2Int(-100, 280)] = "Dng_Wall_Vines";   // R1 west wall, z 26..30
 
             BuildGeometry();
             BuildArena();
@@ -199,6 +202,7 @@ namespace Elderglen
                     {
                         Vector3 c = alongX ? new Vector3(x + 2, 0, line) : new Vector3(line, 0, x + 2);
                         string v = variants[(int)(Kit.Hash(c + Vector3.one * rm.r.x) * variants.Length) % variants.Length];
+                        if (specialWalls.TryGetValue(new Vector2Int(Mathf.RoundToInt(c.x * 10), Mathf.RoundToInt(c.z * 10)), out var special) && Art.HasModel(special)) v = special;
                         Prim.Place(v, geo, c + inward * 0.3f, yaw, 1f, true, Surface.Stone);
                     }
                 if (seg.y - x > 0.05f) Wall(alongX, line, x, seg.y, 0, H, wallMat);
@@ -327,6 +331,13 @@ namespace Elderglen
             Kit.Shaft(root, new Vector3(-3, H, 15), new Vector3(0.3f, -1, 0.2f), 6.5f, 3f, new Color(0.7f, 0.9f, 0.7f, 0.22f));
             Kit.Shaft(root, new Vector3(4, H, 24), new Vector3(-0.2f, -1, -0.1f), 6.5f, 2.5f, new Color(0.7f, 0.9f, 0.7f, 0.18f));
 
+            // a vine wall up to a ledge: the hollow's piece of heart
+            Climbable.Create(root, new Vector3(-9.7f, 0, 28), 90, 4.8f, new Vector3(-8.9f, 3.85f, 24.4f), Art.HasModel("Dng_Wall_Vines") ? null : "VineWall");
+            Kit.Prop(root, "Dng_Ledge", new Vector3(-9.7f, 3.8f, 24), 90, 1f, true, Surface.Stone,
+                t => Prim.Box(t, new Vector3(0, -0.2f, 0.7f), new Vector3(4f, 0.4f, 1.4f), Art.Mat("DungeonWall"), true));
+            Chest.Create(root, "rd_heartpiece", new Vector3(-9.0f, 3.8f, 23.0f), 0, new Reward { kind = RewardKind.HeartPiece }, false);
+            foreach (var px in new[] { -3.2f, 3.2f }) Kit.Prop(root, "Dng_Pillar", new Vector3(px, 0, -1.5f), 0, 1f, true, Surface.Stone, null);
+
             // R2: the block and the switch → key; map; the boss door
             PushBlock.Create(root, new Vector3(-14, 0, 20));
             FloorSwitch.Create(root, new Vector3(-18, 0.02f, 24), "rd_r2switch");
@@ -399,8 +410,10 @@ namespace Elderglen
             foreach (var p in new[] { new Vector3(28, 0, 32), new Vector3(28, 0, 44), new Vector3(44, 0, 32), new Vector3(44, 0, 44) }) Torch.Create(root, p, true);
             Kit.Shaft(root, new Vector3(36, H, 38), new Vector3(0.1f, -1f, 0), 14f, 4f, new Color(0.6f, 0.85f, 0.65f, 0.2f));
 
-            // the corridor and the drop
+            // the corridor and the drop: time your crossing over the spikes
             Torch.Create(root, new Vector3(-28, 0, 24.4f), true);
+            SpikeTrap.Create(root, new Vector3(-28, 0, 19), 0f);
+            SpikeTrap.Create(root, new Vector3(-28, 0, 21), 1.1f);
             StoryTrigger.Create(root, ArenaC + new Vector3(0, 0.2f, 0), new Vector3(ArenaR * 2, 4, ArenaR * 2), "rd_boss_intro", p => Game.Instance.StartCoroutine(BossIntro(p)),
                 () => !Game.Save.Flag("boss_defeated"));
             if (s.Flag("boss_defeated")) SpawnWarp();

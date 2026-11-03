@@ -55,6 +55,22 @@ namespace Elderglen
             Check("chest " + id, Game.Save.Flag("chest:" + id));
         }
 
+        /// <summary>Grab the climbable nearest to `near` and climb with the stick until off the top.</summary>
+        IEnumerator Climb(Vector3 near, string label)
+        {
+            var p = Game.Instance.Player;
+            Climbable best = null; float bd = 99;
+            foreach (var c in FindObjectsByType<Climbable>(FindObjectsSortMode.None)) { float d = Vector3.Distance(c.transform.position, near); if (d < bd) { bd = d; best = c; } }
+            if (!best) { Check("find climbable " + label, false); yield break; }
+            p.GrabLadder(best);
+            FakeMove = new Vector2(0, 1);
+            float t = 0;
+            while (t < 8f && p.Current != PlayerController.State.Normal) { t += Time.deltaTime; yield return null; }
+            FakeMove = Vector2.zero;
+            yield return Wait(0.4f);
+            Check("climbed " + label, p.transform.position.y > best.Top - 0.5f);
+        }
+
         Door FindDoor(string id) { foreach (var d in FindObjectsByType<Door>(FindObjectsSortMode.None)) if (d.id == id) return d; return null; }
 
         IEnumerator UseDoor(string id)
@@ -141,11 +157,25 @@ namespace Elderglen
             yield return Snap("p_gate");
             yield return Talk("Tamsin");
             Check("Reed Pipe + Song of Dawn", s.Has(ItemId.ReedPipe) && s.songs.Contains("song_dawn"));
+            yield return Climb(new Vector3(-44, 0, 6), "the lookout ladder");
+            foreach (var pk in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
+                if (pk.flag == "hp_lookout") { FakeWorld = (pk.transform.position - g.Player.transform.position); FakeWorld.y = 0; FakeWorld.Normalize(); }
+            yield return Wait(0.5f);
+            FakeWorld = Vector3.zero;
+            yield return Wait(2f);
+            yield return Drain(8f);
+            Check("heart piece on the lookout", s.Flag("hp_lookout"));
 
             // ---------------- Greenreach → the grove
             yield return Travel("greenreach", "from_mossbrook", 0.45f);
             yield return Walk(new Vector2(0, 1), 1.5f);
             yield return Snap("p_field");
+            yield return OpenChest("field_stones");
+            yield return Climb(new Vector3(-62, 0, -48), "the ruin tower vines");
+            yield return Wait(2f);
+            yield return Drain(8f);
+            Check("heart piece on the ruin tower", s.Flag("hp_ruins"));
+            Check($"three heart pieces (have {s.heartPieces}, max {s.maxHealth})", s.heartPieces == 3);
             yield return Travel("grove", "entry", 0.6f);
             var voice = FindAnyObjectByType<WardenVoice>();
             if (voice) { p.Teleport(voice.transform.position, Quaternion.LookRotation(Vector3.forward)); yield return Wait(0.3f); voice.Interact(p); yield return Drain(); }
@@ -163,6 +193,9 @@ namespace Elderglen
             yield return Travel("rootdeep", "entry", 0.5f);
             yield return OpenChest("rd_embers");
             yield return UseDoor("rd_r0");
+            yield return Climb(new Vector3(-9.7f, 0, 28), "the vine wall");
+            yield return OpenChest("rd_heartpiece");
+            Check($"fourth heart piece makes a heart (have {s.heartPieces}, max {s.maxHealth})", s.heartPieces == 4 && s.maxHealth == 16);
             yield return UseDoor("rd_r2");
             var block = FindAnyObjectByType<PushBlock>();
             if (block)
@@ -253,7 +286,7 @@ namespace Elderglen
             // heart container
             foreach (var pk in FindObjectsByType<Pickup>(FindObjectsSortMode.None))
                 if (pk.reward.kind == RewardKind.HeartContainer) { p.Teleport(pk.transform.position - Vector3.up * 0.8f, p.transform.rotation); yield return Wait(1f); yield return Drain(); }
-            Check("heart container", s.maxHealth == 16);
+            Check("heart container", s.maxHealth == 20);
             var warp = GameObject.Find("Warp");
             Check("warp appeared", warp);
             if (warp) { p.Teleport(warp.transform.position, p.transform.rotation); yield return Wait(2.5f); while (g.Loading) yield return null; yield return Wait(1f); }

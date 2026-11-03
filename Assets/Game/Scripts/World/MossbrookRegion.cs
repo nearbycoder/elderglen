@@ -233,6 +233,44 @@ namespace Elderglen
 
             BuildTrainingGrove(P);
 
+            // ---------------- life along the water and under the trees
+            var deco = new System.Random(77);
+            for (int i = 0; i < 40; i++)
+            {
+                // reeds on the brook banks
+                int seg = deco.Next(1, Brook.Length - 2);
+                Vector2 a0 = Brook[seg], a1 = Brook[seg + 1];
+                Vector2 q = Vector2.Lerp(a0, a1, (float)deco.NextDouble());
+                Vector2 side = new Vector2(-(a1 - a0).normalized.y, (a1 - a0).normalized.x) * (deco.NextDouble() > 0.5 ? 2.6f : -2.6f);
+                Vector2 rp = q + side;
+                if (rp.magnitude > 60 || !FreeOfBuildings(rp)) continue;
+                Kit.Prop(root, deco.NextDouble() > 0.5 ? "Reeds_A" : "Reeds_B", P(rp.x, rp.y) - Vector3.up * 0.1f, (float)deco.NextDouble() * 360f, 0.8f + (float)deco.NextDouble() * 0.4f, false);
+            }
+            for (int i = 0; i < 6; i++)
+                Kit.Prop(root, "LilyPads_A", new Vector3(Pond.x + (float)deco.NextDouble() * 10 - 5, -0.84f, Pond.y + (float)deco.NextDouble() * 10 - 5), (float)deco.NextDouble() * 360f, 1f, false);
+            foreach (var lp in new[] { new Vector2(-44, -18), new Vector2(42, 10), new Vector2(-30, 44), new Vector2(20, -46) })
+                Kit.Prop(root, deco.NextDouble() > 0.5 ? "Log_A" : "Log_B", P(lp.x, lp.y), (float)deco.NextDouble() * 360f, 1f, true, Surface.Wood);
+            for (int i = 0; i < 30; i++)
+            {
+                float a = (float)deco.NextDouble() * Mathf.PI * 2, r = 46f + (float)deco.NextDouble() * 12f;
+                Vector2 mp = new(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+                string[] ms = { "Mushroom_Red", "Mushroom_Brown", "Mushroom_Pale", "Mushroom_Glow" };
+                Kit.Prop(root, ms[deco.Next(ms.Length)], P(mp.x, mp.y), (float)deco.NextDouble() * 360f, 0.8f + (float)deco.NextDouble() * 0.6f, false);
+            }
+            // a lookout deck in the trees, with a heart piece for anyone who climbs it
+            if (Art.HasModel("Deck_Platform"))
+            {
+                var deck = Kit.Prop(root, "Deck_Platform", P(-44, 4), 80, 1f, true, Surface.Wood).transform;
+                Vector3 lb = deck.TransformPoint(new Vector3(0, 0, 2.55f));
+                Climbable.Create(root, new Vector3(lb.x, Y(lb.x, lb.z), lb.z), deck.eulerAngles.y, 3.5f, deck.TransformPoint(new Vector3(0, 2.65f, 1.2f)), null);
+                if (!TitleMode && !Game.Save.Flag("hp_lookout"))
+                {
+                    var hp = Pickup.Drop(deck.TransformPoint(new Vector3(0, 2.75f, 0.2f)), new Reward { kind = RewardKind.HeartPiece }, false, -1);
+                    hp.flag = "hp_lookout";
+                }
+                Kit.Prop(root, "Lantern_Hanging", deck.TransformPoint(new Vector3(1.6f, 2.65f, 1.6f)), 0, 1f, false);
+            }
+
             // ---------------- atmosphere
             var sunCol = new Color(1f, 0.85f, 0.55f, 0.16f);
             foreach (var s in new[] { new Vector3(-10, 28, 0), new Vector3(14, 30, -20), new Vector3(-24, 26, 18), new Vector3(28, 28, 30), new Vector3(0, 30, 40) })
@@ -256,6 +294,12 @@ namespace Elderglen
         }
 
         static readonly Vector3[] Buildings = { new(-30, 0, 6), new(30, 0, 24), new(-11, 0, 32), new(-20, 0, -30), new(-38, 0, 22), new(33, 0, -22), new(1.5f, 0, -9), new(-4, 0, 14) };
+
+        bool FreeOfBuildings(Vector2 p)
+        {
+            foreach (var b in Buildings) if (Vector2.Distance(p, new Vector2(b.x, b.z)) < 7f) return false;
+            return Vector2.Distance(p, GroveCenter) > 14f;
+        }
 
         bool Free(Vector2 p, float margin)
         {

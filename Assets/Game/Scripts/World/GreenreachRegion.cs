@@ -116,8 +116,8 @@ namespace Elderglen
             Kit.Prop(root, "Ruin_Paving", P(Ruins.x, Ruins.y) - Vector3.up * 0.1f, 15, 1.4f, false, Surface.Stone);
 
             // the road's waymarks
-            Kit.Prop(root, "Signpost", P(-18, 46), 135, 1f, true).AddComponent<Sign>().text = "↖ Mossbrook\n→ The Warden's Grove\n↓ Old Ruins · Lone Oak";
-            Kit.Prop(root, "Signpost", P(150, 50), 270, 1f, true).AddComponent<Sign>().text = "→ The Warden's Grove|\"Tread softly. The old stag listens.\"";
+            Kit.Prop(root, Art.HasModel("Signpost_Field") ? "Signpost_Field" : "Signpost", P(-18, 46), 135, 1f, true).AddComponent<Sign>().text = "↖ Mossbrook\n→ The Warden's Grove\n↓ Old Ruins · Lone Oak";
+            Kit.Prop(root, Art.HasModel("Signpost_Field") ? "Signpost_Field" : "Signpost", P(150, 50), 270, 1f, true).AddComponent<Sign>().text = "→ The Warden's Grove|\"Tread softly. The old stag listens.\"";
             foreach (var s in new[] { new Vector2(-30, 28), new Vector2(80, 30), new Vector2(120, 46), new Vector2(-80, 100) })
                 Kit.Lantern(root, P(s.x, s.y), Kit.Hash(new Vector3(s.x, 0, s.y)) * 360f);
 
@@ -132,7 +132,38 @@ namespace Elderglen
                 Kit.Prop(root, "StandingStone", P(sp.x, sp.y) - Vector3.up * 0.3f, -a * Mathf.Rad2Deg, 1f, true, Surface.Stone,
                     t => Prim.Box(t, new Vector3(0, 1.8f, 0), new Vector3(1.2f, 3.6f, 0.7f), Art.Mat("Stone"), true));
             }
-            Chest.Create(root, "field_stones", P(100, -60), 0, Reward.Glim(20), false);
+            Chest.Create(root, "field_stones", P(100, -60), 0, new Reward { kind = RewardKind.HeartPiece }, false);
+            // waystones along the old road: the land remembers
+            var lore = new[]
+            {
+                (new Vector2(-70, 92), "Runes, softly glowing:|\"WHERE THE STAG SLEEPS, THE VALE STAYS GREEN.\""),
+                (new Vector2(20, 26), "Runes, softly glowing:|\"SEVEN STONES STAND WHERE THE SUN RISES LATE. WHAT THEY GUARD, THEY GIVE.\""),
+                (new Vector2(132, 50), "Runes, softly glowing:|\"PLAY THE DAWN, AND NIGHT WILL YIELD. PLAY IT AGAIN, AND DAY WILL KNEEL.\""),
+                (new Vector2(-44, -22), "Runes, half buried:|\"THE TOWER'S VINES HOLD A PIECE OF SOMEONE'S HEART.\""),
+            };
+            foreach (var (wp, text) in lore)
+            {
+                var ws = Kit.Prop(root, "Waystone", P(wp.x, wp.y) - Vector3.up * 0.2f, Kit.Hash(new Vector3(wp.x, 0, wp.y)) * 360f, 1f, true, Surface.Stone,
+                    t => Prim.Box(t, new Vector3(0, 1.4f, 0), new Vector3(0.9f, 2.8f, 0.6f), Art.Mat("Stone"), true));
+                ws.AddComponent<Sign>().text = text;
+                var rl = new GameObject("RuneLight"); rl.transform.SetParent(ws.transform, false); rl.transform.localPosition = new Vector3(0, 1.6f, 0.6f);
+                var l = rl.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(0.5f, 0.9f, 1f); l.range = 4f; l.intensity = 1.2f; l.shadows = LightShadows.None;
+                rl.AddComponent<NightLight>();
+            }
+            // reeds along the river and a few fallen logs
+            var deco = new System.Random(31);
+            for (int i = 0; i < 70; i++)
+            {
+                int seg = deco.Next(0, River.Length - 1);
+                Vector2 a0 = River[seg], a1 = River[seg + 1];
+                Vector2 q = Vector2.Lerp(a0, a1, (float)deco.NextDouble());
+                Vector2 side = new Vector2(-(a1 - a0).normalized.y, (a1 - a0).normalized.x) * ((deco.NextDouble() > 0.5 ? 1 : -1) * (7.5f + (float)deco.NextDouble() * 2f));
+                Vector2 rp = q + side;
+                if (Mathf.Abs(rp.x) > 175 || Mathf.Abs(rp.y) > 175 || Mathf.Abs(rp.y - Bridge.y) < 6) continue;
+                Prim.Place(deco.NextDouble() > 0.5 ? "Reeds_A" : "Reeds_B", root, P(rp.x, rp.y) - Vector3.up * 0.1f, (float)deco.NextDouble() * 360f, 0.9f, false);
+            }
+            foreach (var lp in new[] { new Vector2(-80, 40), new Vector2(40, -60), new Vector2(110, 110), new Vector2(-120, -40), new Vector2(150, -120) })
+                Prim.Place(deco.NextDouble() > 0.5 ? "Log_A" : "Log_B", root, P(lp.x, lp.y), (float)deco.NextDouble() * 360f, 1.2f, true, Surface.Wood);
 
             // scatter
             var rnd = new System.Random(21);
