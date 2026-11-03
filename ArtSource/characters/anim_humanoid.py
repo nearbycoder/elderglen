@@ -511,7 +511,7 @@ def hero_clips(body):
 
 
 STAFF_HOLD = {"upper_arm.R": (38, 10, 10), "forearm.R": (62, 0, 0), "hand.R": (-20, 0, 10), "fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0)}
-SHOULDER_HOLD = {"upper_arm.R": (60, -20, 30), "forearm.R": (135, 0, 0), "hand.R": (-30, 0, -40), "fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0)}
+SHOULDER_HOLD = {"upper_arm.R": (30, -60, 30), "forearm.R": (115, 0, 0), "hand.R": (-80, 0, 20), "fingers.R": (95, 0, 0), "thumb.R": (45, 0, 0)}
 
 
 def npc_clips(body, personality, style=None):

@@ -4,30 +4,33 @@ using UnityEngine;
 
 namespace Elderglen
 {
-    /// <summary>Rootdeep Hollow: the shrine beneath the Warden. Rooms on a grid; puzzles; the Barkknight; Gorrath.</summary>
+    /// <summary>Rootdeep Hollow: the shrine beneath the Warden. Built from the dungeon kit on its 4 m grid
+    /// (room edges at 4k+2, so every door sits in the middle of a 4 m wall segment); procedural stand-ins
+    /// where a kit piece is missing. Puzzles, the Barkknight, Gorrath.</summary>
     public class RootdeepRegion : Region
     {
         public override string Id => "rootdeep";
         public override string DisplayName => "Rootdeep Hollow";
         public override string DungeonId => "rootdeep";
 
-        const float H = 7f;          // wall height
+        const float H = 6f;          // wall height (the kit's)
         const float ArenaY = -20f;
-        static readonly Vector3 ArenaC = new(-42, ArenaY, 20);
+        static readonly Vector3 ArenaC = new(-41, ArenaY, 20);
         const float ArenaR = 12f;
 
-        struct Room { public string id; public Rect r; public float y; public bool ceiling; }
+        struct Room { public string id; public Rect r; }
         readonly List<Room> rooms = new();
-        readonly List<(Vector3 p, bool xWall)> doors = new();
+        readonly List<Vector3> doors = new();          // positions on wall lines
         readonly List<Rect> holes = new();
         Transform geo;
         Gorrath boss;
+        bool kit;
 
         public RootdeepRegion()
         {
             Mood = new LightingMood
             {
-                outdoor = false, fogStart = 3f, fogMax = 0.85f, indoorFogDensity = 0.035f,
+                outdoor = false, fogStart = 3f, fogMax = 0.85f, indoorFogDensity = 0.03f,
                 indoorAmbientSky = new Color(0.36f, 0.42f, 0.36f), indoorAmbientGround = new Color(0.16f, 0.13f, 0.1f),
                 indoorFog = new Color(0.08f, 0.1f, 0.08f), indoorKey = new Color(0.3f, 0.38f, 0.34f), indoorKeyDir = new Vector3(55, 30, 0),
                 bloom = 1.0f, saturation = 4f, contrast = 14f, exposure = 0.55f, vignette = 0.32f,
@@ -42,148 +45,163 @@ namespace Elderglen
         protected override void BuildRegion()
         {
             geo = new GameObject("Geometry").transform; geo.SetParent(root, false);
-            Spawn("entry", new Vector3(0, 0.05f, -4.5f), 0);
+            kit = Art.HasModel("Dng_Wall_Plain");
+            Spawn("entry", new Vector3(0, 0.05f, -6.5f), 0);
             Spawn("arena", ArenaC + new Vector3(0, 0.1f, -8), 0);
 
-            // ---------------- rooms
-            AddRoom("R0", R(-6, -8, 6, 8));
-            AddRoom("R1", R(-10, 8, 10, 32));
-            AddRoom("R2", R(-26, 12, -10, 28));
-            AddRoom("R2a", R(-22, 28, -16, 32));          // key alcove
-            AddRoom("R3", R(10, 12, 26, 32));
-            AddRoom("R3a", R(26, 18, 30, 24));             // compass alcove
-            AddRoom("R5", R(-8, 32, 8, 48));
-            AddRoom("R5b", R(-5, 48, 5, 56));
-            AddRoom("R6", R(10, 32, 26, 48));
-            AddRoom("R7", R(26, 32, 46, 48));
-            AddRoom("C", R(-36, 16, -26, 24));             // corridor to the boss hole
-            // doors (position on a wall line, and whether the wall runs along x)
-            doors.Add((new Vector3(0, 0, 8), true));        // R0 - R1
-            doors.Add((new Vector3(-10, 0, 20), false));    // R1 - R2
-            doors.Add((new Vector3(10, 0, 20), false));     // R1 - R3
-            doors.Add((new Vector3(0, 0, 32), true));       // R1 - R5 (locked)
-            doors.Add((new Vector3(-19, 0, 28), true));     // R2 - alcove (bars)
-            doors.Add((new Vector3(26, 0, 21), false));     // R3 - alcove (bars)
-            doors.Add((new Vector3(0, 0, 48), true));       // R5 - R5b (bars)
-            doors.Add((new Vector3(18, 0, 32), true));      // R3 - R6 (bars, eye)
-            doors.Add((new Vector3(26, 0, 40), false));     // R6 - R7 (locked)
-            doors.Add((new Vector3(-26, 0, 20), false));    // R2 - corridor (boss door)
-            doors.Add((new Vector3(0, 0, -8), true));       // entrance
-            holes.Add(R(-35, 18, -31, 22));                 // the drop to Gorrath
-            holes.Add(R(32, 34, 40, 46));                   // R7 chasm
+            AddRoom("R0", R(-6, -10, 6, 6));
+            AddRoom("R1", R(-10, 6, 10, 30));
+            AddRoom("R2", R(-26, 10, -10, 30));
+            AddRoom("R2a", R(-22, 30, -18, 34));         // key alcove
+            AddRoom("R3", R(10, 10, 26, 30));
+            AddRoom("R3a", R(26, 18, 30, 22));           // compass alcove
+            AddRoom("R5", R(-6, 30, 6, 46));
+            AddRoom("R5b", R(-6, 46, 6, 54));
+            AddRoom("R6", R(10, 30, 26, 46));
+            AddRoom("R7", R(26, 30, 46, 46));
+            AddRoom("C", R(-38, 14, -26, 26));           // corridor to the boss shaft
+            doors.Add(new Vector3(0, 0, -10));           // entrance
+            doors.Add(new Vector3(0, 0, 6));             // R0 - R1
+            doors.Add(new Vector3(-10, 0, 20));          // R1 - R2
+            doors.Add(new Vector3(10, 0, 20));           // R1 - R3
+            doors.Add(new Vector3(0, 0, 30));            // R1 - R5 (locked)
+            doors.Add(new Vector3(-20, 0, 30));          // R2 - alcove (bars)
+            doors.Add(new Vector3(26, 0, 20));           // R3 - alcove (bars)
+            doors.Add(new Vector3(0, 0, 46));            // R5 - R5b (bars)
+            doors.Add(new Vector3(20, 0, 30));           // R3 - R6 (bars, eye)
+            doors.Add(new Vector3(26, 0, 40));           // R6 - R7 (locked)
+            doors.Add(new Vector3(-26, 0, 20));          // R2 - corridor (boss door)
+            holes.Add(R(-38, 14, -30, 26));              // the shaft down to Gorrath
+            holes.Add(R(30, 34, 42, 42));                // R7 chasm
 
             BuildGeometry();
             BuildArena();
             Populate();
         }
 
-        void AddRoom(string id, Rect r, float y = 0, bool ceiling = true) => rooms.Add(new Room { id = id, r = r, y = y, ceiling = ceiling });
+        void AddRoom(string id, Rect r) => rooms.Add(new Room { id = id, r = r });
 
         // ------------------------------------------------------------------ geometry
         void BuildGeometry()
         {
             var floorMat = Art.Mat("DungeonFloor");
             var wallMat = Art.Mat("DungeonWall");
-            // floors (minus holes) and ceilings
+            string[] wallVariants = { "Dng_Wall_Plain", "Dng_Wall_Plain_B", "Dng_Wall_Roots", "Dng_Wall_Plain", "Dng_Wall_Roots" };
             foreach (var rm in rooms)
             {
+                // base floor (minus holes), just under the kit tiles
                 foreach (var piece in Subtract(rm.r, holes))
                 {
-                    var f = Prim.Box(geo, new Vector3(piece.center.x, rm.y - 0.5f, piece.center.y), new Vector3(piece.width, 1f, piece.height), floorMat, true, "floor_" + rm.id, 0.25f);
+                    var f = Prim.Box(geo, new Vector3(piece.center.x, -0.53f, piece.center.y), new Vector3(piece.width, 1f, piece.height), floorMat, true, "floor_" + rm.id, 0.25f);
                     f.AddComponent<SurfaceTag>().surface = Surface.Stone;
                     WorldUV(f);
                 }
-                if (rm.ceiling)
-                {
-                    var c = Prim.Box(geo, new Vector3(rm.r.center.x, rm.y + H + 0.5f, rm.r.center.y), new Vector3(rm.r.width + 1, 1f, rm.r.height + 1), wallMat, true, "ceiling_" + rm.id, 0.25f);
-                    c.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
-                }
-            }
-            // walls: merge every room side onto shared lines, then cut the doors out
-            var lines = new Dictionary<(bool, int), List<Vector2>>();
-            void AddSide(bool alongX, float coord, float a, float b)
-            {
-                var key = (alongX, Mathf.RoundToInt(coord * 10));
-                if (!lines.TryGetValue(key, out var l)) lines[key] = l = new List<Vector2>();
-                l.Add(new Vector2(Mathf.Min(a, b), Mathf.Max(a, b)));
-            }
-            foreach (var rm in rooms)
-            {
-                AddSide(true, rm.r.yMin, rm.r.xMin, rm.r.xMax);
-                AddSide(true, rm.r.yMax, rm.r.xMin, rm.r.xMax);
-                AddSide(false, rm.r.xMin, rm.r.yMin, rm.r.yMax);
-                AddSide(false, rm.r.xMax, rm.r.yMin, rm.r.yMax);
-            }
-            foreach (var kv in lines)
-            {
-                bool alongX = kv.Key.Item1;
-                float coord = kv.Key.Item2 / 10f;
-                var merged = Merge(kv.Value);
-                // remove the parts shared by two rooms that touch along their whole length?  No: interior lines between rooms
-                // are real walls; door gaps make the openings.
-                foreach (var seg in merged)
-                {
-                    var solid = new List<Vector2> { seg };
-                    foreach (var d in doors)
+                // ceiling slab above, kit ceiling tiles below it
+                var c = Prim.Box(geo, new Vector3(rm.r.center.x, H + 0.6f, rm.r.center.y), new Vector3(rm.r.width + 1, 1f, rm.r.height + 1), wallMat, true, "ceiling_" + rm.id, 0.25f);
+                c.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+                for (float x = rm.r.xMin; x + 3.99f <= rm.r.xMax; x += 4)
+                    for (float z = rm.r.yMin; z + 3.99f <= rm.r.yMax; z += 4)
                     {
-                        if (d.xWall != alongX) continue;
-                        float dc = alongX ? d.p.z : d.p.x, da = alongX ? d.p.x : d.p.z;
-                        if (Mathf.Abs(dc - coord) > 0.1f) continue;
-                        solid = Cut(solid, da - 1.3f, da + 1.3f);
-                        // lintel over the door
-                        Wall(alongX, coord, da - 1.3f, da + 1.3f, 3.3f, H, wallMat);
+                        var tile = R(x, z, x + 4, z + 4);
+                        bool inHole = false; foreach (var h in holes) if (h.Overlaps(tile)) inHole = true;
+                        if (!inHole && kit) Prim.Place("Dng_Floor_Stone", geo, new Vector3(x + 2, 0, z + 2), 90f * (Mathf.Abs((int)(x + z)) % 4), 1f, false, Surface.Stone);
+                        if (kit && (int)(Kit.Hash(new Vector3(x, 0, z)) * 10) % 3 == 0) Prim.Place("Dng_Ceiling", geo, new Vector3(x + 2, H, z + 2), 0, 1f, false, Surface.Stone);
                     }
-                    foreach (var s in solid) Wall(alongX, coord, s.x, s.y, 0, H, wallMat);
-                }
+                // walls on each side, facing into the room
+                Side(rm, new Vector2(rm.r.xMin, rm.r.yMin), new Vector2(rm.r.xMax, rm.r.yMin), Vector3.forward, wallVariants, wallMat);
+                Side(rm, new Vector2(rm.r.xMin, rm.r.yMax), new Vector2(rm.r.xMax, rm.r.yMax), Vector3.back, wallVariants, wallMat);
+                Side(rm, new Vector2(rm.r.xMin, rm.r.yMin), new Vector2(rm.r.xMin, rm.r.yMax), Vector3.right, wallVariants, wallMat);
+                Side(rm, new Vector2(rm.r.xMax, rm.r.yMin), new Vector2(rm.r.xMax, rm.r.yMax), Vector3.left, wallVariants, wallMat);
+                if (kit)
+                    foreach (var corner in new[] { new Vector3(rm.r.xMin, 0, rm.r.yMin), new Vector3(rm.r.xMax, 0, rm.r.yMin), new Vector3(rm.r.xMin, 0, rm.r.yMax), new Vector3(rm.r.xMax, 0, rm.r.yMax) })
+                        Prim.Place("Dng_Corner_Pillar", geo, corner, 0, 1f, true, Surface.Stone);
             }
-            // walls round the holes (drop shafts) so they read as pits, plus kill volumes beneath
+            // pits: walls down into the dark, and what's at the bottom
             foreach (var h in holes)
             {
-                var pit = new GameObject("PitHazard"); pit.transform.SetParent(geo, false);
                 bool chasm = h.center.x > 0;
-                pit.transform.position = new Vector3(h.center.x, chasm ? -6f : ArenaY - 30f, h.center.y);
-                var bc = pit.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(h.width, 2f, h.height);
-                pit.layer = Layers.Interact;
+                float depth = chasm ? 8f : -ArenaY - 2f;
+                float midY = -depth / 2f;
+                Prim.Box(geo, new Vector3(h.center.x, midY, h.yMin - 0.3f), new Vector3(h.width + 1.2f, depth, 0.6f), wallMat, true);
+                Prim.Box(geo, new Vector3(h.center.x, midY, h.yMax + 0.3f), new Vector3(h.width + 1.2f, depth, 0.6f), wallMat, true);
+                Prim.Box(geo, new Vector3(h.xMin - 0.3f, midY, h.center.y), new Vector3(0.6f, depth, h.height), wallMat, true);
+                Prim.Box(geo, new Vector3(h.xMax + 0.3f, midY, h.center.y), new Vector3(0.6f, depth, h.height), wallMat, true);
                 if (chasm)
                 {
+                    var pit = new GameObject("PitHazard"); pit.transform.SetParent(geo, false);
+                    pit.transform.position = new Vector3(h.center.x, -6f, h.center.y);
+                    var bc = pit.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(h.width, 2f, h.height);
+                    pit.layer = Layers.Interact;
                     pit.AddComponent<Hazard>().pit = true;
-                    // chasm walls going down into darkness
-                    Prim.Box(geo, new Vector3(h.center.x, -4f, h.yMin - 0.3f), new Vector3(h.width, 8f, 0.6f), wallMat, true);
-                    Prim.Box(geo, new Vector3(h.center.x, -4f, h.yMax + 0.3f), new Vector3(h.width, 8f, 0.6f), wallMat, true);
-                    Prim.Box(geo, new Vector3(h.xMin - 0.3f, -4f, h.center.y), new Vector3(0.6f, 8f, h.height), wallMat, true);
-                    Prim.Box(geo, new Vector3(h.xMax + 0.3f, -4f, h.center.y), new Vector3(0.6f, 8f, h.height), wallMat, true);
-                }
-                else
-                {
-                    // the boss shaft
-                    Prim.Box(geo, new Vector3(h.center.x, ArenaY / 2f + 2f, h.yMin - 0.3f), new Vector3(h.width + 1.2f, -ArenaY - 4f, 0.6f), wallMat, true);
-                    Prim.Box(geo, new Vector3(h.center.x, ArenaY / 2f + 2f, h.yMax + 0.3f), new Vector3(h.width + 1.2f, -ArenaY - 4f, 0.6f), wallMat, true);
-                    Prim.Box(geo, new Vector3(h.xMin - 0.3f, ArenaY / 2f + 2f, h.center.y), new Vector3(0.6f, -ArenaY - 4f, h.height), wallMat, true);
-                    Prim.Box(geo, new Vector3(h.xMax + 0.3f, ArenaY / 2f + 2f, h.center.y), new Vector3(0.6f, -ArenaY - 4f, h.height), wallMat, true);
                 }
             }
-            // decoration: the great root column in R1, hanging roots, pillars
-            Kit.Prop(geo, "RootColumn", new Vector3(0, 0, 20), 0, 1f, true, Surface.Wood, t =>
+            // the great root column in R1 and hanging roots
+            Kit.Prop(geo, "RootColumn", new Vector3(0, 0, 18), 0, 1.2f, true, Surface.Wood, t =>
             {
                 var g = new GameObject("column"); g.transform.SetParent(t, false);
                 Prim.Mesh(g.transform, new MeshBuilder().Cylinder(Vector3.zero, 2.6f, H, 16, 1.8f), Art.Mat("Roots"), "trunk", true);
-                for (int i = 0; i < 6; i++)
-                {
-                    var mb = new MeshBuilder { matrix = Matrix4x4.TRS(Quaternion.Euler(0, i * 60, 0) * new Vector3(0, 0.3f, 2.2f), Quaternion.Euler(70, i * 60, 0), Vector3.one) };
-                    mb.Cylinder(Vector3.zero, 0.5f, 2.6f, 8, 0.15f);
-                    Prim.Mesh(g.transform, mb, Art.Mat("Roots"), "root", true);
-                }
                 return g;
             });
             foreach (var rm in rooms)
             {
                 if (rm.r.width < 10) continue;
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < 2; i++)
                 {
                     var p = new Vector3(rm.r.xMin + 2 + Kit.Hash(new Vector3(rm.r.x + i, 0, rm.r.y)) * (rm.r.width - 4), H, rm.r.yMin + 2 + Kit.Hash(new Vector3(rm.r.y, 0, rm.r.x + i)) * (rm.r.height - 4));
                     Kit.Prop(geo, "HangingRoots", p, i * 70, 1f, false, Surface.Wood, t =>
                         Prim.Mesh(t, new MeshBuilder().Cylinder(new Vector3(0, -2.5f, 0), 0.04f, 2.5f, 5, 0.12f).Cylinder(new Vector3(0.3f, -1.8f, 0.2f), 0.03f, 1.8f, 5, 0.1f), Art.Mat("Roots"), "roots"));
                 }
+                // wall torches on the long sides
+                if (rm.r.width >= 12 && kit)
+                {
+                    WallTorch(new Vector3(rm.r.center.x - 3f, 2.3f, rm.r.yMin + 0.3f), 0);
+                    WallTorch(new Vector3(rm.r.center.x + 3f, 2.3f, rm.r.yMax - 0.3f), 180);
+                }
+            }
+        }
+
+        void WallTorch(Vector3 p, float yaw)
+        {
+            foreach (var d in doors) if (Vector3.Distance(new Vector3(d.x, 0, d.z), new Vector3(p.x, 0, p.z)) < 2.6f) return;
+            var t = Prim.Place("Dng_Torch_Wall", geo, p, yaw, 1f, false, Surface.Stone);
+            if (!t) return;
+            var sock = Kit.Find(t.transform, "socket_light");
+            Fx.Fire(sock ? sock : t.transform, sock ? Vector3.zero : new Vector3(0, 0.3f, 0.2f), 0.45f);
+        }
+
+        /// <summary>One side of a room: kit walls in 4 m pieces facing `inward`, door-wall pieces at doors, boxes for leftovers.</summary>
+        void Side(Room rm, Vector2 a, Vector2 b, Vector3 inward, string[] variants, Material wallMat)
+        {
+            bool alongX = Mathf.Abs(a.y - b.y) < 0.01f;
+            float line = alongX ? a.y : a.x;
+            float s0 = alongX ? a.x : a.y, s1 = alongX ? b.x : b.y;
+            var solid = new List<Vector2> { new(s0, s1) };
+            float yaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg;
+            foreach (var d in doors)
+            {
+                float dc = alongX ? d.z : d.x, da = alongX ? d.x : d.z;
+                if (Mathf.Abs(dc - line) > 0.1f || da < s0 || da > s1) continue;
+                solid = Cut(solid, da - 2f, da + 2f);
+                Vector3 dp = alongX ? new Vector3(da, 0, line) : new Vector3(line, 0, da);
+                if (kit) Prim.Place("Dng_Wall_Door", geo, dp + inward * 0.3f, yaw, 1f, true, Surface.Stone);
+                else
+                {
+                    Wall(alongX, line, da - 2f, da - 1.3f, 0, H, wallMat);
+                    Wall(alongX, line, da + 1.3f, da + 2f, 0, H, wallMat);
+                    Wall(alongX, line, da - 1.3f, da + 1.3f, 3.3f, H, wallMat);
+                }
+            }
+            foreach (var seg in solid)
+            {
+                float x = seg.x;
+                if (kit)
+                    for (; x + 3.99f <= seg.y; x += 4f)
+                    {
+                        Vector3 c = alongX ? new Vector3(x + 2, 0, line) : new Vector3(line, 0, x + 2);
+                        string v = variants[(int)(Kit.Hash(c + Vector3.one * rm.r.x) * variants.Length) % variants.Length];
+                        Prim.Place(v, geo, c + inward * 0.3f, yaw, 1f, true, Surface.Stone);
+                    }
+                if (seg.y - x > 0.05f) Wall(alongX, line, x, seg.y, 0, H, wallMat);
             }
         }
 
@@ -195,7 +213,8 @@ namespace Elderglen
             for (int i = 0; i < v.Length; i++)
             {
                 Vector3 w = g.transform.TransformPoint(v[i]);
-                uv[i] = Mathf.Abs(n[i].y) > 0.5f ? new Vector2(w.x, w.z) : Mathf.Abs(n[i].x) > 0.5f ? new Vector2(w.z, w.y) : new Vector2(w.x, w.y);
+                Vector3 wn = g.transform.TransformDirection(n[i]);
+                uv[i] = Mathf.Abs(wn.y) > 0.5f ? new Vector2(w.x, w.z) : Mathf.Abs(wn.x) > 0.5f ? new Vector2(w.z, w.y) : new Vector2(w.x, w.y);
             }
             m.uv = uv;
             m.RecalculateTangents();
@@ -211,18 +230,6 @@ namespace Elderglen
             var w = Prim.Box(geo, c, size, mat, true, "wall", 0.25f);
             w.AddComponent<SurfaceTag>().surface = Surface.Stone;
             WorldUV(w);
-        }
-
-        static List<Vector2> Merge(List<Vector2> segs)
-        {
-            segs.Sort((p, q) => p.x.CompareTo(q.x));
-            var outL = new List<Vector2>();
-            foreach (var s in segs)
-            {
-                if (outL.Count > 0 && s.x <= outL[^1].y + 0.01f) outL[^1] = new Vector2(outL[^1].x, Mathf.Max(outL[^1].y, s.y));
-                else outL.Add(s);
-            }
-            return outL;
         }
 
         static List<Vector2> Cut(List<Vector2> segs, float a, float b)
@@ -260,29 +267,40 @@ namespace Elderglen
         // ------------------------------------------------------------------ the boss arena
         void BuildArena()
         {
-            var floor = Prim.Mesh(geo, new MeshBuilder().Cylinder(new Vector3(0, -1f, 0), ArenaR + 1f, 1f, 40), Art.Mat("DungeonFloor"), "arena_floor", true);
-            floor.transform.position = ArenaC;
-            WorldUV(floor);
-            floor.AddComponent<SurfaceTag>().surface = Surface.Stone;
-            for (int i = 0; i < 20; i++)
+            var arena = Art.HasModel("Dng_BossArena") ? Prim.Place("Dng_BossArena", geo, ArenaC, 0, 1f, true, Surface.Stone) : null;
+            if (arena)
             {
-                float a = i / 20f * Mathf.PI * 2;
-                Vector3 p = ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR + 0.6f);
-                var w = Prim.Box(geo, p + Vector3.up * 6f, new Vector3(4.2f, 12f, 1f), Art.Mat("DungeonWall"), true, "arena_wall");
-                w.transform.rotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg + 90, 0);
-                WorldUV(w);
-                w.AddComponent<SurfaceTag>().surface = Surface.Stone;
-                Kit.Prop(geo, "RootColumn", p + Vector3.up * 0f, a * 57f, 0.5f, false, Surface.Wood, null);
+                // the web ceiling would stop the drop: no collision there
+                var web = Kit.Find(arena.transform, "ceiling_web");
+                if (web) foreach (var c in web.GetComponentsInChildren<Collider>()) c.enabled = false;
             }
-            // a webbed ceiling with a hole where you fell through
-            var web = Prim.Mesh(geo, new MeshBuilder().Disc(Vector3.zero, ArenaR + 1f, Vector3.down, 40), Art.Mat("Thorns"), "arena_ceiling");
-            web.transform.position = ArenaC + Vector3.up * 12f;
+            else
+            {
+                var floor = Prim.Mesh(geo, new MeshBuilder().Cylinder(new Vector3(0, -1f, 0), ArenaR + 1f, 1f, 40), Art.Mat("DungeonFloor"), "arena_floor", true);
+                floor.transform.position = ArenaC;
+                WorldUV(floor);
+                floor.AddComponent<SurfaceTag>().surface = Surface.Stone;
+                for (int i = 0; i < 20; i++)
+                {
+                    float a = i / 20f * Mathf.PI * 2;
+                    Vector3 p = ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR + 0.6f);
+                    var w = Prim.Box(geo, p + Vector3.up * 6f, new Vector3(4.2f, 12f, 1f), Art.Mat("DungeonWall"), true, "arena_wall");
+                    w.transform.rotation = Quaternion.Euler(0, -a * Mathf.Rad2Deg + 90, 0);
+                    WorldUV(w);
+                    w.AddComponent<SurfaceTag>().surface = Surface.Stone;
+                }
+            }
+            // a guaranteed floor collider under the arena
+            var safety = new GameObject("ArenaFloorSafety"); safety.transform.SetParent(geo, false);
+            safety.transform.position = ArenaC + Vector3.down * 0.5f;
+            var sb = safety.AddComponent<BoxCollider>(); sb.size = new Vector3(ArenaR * 2 + 2, 1f, ArenaR * 2 + 2);
+            safety.AddComponent<SurfaceTag>().surface = Surface.Stone;
             for (int i = 0; i < 6; i++)
             {
                 float a = i * 60 * Mathf.Deg2Rad;
-                Torch.Create(geo, ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR - 1.5f), true);
+                Torch.Create(geo, ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR - 1.8f), true);
             }
-            Kit.Shaft(geo, new Vector3(-33, ArenaY + 12, 20), Vector3.down, 12f, 4f, new Color(0.6f, 0.8f, 0.6f, 0.25f));
+            Kit.Shaft(geo, new Vector3(-34, ArenaY + 14, 20), Vector3.down, 14f, 5f, new Color(0.6f, 0.8f, 0.6f, 0.22f));
         }
 
         // ------------------------------------------------------------------ contents
@@ -290,63 +308,62 @@ namespace Elderglen
         {
             var s = Game.Save;
             // R0: entrance
-            Torch.Create(root, new Vector3(-4, 0, -2), true);
-            Torch.Create(root, new Vector3(4, 0, -2), true);
-            Chest.Create(root, "rd_embers", new Vector3(-4, 0, 5), 90, new Reward { kind = RewardKind.EmberBranches, amount = 3 }, false);
-            for (int i = 0; i < 3; i++) Breakable.Create(root, new Vector3(4 - i * 0.9f, 0, 6.5f), Breakable.Kind.Pot);
-            var exit = LoadingZone.Create(root, new Vector3(0, 0, -8.6f), new Vector3(3, 3, 0.8f), 0, "grove", "dungeon_exit");
-            Door.Create(root, "rd_r0", new Vector3(0, 0, 8), 0, Door.Kind.Plain);
-            Kit.Shaft(root, new Vector3(2, H, 0), new Vector3(0.2f, -1, 0.1f), 7.5f, 2.5f, new Color(0.7f, 0.9f, 0.7f, 0.25f));
+            Torch.Create(root, new Vector3(-4, 0, -6), true);
+            Torch.Create(root, new Vector3(4, 0, -6), true);
+            Chest.Create(root, "rd_embers", new Vector3(-4, 0, 2), 90, new Reward { kind = RewardKind.EmberBranches, amount = 3 }, false);
+            for (int i = 0; i < 3; i++) Breakable.Create(root, new Vector3(4.5f - i * 0.9f, 0, 4.4f), Breakable.Kind.Pot);
+            LoadingZone.Create(root, new Vector3(0, 0, -10.8f), new Vector3(3, 3, 0.8f), 0, "grove", "dungeon_exit");
+            Door.Create(root, "rd_r0", new Vector3(0, 0, 6), 0, Door.Kind.Plain);
+            Kit.Shaft(root, new Vector3(2, H, -2), new Vector3(0.2f, -1, 0.1f), 6.5f, 2.5f, new Color(0.7f, 0.9f, 0.7f, 0.25f));
 
             // R1: the great root chamber
             Door.Create(root, "rd_r2", new Vector3(-10, 0, 20), 90, Door.Kind.Plain);
             Door.Create(root, "rd_r3", new Vector3(10, 0, 20), 90, Door.Kind.Plain);
-            Door.Create(root, "rd_r5", new Vector3(0, 0, 32), 0, Door.Kind.Locked);
-            foreach (var p in new[] { new Vector3(-8, 0, 10), new Vector3(8, 0, 10), new Vector3(-8, 0, 30), new Vector3(8, 0, 30) }) Torch.Create(root, p, true);
-            Enemies.Spawn("Snapvine", root, new Vector3(-6, 0, 14));
-            Enemies.Spawn("Snapvine", root, new Vector3(6, 0, 26));
-            for (int i = 0; i < 4; i++) Breakable.Create(root, new Vector3(-8.5f, 0, 18 + i * 0.9f), Breakable.Kind.Pot);
-            Kit.Shaft(root, new Vector3(-3, H, 17), new Vector3(0.3f, -1, 0.2f), 7.5f, 3f, new Color(0.7f, 0.9f, 0.7f, 0.22f));
-            Kit.Shaft(root, new Vector3(4, H, 24), new Vector3(-0.2f, -1, -0.1f), 7.5f, 2.5f, new Color(0.7f, 0.9f, 0.7f, 0.18f));
+            Door.Create(root, "rd_r5", new Vector3(0, 0, 30), 0, Door.Kind.Locked);
+            foreach (var p in new[] { new Vector3(-8, 0, 8), new Vector3(8, 0, 8), new Vector3(-8, 0, 28), new Vector3(8, 0, 28) }) Torch.Create(root, p, true);
+            Enemies.Spawn("Snapvine", root, new Vector3(-6, 0, 12));
+            Enemies.Spawn("Snapvine", root, new Vector3(6, 0, 25));
+            for (int i = 0; i < 4; i++) Breakable.Create(root, new Vector3(-8.6f, 0, 14 + i * 0.9f), Breakable.Kind.Pot);
+            Kit.Shaft(root, new Vector3(-3, H, 15), new Vector3(0.3f, -1, 0.2f), 6.5f, 3f, new Color(0.7f, 0.9f, 0.7f, 0.22f));
+            Kit.Shaft(root, new Vector3(4, H, 24), new Vector3(-0.2f, -1, -0.1f), 6.5f, 2.5f, new Color(0.7f, 0.9f, 0.7f, 0.18f));
 
             // R2: the block and the switch → key; map; the boss door
-            var block = PushBlock.Create(root, new Vector3(-16, 0, 20));
-            FloorSwitch.Create(root, new Vector3(-20, 0.02f, 24), "rd_r2switch");
-            var bars2 = Door.Create(root, "rd_r2bars", new Vector3(-19, 0, 28), 0, Door.Kind.Barred);
+            PushBlock.Create(root, new Vector3(-14, 0, 20));
+            FloorSwitch.Create(root, new Vector3(-18, 0.02f, 24), "rd_r2switch");
+            var bars2 = Door.Create(root, "rd_r2bars", new Vector3(-20, 0, 30), 0, Door.Kind.Barred);
             WorldEvents.On("rd_r2switch", () => { bars2.Activate(true); Solved(); });
             if (s.Flag("door:rd_r2bars")) bars2.SetOpen(true, true);
-            Chest.Create(root, "rd_key1", new Vector3(-19, 0, 30.5f), 180, new Reward { kind = RewardKind.SmallKey }, false);
-            Chest.Create(root, "rd_map", new Vector3(-23, 0, 14.5f), 0, new Reward { kind = RewardKind.Map }, true);
+            Chest.Create(root, "rd_key1", new Vector3(-20, 0, 32.6f), 180, new Reward { kind = RewardKind.SmallKey }, false);
+            Chest.Create(root, "rd_map", new Vector3(-23.5f, 0, 12.4f), 0, new Reward { kind = RewardKind.Map }, true);
             Door.Create(root, "rd_boss", new Vector3(-26, 0, 20), 90, Door.Kind.Boss);
-            Torch.Create(root, new Vector3(-24, 0, 26), true);
-            Torch.Create(root, new Vector3(-12, 0, 14), true);
-            var sign = Kit.Prop(root, "Tablet", new Vector3(-12.6f, 0, 26), 270, 1f, true, Surface.Stone, t => Prim.Box(t, new Vector3(0, 0.8f, 0), new Vector3(1.2f, 1.6f, 0.3f), Art.Mat("StoneDark"), true));
+            Torch.Create(root, new Vector3(-24, 0, 28), true);
+            Torch.Create(root, new Vector3(-12, 0, 12), true);
+            var sign = Kit.Prop(root, "Tablet", new Vector3(-11.2f, 0, 27f), 270, 1f, true, Surface.Stone, t => Prim.Box(t, new Vector3(0, 0.8f, 0), new Vector3(1.2f, 1.6f, 0.3f), Art.Mat("StoneDark"), true));
             sign.AddComponent<Sign>().text = "Carved letters, half lost to roots:|\"WHAT IS HEAVY OPENS WHAT IS BARRED.\"";
 
             // R3: torches → compass; the eye above the north bars
-            Torch.Create(root, new Vector3(14, 0, 14), true);
-            Torch.Create(root, new Vector3(13, 0, 29), false, "rd_r3torch", 30f);
-            Torch.Create(root, new Vector3(23, 0, 29), false, "rd_r3torch", 30f);
-            var bars3 = Door.Create(root, "rd_r3bars", new Vector3(26, 0, 21), 90, Door.Kind.Barred);
+            Torch.Create(root, new Vector3(14, 0, 12), true);
+            Torch.Create(root, new Vector3(13, 0, 28), false, "rd_r3torch", 30f);
+            Torch.Create(root, new Vector3(23, 0, 28), false, "rd_r3torch", 30f);
+            var bars3 = Door.Create(root, "rd_r3bars", new Vector3(26, 0, 20), 90, Door.Kind.Barred);
             WorldEvents.On("rd_r3torch", () => { bars3.Activate(true); Solved(); });
             if (s.Flag("door:rd_r3bars")) bars3.SetOpen(true, true);
-            Chest.Create(root, "rd_compass", new Vector3(28.3f, 0, 21), 270, new Reward { kind = RewardKind.Compass }, true);
-            Enemies.Spawn("Duskwing", root, new Vector3(18, 0, 22));
-            Enemies.Spawn("Duskwing", root, new Vector3(22, 0, 16));
-            var bars6 = Door.Create(root, "rd_r6", new Vector3(18, 0, 32), 0, Door.Kind.Barred);
+            Chest.Create(root, "rd_compass", new Vector3(28.4f, 0, 20), 270, new Reward { kind = RewardKind.Compass }, true);
+            Enemies.Spawn("Duskwing", root, new Vector3(18, 0, 20));
+            Enemies.Spawn("Duskwing", root, new Vector3(22, 0, 14));
+            var bars6 = Door.Create(root, "rd_r6", new Vector3(20, 0, 30), 0, Door.Kind.Barred);
             if (s.Flag("door:rd_r6")) bars6.SetOpen(true, true);
-            else EyeSwitch.Create(root, new Vector3(21.5f, 5.2f, 31.6f), 180, "rd_eye1");
+            else EyeSwitch.Create(root, new Vector3(23.5f, 4.6f, 29.7f), 180, "rd_eye1");
             WorldEvents.On("rd_eye1", () => { bars6.Activate(true); Solved(); });
 
             // R5: the Barkknight
-            Door.Create(root, "rd_r5b", new Vector3(0, 0, 48), 0, Door.Kind.Barred);
-            var bars5 = FindDoor("rd_r5b");
-            foreach (var p in new[] { new Vector3(-6, 0, 34), new Vector3(6, 0, 34), new Vector3(-6, 0, 46), new Vector3(6, 0, 46) }) Torch.Create(root, p, true);
+            var bars5 = Door.Create(root, "rd_r5b", new Vector3(0, 0, 46), 0, Door.Kind.Barred);
+            foreach (var p in new[] { new Vector3(-4, 0, 32), new Vector3(4, 0, 32), new Vector3(-4, 0, 44), new Vector3(4, 0, 44) }) Torch.Create(root, p, true);
             if (!s.Flag("rd_knight"))
             {
-                StoryTrigger.Create(root, new Vector3(0, 0, 36), new Vector3(10, 3, 2), "rd_knight_intro", p =>
+                StoryTrigger.Create(root, new Vector3(0, 0, 34), new Vector3(10, 3, 2), "rd_knight_intro", p =>
                 {
-                    var k = Enemies.Spawn("Barkknight", root, new Vector3(0, 0, 44), 180);
+                    var k = Enemies.Spawn("Barkknight", root, new Vector3(0, 0, 41), 180);
                     k.Died += _ => { s.SetFlag("rd_knight"); bars5.Activate(true); Solved(); AudioManager.Instance.PlayMusic(musicDay); };
                     AudioManager.Instance.PlayMusic("miniboss", 0.5f);
                     UIRoot.Instance.Hud.ShowAreaName("Barkknight", "Guardian of the Hollow");
@@ -354,59 +371,54 @@ namespace Elderglen
                 });
             }
             else bars5.SetOpen(true, true);
-            Chest.Create(root, "rd_sling", new Vector3(0, 0, 53), 180, Reward.Of(ItemId.SeedSling), true);
+            Chest.Create(root, "rd_sling", new Vector3(0, 0, 51), 180, Reward.Of(ItemId.SeedSling), true);
 
             // R6: podspitters (reflect their seeds), second key
             Door.Create(root, "rd_r7", new Vector3(26, 0, 40), 90, Door.Kind.Locked);
-            Enemies.Spawn("Podspitter", root, new Vector3(14, 0, 44));
-            Enemies.Spawn("Podspitter", root, new Vector3(22, 0, 45));
-            Enemies.Spawn("Duskwing", root, new Vector3(18, 0, 38));
-            Chest.Create(root, "rd_key2", new Vector3(23.5f, 0, 46), 180, new Reward { kind = RewardKind.SmallKey }, false);
-            foreach (var p in new[] { new Vector3(12, 0, 34), new Vector3(24, 0, 34) }) Torch.Create(root, p, true);
+            Enemies.Spawn("Podspitter", root, new Vector3(14, 0, 42));
+            Enemies.Spawn("Podspitter", root, new Vector3(22, 0, 43));
+            Enemies.Spawn("Duskwing", root, new Vector3(18, 0, 36));
+            Chest.Create(root, "rd_key2", new Vector3(23.5f, 0, 44.4f), 180, new Reward { kind = RewardKind.SmallKey }, false);
+            foreach (var p in new[] { new Vector3(12, 0, 32), new Vector3(24, 0, 32) }) Torch.Create(root, p, true);
 
-            // R7: the chasm; shoot the far eye to extend the bridge
-            var bridge = Kit.Prop(root, "RootBridge", new Vector3(36, -0.25f, 40), 90, 1f, true, Surface.Wood,
-                t => Prim.Box(t, new Vector3(0, 0, 0), new Vector3(2.4f, 0.5f, 8.4f), Art.Mat("Roots"), true));
+            // R7: the chasm; shoot the far eye to raise the root bridge
+            var bridge = new GameObject("Bridge");
+            bridge.transform.SetParent(root, false);
+            bridge.transform.position = new Vector3(36, 0, 40);
+            if (Art.HasModel("RootBridge"))
+                for (int i = -1; i <= 1; i++) Prim.Place("RootBridge", bridge.transform, new Vector3(36 + i * 4, 0, 40), 0, 1f, true, Surface.Wood);
+            else Prim.Box(bridge.transform, new Vector3(0, -0.25f, 0), new Vector3(12.4f, 0.5f, 2.4f), Art.Mat("Roots"), true);
             bool bridgeOut = s.Flag("rd_bridge");
             bridge.SetActive(bridgeOut);
             if (!bridgeOut)
             {
-                EyeSwitch.Create(root, new Vector3(45.6f, 3.2f, 40), 270, "rd_eye2");
+                EyeSwitch.Create(root, new Vector3(45.7f, 3.2f, 40), 270, "rd_eye2");
                 WorldEvents.On("rd_eye2", () => { s.SetFlag("rd_bridge"); Game.Instance.StartCoroutine(RaiseBridge(bridge)); });
             }
-            Chest.Create(root, "rd_bosskey", new Vector3(43.5f, 0, 40), 270, new Reward { kind = RewardKind.BossKey }, true);
-            foreach (var p in new[] { new Vector3(28, 0, 34), new Vector3(28, 0, 46), new Vector3(44, 0, 34), new Vector3(44, 0, 46) }) Torch.Create(root, p, true);
-            Kit.Shaft(root, new Vector3(36, H, 40), new Vector3(0.1f, -1f, 0), 16f, 4f, new Color(0.6f, 0.85f, 0.65f, 0.2f));
+            Chest.Create(root, "rd_bosskey", new Vector3(44.2f, 0, 40), 270, new Reward { kind = RewardKind.BossKey }, true);
+            foreach (var p in new[] { new Vector3(28, 0, 32), new Vector3(28, 0, 44), new Vector3(44, 0, 32), new Vector3(44, 0, 44) }) Torch.Create(root, p, true);
+            Kit.Shaft(root, new Vector3(36, H, 38), new Vector3(0.1f, -1f, 0), 14f, 4f, new Color(0.6f, 0.85f, 0.65f, 0.2f));
 
             // the corridor and the drop
-            Torch.Create(root, new Vector3(-28, 0, 22.5f), true);
+            Torch.Create(root, new Vector3(-28, 0, 24.4f), true);
             StoryTrigger.Create(root, ArenaC + new Vector3(0, 0.2f, 0), new Vector3(ArenaR * 2, 4, ArenaR * 2), "rd_boss_intro", p => Game.Instance.StartCoroutine(BossIntro(p)),
                 () => !Game.Save.Flag("boss_defeated"));
             if (s.Flag("boss_defeated")) SpawnWarp();
             var soft = new GameObject("SoftLanding"); soft.transform.SetParent(root, false);
-            soft.transform.position = new Vector3(-33, ArenaY + 4f, 20);
-            var sbc = soft.AddComponent<BoxCollider>(); sbc.isTrigger = true; sbc.size = new Vector3(6, 3, 6);
+            soft.transform.position = new Vector3(-34, ArenaY + 4f, 20);
+            var sbc = soft.AddComponent<BoxCollider>(); sbc.isTrigger = true; sbc.size = new Vector3(8, 3, 12);
             soft.layer = Layers.Interact;
             soft.AddComponent<FallReset>();
         }
 
-        Door FindDoor(string id)
-        {
-            foreach (var d in root.GetComponentsInChildren<Door>(true)) if (d.id == id) return d;
-            return null;
-        }
-
-        static void Solved()
-        {
-            AudioManager.Instance.Jingle("jingle_puzzle_solved");
-        }
+        static void Solved() => AudioManager.Instance.Jingle("jingle_puzzle_solved");
 
         IEnumerator RaiseBridge(GameObject bridge)
         {
             Solved();
             var g = Game.Instance;
             g.SetMode(GameMode.Cutscene);
-            g.Cam.Shot(new Vector3(30, 5, 34), new Vector3(36, 0, 40));
+            g.Cam.Shot(new Vector3(28.5f, 5, 33), new Vector3(36, 0, 40));
             yield return new WaitForSeconds(0.6f);
             bridge.SetActive(true);
             Vector3 end = bridge.transform.position;
@@ -454,21 +466,67 @@ namespace Elderglen
         {
             var w = new GameObject("Warp");
             w.transform.SetParent(root, false);
-            w.transform.position = ArenaC + new Vector3(0, 0.1f, 4);
-            Fx.Glow(w.transform, new Color(0.4f, 0.7f, 1f), 3f, 8f).transform.localPosition = Vector3.up * 1.5f;
+            w.transform.position = ArenaC + new Vector3(-4, 0.1f, 0);
+            Fx.Glow(w.transform, new Color(0.4f, 0.7f, 1f), 2f, 8f).transform.localPosition = Vector3.up * 1.5f;
             Prim.Mesh(w.transform, new MeshBuilder().Cylinder(Vector3.zero, 1.6f, 0.05f, 32), Art.Mat("SwitchBlue"), "warp_disc");
             Kit.Shaft(w.transform, w.transform.position + Vector3.up * 12f, Vector3.down, 12f, 3f, new Color(0.4f, 0.7f, 1f, 0.4f));
-            var z = LoadingZone.Create(root, w.transform.position, new Vector3(2.4f, 3f, 2.4f), 0, "grove", "dungeon_exit");
+            LoadingZone.Create(root, w.transform.position, new Vector3(2.4f, 3f, 2.4f), 0, "grove", "dungeon_exit");
         }
 
         /// <summary>Shots for the capture tour.</summary>
         public IEnumerable<(string, Vector3, Vector3)> ShotList()
         {
-            yield return ("r1", new Vector3(-8, 5, 10), new Vector3(2, 1, 22));
-            yield return ("r2", new Vector3(-12, 5, 14), new Vector3(-20, 1, 22));
-            yield return ("r3", new Vector3(12, 5, 14), new Vector3(20, 1, 26));
-            yield return ("r7", new Vector3(28, 5, 34), new Vector3(42, 1, 42));
-            yield return ("arena", ArenaC + new Vector3(-9, 6, -9), ArenaC + Vector3.up * 2);
+            yield return ("r1", new Vector3(-8, 4.5f, 8), new Vector3(2, 1, 22));
+            yield return ("r2", new Vector3(-12, 4.5f, 12), new Vector3(-20, 1, 24));
+            yield return ("r3", new Vector3(12, 4.5f, 12), new Vector3(20, 1, 26));
+            yield return ("r7", new Vector3(28, 4.5f, 32), new Vector3(42, 1, 42));
+            yield return ("arena", ArenaC + new Vector3(-8, 6, -8), ArenaC + Vector3.up * 2);
+        }
+
+        // ------------------------------------------------------------------ map
+        readonly HashSet<string> visited = new();
+        MapData map;
+        static readonly Rect MapWorld = Rect.MinMaxRect(-60, -14, 50, 58);
+
+        public override MapData Minimap()
+        {
+            map = new MapData { world = MapWorld };
+            Repaint();
+            var s = Game.Save;
+            if (s.Has(ItemId.Compass))
+            {
+                if (!s.Flag("chest:rd_bosskey")) map.markers.Add((new Vector3(44, 0, 40), UIKit.Gold));
+                if (!s.Flag("boss_defeated")) map.markers.Add((new Vector3(ArenaC.x, 0, ArenaC.z), new Color(1f, 0.35f, 0.25f)));
+            }
+            if (root && !root.GetComponent<RoomTracker>()) root.gameObject.AddComponent<RoomTracker>().region = this;
+            return map;
+        }
+
+        public void Visit(Vector3 p)
+        {
+            foreach (var rm in rooms)
+                if (rm.r.Contains(new Vector2(p.x, p.z)) && visited.Add(rm.id)) { Repaint(); UIRoot.Instance.Minimap.SetMap(map); }
+        }
+
+        void Repaint()
+        {
+            bool all = Game.Save.Has(ItemId.Map);
+            var painted = MapPainter.Paint(MapWorld, 256, (x, z) =>
+            {
+                var q = new Vector2(x, z);
+                foreach (var h in holes) if (h.Contains(q)) return new Color(0.05f, 0.04f, 0.03f, 0.9f);
+                foreach (var rm in rooms)
+                {
+                    if (!rm.r.Contains(q)) continue;
+                    if (!all && !visited.Contains(rm.id)) return new Color(0, 0, 0, 0);
+                    bool edge = q.x - rm.r.xMin < 0.8f || rm.r.xMax - q.x < 0.8f || q.y - rm.r.yMin < 0.8f || rm.r.yMax - q.y < 0.8f;
+                    return visited.Contains(rm.id) ? (edge ? MapPainter.Wall : MapPainter.Floor) : (edge ? MapPainter.Wall * 0.8f : MapPainter.Floor * 0.6f);
+                }
+                if (all && Vector2.Distance(q, new Vector2(ArenaC.x, ArenaC.z)) < ArenaR) return new Color(0.35f, 0.18f, 0.15f, 0.8f);
+                return new Color(0, 0, 0, 0);
+            });
+            if (map.texture) Object.Destroy(map.texture);
+            map.texture = painted.texture;
         }
 
         public override List<string> MapLines(SaveData s)
@@ -487,6 +545,20 @@ namespace Elderglen
             if (s.Has(ItemId.Compass))
                 l.Add("<color=#F2C46B>Compass:</color> treasure remains — " + (s.Flag("chest:rd_bosskey") ? "none." : "far east, past the chasm.") + "  The Thornmother sleeps deep below the west.");
             return l;
+        }
+    }
+
+    /// <summary>Marks dungeon rooms as visited for the minimap.</summary>
+    public class RoomTracker : MonoBehaviour
+    {
+        public RootdeepRegion region;
+        float t;
+        void Update()
+        {
+            t -= Time.deltaTime;
+            if (t > 0 || Game.Instance == null || !Game.Instance.Player) return;
+            t = 0.4f;
+            region.Visit(Game.Instance.Player.transform.position);
         }
     }
 }

@@ -16,6 +16,7 @@ namespace Elderglen
         public PipeUI Pipe { get; private set; }
         public PauseMenu PauseMenu { get; private set; }
         public TitleScreen Title { get; private set; }
+        public Minimap Minimap { get; private set; }
         Image fader;
         Canvas menuCanvas;
 
@@ -27,6 +28,8 @@ namespace Elderglen
             Hud.Build(hudC.transform);
             Pipe = gameObject.AddComponent<PipeUI>();
             Pipe.Build(hudC.transform);
+            Minimap = gameObject.AddComponent<Minimap>();
+            Minimap.Build(hudC.transform);
             var dlgC = UIKit.Canvas("DialogueCanvas", 20, transform);
             Dialogue = gameObject.AddComponent<DialogueUI>();
             Dialogue.Build(dlgC.transform);
@@ -122,11 +125,11 @@ namespace Elderglen
             press.rectTransform.anchorMin = press.rectTransform.anchorMax = new Vector2(0.5f, 0.22f);
             press.rectTransform.sizeDelta = new Vector2(1000, 70);
             UIKit.Shadow(press, 3, 0.7f);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 6; i++)
             {
-                var t = UIKit.Text(root, "Item" + i, "", 46, UIKit.Cream, true, TextAlignmentOptions.Center);
-                t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 0.3f);
-                t.rectTransform.anchoredPosition = new Vector2(0, -i * 70);
+                var t = UIKit.Text(root, "Item" + i, "", 42, UIKit.Cream, true, TextAlignmentOptions.Center);
+                t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 0.34f);
+                t.rectTransform.anchoredPosition = new Vector2(0, -i * 60);
                 t.rectTransform.sizeDelta = new Vector2(800, 64);
                 UIKit.Shadow(t, 3, 0.7f);
                 items.Add(t);
@@ -140,6 +143,12 @@ namespace Elderglen
             if (bi) buildText.text = "v0.1 · " + bi.text.Trim();
             Show(false);
         }
+
+        const string Credits =
+            "<color=#F2C46B>ELDERGLEN — The Verdant Oath</color>|An original adventure. Every model, texture, animation, melody and sound was made for this game by script (Blender, Python, Unity).|" +
+            "<color=#F2C46B>Fonts</color>: Cinzel, Cinzel Decorative and Alegreya, SIL Open Font License.|" +
+            "<color=#F2C46B>Music</color> rendered with the MuseScore_General soundfont (MIT): FluidR3 by Frank Wen, FluidR3Mono by Michael Cowgill, adapted by S. Christian Collins.|" +
+            "Made with Unity and Blender. Thank you for playing.";
 
         public void Show(bool on)
         {
@@ -166,6 +175,7 @@ namespace Elderglen
                     else Game.Instance.NewGame();
                 });
                 labels.Add("Options"); actions.Add(() => UIRoot.Instance.PauseMenu.OpenOptionsFromTitle());
+                labels.Add("Credits"); actions.Add(() => UIRoot.Instance.Dialogue.Say("", Credits, null));
                 if (!Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer) { labels.Add("Quit"); actions.Add(Application.Quit); }
             }
             for (int i = 0; i < items.Count; i++)

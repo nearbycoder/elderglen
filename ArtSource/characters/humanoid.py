@@ -457,7 +457,7 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
                 p0, p1 = math.radians(upper_deg), math.radians(178)
             else:
                 p0, p1 = math.radians(lower_deg), math.radians(-172)
-            yaw = math.radians(78)
+            yaw = math.radians(84)
             vs = []
             rows = []
             for layer, R in enumerate((R1, R2)):
@@ -466,8 +466,10 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
                     pt = p0 + (p1 - p0) * iv / nv
                     row = []
                     for iu in range(nu + 1):
+                        # parametrised around the hinge (X) axis: poles at the eye corners, so the lid
+                        # is a clean band that rotates about X for the blink
                         yw = -yaw + 2 * yaw * iu / nu
-                        d = Vector((math.sin(yw) * math.cos(pt), -math.cos(yw) * math.cos(pt), math.sin(pt)))
+                        d = Vector((math.sin(yw), -math.cos(yw) * math.cos(pt), math.cos(yw) * math.sin(pt)))
                         row.append(bm.verts.new(Vector(E) + d * R))
                     grid.append(row)
                 rows.append(grid)
@@ -486,6 +488,10 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
                 for v in inner[iv]:
                     bm.verts.remove(v)
             bm.normal_update()
+            for fc in bm.faces:   # outward-facing (Unity culls back faces)
+                if fc.normal.dot(fc.calc_center_median() - Vector(E)) < 0:
+                    fc.normal_flip()
+            bm.normal_update()
             # tilt the lid with the eye (outer corners up)
             from mathutils import Matrix
             rot = Matrix.Rotation(math.radians(-tilt * side), 4, Vector((0, -1, 0)))
@@ -502,7 +508,7 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
                 for pi, poly in enumerate(me.polygons):
                     if pi >= nv * nu:   # the rim faces (lash line)
                         poly.material_index = lash_idx
-                blink.append((lo.name, E, side, math.radians(upper_deg - lower_deg - 3)))
+                blink.append((lo.name, E, side, math.radians(upper_deg - lower_deg + 16)))
             objs.append(lo)
     return objs, blink
 

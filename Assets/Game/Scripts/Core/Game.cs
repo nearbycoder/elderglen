@@ -148,7 +148,9 @@ namespace Elderglen
             yield return null;
             RegionRoot = new GameObject("Region:" + region).transform;
             CurrentRegion = Regions.Create(region);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
             CurrentRegion.Build(RegionRoot);
+            Debug.Log($"[EG] built {region} in {sw.ElapsedMilliseconds} ms");
             yield return null;
             var sp = CurrentRegion.GetSpawn(spawn);
             if (Player)
@@ -160,6 +162,16 @@ namespace Elderglen
             AudioManager.Instance.PlayMusic(CurrentRegion.MusicNow());
             AudioManager.Instance.PlayAmbience(CurrentRegion.AmbienceNow());
             UIRoot.Instance.Hud.ShowAreaName(CurrentRegion.DisplayName);
+            sw.Restart();
+            try { UIRoot.Instance.Minimap.SetMap(CurrentRegion.Minimap()); } catch (Exception e) { Debug.LogException(e); }
+            Debug.Log($"[EG] minimap {region} in {sw.ElapsedMilliseconds} ms");
+            if (Mode != GameMode.Boot && Mode != GameMode.Title)
+            {
+                // autosave on every area change, resuming at the way in
+                save.region = region;
+                save.spawn = spawn;
+                save.Write();
+            }
             RegionLoaded?.Invoke(CurrentRegion);
             CurrentRegion.OnEnter();
             Loading = false;

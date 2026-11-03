@@ -25,6 +25,7 @@ namespace Elderglen
                 if (args[i] == "-egShots" && i + 1 < args.Length) { dir = args[i + 1]; Active = true; }
                 if (args[i] == "-egTour" && i + 1 < args.Length) tours = new List<string>(args[i + 1].Split(','));
                 if (args[i] == "-egQuality" && i + 1 < args.Length && int.TryParse(args[i + 1], out int q)) { PlayerPrefs.SetInt("eg.quality", q); Settings.Apply(); }
+                if (args[i] == "-egTouch") { TouchControls.ForceShow = true; GameInput.LastDevice = Device.Touch; }
             }
             if (!Active) { enabled = false; return; }
             if (tours.Count == 0) tours.Add("all");

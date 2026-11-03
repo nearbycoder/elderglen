@@ -144,6 +144,7 @@ namespace Elderglen
         }
 
         public void Show(bool v) { visible = v; }
+        public bool Visible => visible;
 
         public void ShowAreaName(string name, string sub = null)
         {

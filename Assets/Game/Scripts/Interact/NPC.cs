@@ -35,6 +35,25 @@ namespace Elderglen
                 animator.applyRootMotion = false;
                 n.anim = new AnimDriver(animator, Art.Clips(id), id);
                 n.anim.Play(loop != null && n.anim.Has(loop) ? loop : "idle", 0f);
+                // personal props: staff, axe, practice sword
+                string prop = id switch { "Ysolde" => "YsoldeStaff", "Bram" => "BramAxe", "Kit" => "PracticeSword", _ => null };
+                string sockName = id == "Kit" ? "socket_back" : "socket_weapon";
+                var sock = prop != null ? Kit.Find(m.transform, sockName) : null;
+                if (sock)
+                {
+                    var pg = Art.Spawn(prop, sock);
+                    if (pg)
+                    {
+                        pg.transform.localPosition = Vector3.zero; pg.transform.localRotation = Quaternion.identity;
+                        foreach (var c in pg.GetComponentsInChildren<Collider>()) Destroy(c);
+                        if (id == "Ysolde")
+                        {
+                            var sl = Kit.Find(pg.transform, "socket_light");
+                            if (sl) { var lg = Fx.Glow(sl, new Color(0.6f, 1f, 0.6f), 0.25f, 3f); }
+                        }
+                    }
+                }
+                foreach (var smr in m.GetComponentsInChildren<SkinnedMeshRenderer>()) smr.updateWhenOffscreen = true;
             }
             else n.BuildPlaceholder(tint ?? new Color(0.6f, 0.4f, 0.3f));
             var col = root.AddComponent<CapsuleCollider>();

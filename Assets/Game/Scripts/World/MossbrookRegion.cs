@@ -143,8 +143,8 @@ namespace Elderglen
             bool realStilt = Art.HasModel("StiltHouse1");
             Vector3 ladderBase = realStilt ? stilt.TransformPoint(new Vector3(-1.9f, 0, 3.75f)) : stilt.TransformPoint(new Vector3(0, 0, 3.6f));
             float deckY = realStilt ? 2.75f : 4.3f;
-            Climbable.Create(root, new Vector3(ladderBase.x, Y(ladderBase.x, ladderBase.z), ladderBase.z), stilt.eulerAngles.y + 180f, deckY + 0.9f,
-                stilt.TransformPoint(new Vector3(realStilt ? -1.4f : 0, deckY + 0.05f, 1.6f)), "LadderWood");
+            Climbable.Create(root, new Vector3(ladderBase.x, Y(ladderBase.x, ladderBase.z), ladderBase.z), stilt.eulerAngles.y, deckY + 0.9f,
+                stilt.TransformPoint(new Vector3(realStilt ? -1.4f : 0, deckY + 0.05f, 1.6f)), realStilt ? null : "LadderWood");
             deckPoint = stilt.TransformPoint(new Vector3(0, deckY + 0.05f, 0.6f));
             deckRight = stilt.right;
             // the water-wheel turns with the brook
@@ -391,6 +391,20 @@ namespace Elderglen
         public override void OnEnter()
         {
             if (Game.Save.Flag("met_fen") && !Game.Save.Flag("talked_ysolde")) Game.Instance.Player.Fen.PendingHint = "Elder Ysolde lives in the great stump across the brook. Let's go and see her!";
+        }
+
+        public override MapData Minimap()
+        {
+            var d = MapPainter.Paint(new Rect(-72, -82, 144, 154), 256, (x, z) =>
+            {
+                foreach (var b in Buildings) if (Vector2.Distance(new Vector2(x, z), new Vector2(b.x, b.z)) < 3.6f) return MapPainter.Building;
+                if (Vector2.Distance(new Vector2(x, z), GroveCenter + new Vector2(0, 2)) < 8f) return MapPainter.Water * 0.8f;
+                return MapPainter.FromSplat(hf, x, z, -0.75f);
+            });
+            d.markers.Add((new Vector3(16, 0, -70), UIKit.Gold));
+            if (!Game.Save.Flag("talked_ysolde")) d.markers.Add((new Vector3(27, 0, 20), UIKit.Sky));
+            else if (!Game.Save.Has(ItemId.Wayblade)) d.markers.Add((new Vector3(40, 0, 54), UIKit.Sky));
+            return d;
         }
 
         public override List<string> MapLines(SaveData s) => new()

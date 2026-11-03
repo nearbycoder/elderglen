@@ -571,10 +571,11 @@ def high_object(low_parts, name="_HIGH"):
         for vg in list(h.vertex_groups):
             h.vertex_groups.remove(vg)
     hi = C.join(his, name)
+    hi.hide_render = True      # never let it occlude the AO / colour bakes
     return hi
 
 
-def bake_normal(low, high, cid, size, cage=0.006, dist=0.02):
+def bake_normal(low, high, cid, size, cage=0.006, dist=0.02, strength=0.8):
     _cycles(1)
     img = bpy.data.images.new(f"_bake_N_{cid}", size, size, alpha=True, float_buffer=True)
     img.colorspace_settings.name = "Non-Color"
@@ -588,11 +589,21 @@ def bake_normal(low, high, cid, size, cage=0.006, dist=0.02):
     sc.render.bake.use_selected_to_active = True
     sc.render.bake.cage_extrusion = cage
     sc.render.bake.max_ray_distance = dist
+    high.hide_render = False
     bpy.ops.object.bake(type="NORMAL", use_clear=True, margin=12, use_selected_to_active=True, cage_extrusion=cage,
                         max_ray_distance=dist, normal_space="TANGENT")
+    high.hide_render = True
     sc.render.bake.use_selected_to_active = False
     a = _np_img(img)
+    n = a[..., :3] * 2 - 1
+    bad = (n[..., 2] < 0.35) | ~np.isfinite(n).all(-1)
+    n[bad] = (0, 0, 1)
+    flat = np.array((0.0, 0.0, 1.0))
+    n = n * strength + flat * (1 - strength)
+    n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+    a[..., :3] = n * 0.5 + 0.5
     a[..., 3] = 1.0
+    print("[char] normal map: replaced", int(bad.sum()), "invalid texels")
     path = os.path.join(C.TEX_OUT, f"T_{cid}_normal.png")
     save_png(a, path, srgb=False)
     return path

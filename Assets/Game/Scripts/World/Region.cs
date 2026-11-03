@@ -46,6 +46,9 @@ namespace Elderglen
         }
 
         public virtual List<string> MapLines(SaveData s) => new() { "The vale stretches out around you." };
+
+        /// <summary>The minimap for this region (null = none).</summary>
+        public virtual MapData Minimap() => null;
     }
 
     public static class Regions

@@ -102,17 +102,18 @@ namespace Elderglen
                 seg.layer = Layers.Interact;
                 seg.AddComponent<WaterVolume>().surfaceY = hf.H(mid.x, mid.y) + 2.6f;
             }
-            float bridgeY = RoadY + 1.2f;
-            Kit.Prop(root, "StoneBridge", new Vector3(Bridge.x, hf.H(Bridge.x - 14, Bridge.y), Bridge.y), 90, 1f, true, Surface.Stone, t =>
+            // the stone bridge spans its local X across the river; its deck ends sit at ground level 8.5 m either side
+            float bx = RiverXAt(Bridge.y);
+            float bridgeY = Mathf.Max(hf.H(bx - 8.5f, Bridge.y), hf.H(bx + 8.5f, Bridge.y));
+            Kit.Prop(root, "StoneBridge", new Vector3(bx, bridgeY - 0.05f, Bridge.y), 0, 1f, true, Surface.Stone, t =>
             {
                 var g = new GameObject("bridge"); g.transform.SetParent(t, false);
-                float baseY = 0;
-                Prim.Box(g.transform, new Vector3(0, baseY + 0.9f, 0), new Vector3(5f, 0.6f, 26f), Art.Mat("Stone"), true);
-                Prim.Box(g.transform, new Vector3(2.3f, baseY + 1.6f, 0), new Vector3(0.4f, 0.9f, 26f), Art.Mat("Stone"), true);
-                Prim.Box(g.transform, new Vector3(-2.3f, baseY + 1.6f, 0), new Vector3(0.4f, 0.9f, 26f), Art.Mat("Stone"), true);
-                Prim.Box(g.transform, new Vector3(0, baseY - 2.5f, 0), new Vector3(4f, 6f, 3f), Art.Mat("Stone"), true);
+                Prim.Box(g.transform, new Vector3(0, 0.3f, 0), new Vector3(18f, 0.6f, 4f), Art.Mat("Stone"), true);
+                Prim.Box(g.transform, new Vector3(0, 0.9f, 1.8f), new Vector3(18f, 0.8f, 0.4f), Art.Mat("Stone"), true);
+                Prim.Box(g.transform, new Vector3(0, 0.9f, -1.8f), new Vector3(18f, 0.8f, 0.4f), Art.Mat("Stone"), true);
                 return g;
             });
+            Kit.Prop(root, "Ruin_Paving", P(Ruins.x, Ruins.y) - Vector3.up * 0.1f, 15, 1.4f, false, Surface.Stone);
 
             // the road's waymarks
             Kit.Prop(root, "Signpost", P(-18, 46), 135, 1f, true).AddComponent<Sign>().text = "↖ Mossbrook\n→ The Warden's Grove\n↓ Old Ruins · Lone Oak";
@@ -189,6 +190,16 @@ namespace Elderglen
                 (x, z) => Mathf.Clamp01(0.25f + HeightField.Noise(x, z, 0.01f, 2, 17f) * 0.8f - z * 0.0015f), Art.Mat("GrassField"), 9);
         }
 
+        static float RiverXAt(float z)
+        {
+            for (int i = 0; i < River.Length - 1; i++)
+            {
+                Vector2 a = River[i], b = River[i + 1];
+                if ((z <= a.y && z >= b.y) || (z >= a.y && z <= b.y)) return Mathf.Lerp(a.x, b.x, Mathf.InverseLerp(a.y, b.y, z));
+            }
+            return Bridge.x;
+        }
+
         bool Free(Vector2 p)
         {
             if (Mathf.Abs(p.x) > 170 || Mathf.Abs(p.y) > 170) return false;
@@ -224,7 +235,7 @@ namespace Elderglen
                 Prim.Box(g.transform, new Vector3(0, 3.5f, 0), new Vector3(4f, 7f, 4f), Art.Mat("Stone"), true);
                 return g;
             });
-            Climbable.Create(root, tower + Quaternion.Euler(0, 45, 0) * new Vector3(0, 0, 2.05f), 225, 7f, tower + Vector3.up * 7.05f, "VineWall");
+            Climbable.Create(root, tower + Quaternion.Euler(0, 45, 0) * new Vector3(0, 0, 2.05f), 45, 7f, tower + Vector3.up * 7.05f, "VineWall");
             if (!Game.Save.Flag("hp_ruins"))
             {
                 var hp = Pickup.Drop(tower + Vector3.up * 7.4f, new Reward { kind = RewardKind.HeartPiece }, false, -1);
@@ -265,6 +276,15 @@ namespace Elderglen
                     nightEnemies.Add(Enemies.Spawn("Twigling", enemiesRoot, pos));
                 }
             }
+        }
+
+        public override MapData Minimap()
+        {
+            var d = MapPainter.Paint(new Rect(-210, -210, 420, 420), 320, (x, z) =>
+                HeightField.DistToPath(new Vector2(x, z), River, out _) < 6.5f ? MapPainter.Water : MapPainter.FromSplat(hf, x, z));
+            d.markers.Add((new Vector3(-124, 0, 156), UIKit.Gold));
+            d.markers.Add((new Vector3(190, 0, 62), UIKit.Gold));
+            return d;
         }
 
         public override List<string> MapLines(SaveData s) => new()

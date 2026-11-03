@@ -69,7 +69,7 @@ def face_keys(body, info, head_parts=("head", "mouthbag")):
 
 def build_humanoid(mod, cid, stage, args):
     C.reset_scene()
-    C.KEEP_HIGH = "--normal" in args and stage != "geo"
+    C.KEEP_HIGH = "--nonormal" not in args and stage != "geo"
     parts, info, materials = build_geometry(mod)
     high = None
     if C.KEEP_HIGH:

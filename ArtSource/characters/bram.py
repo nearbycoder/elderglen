@@ -22,7 +22,7 @@ MATS.update({
     "beard": dict(base="#a8401c", pattern="hair", dark="#7a2a10", light="#d06a30", pscale=50, rough=0.6),
     "belt": NC.leather("#3a2616", "#22160c"), "iron": dict(base="#6a6a6a", rough=0.5, metal=0.9),
 })
-SPEC = dict(sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.26, boot=True, lid_up=26, lid_lo=-44, brow_thick=1.5,
+SPEC = dict(body_tris=5400, sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.26, boot=True, lid_up=26, lid_lo=-44, brow_thick=1.5,
             sleeve_bulk=0.006)
 UV_DENSITY = {0: 1.0, 1: 2.0, 2: 1.4, 3: 1.4, 4: 2.2}
 PREVIEW_PROPS = {"socket_weapon": "BramAxe"}

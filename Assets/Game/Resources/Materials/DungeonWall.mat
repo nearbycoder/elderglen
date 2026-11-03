@@ -26,15 +26,15 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 94cd2a11e4434e9ef9b47051107aeac7, type: 3}
-        m_Scale: {x: 0.25, y: 0.25}
+        m_Texture: {fileID: 2800000, guid: fcd04ad663a7b002285101ce87a2aa29, type: 3}
+        m_Scale: {x: 0.4, y: 0.4}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: e9887b5a793f1dd2ca1e9bd2cf77fedd, type: 3}
+        m_Texture: {fileID: 2800000, guid: 58606c8bfe50ee87989a7914b9ea39b6, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
-        m_Texture: {fileID: 2800000, guid: 94c79eb7e317763bebf831c9255ac859, type: 3}
+        m_Texture: {fileID: 2800000, guid: 7978d2fde8c8c84a8932e58c149246b0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -55,7 +55,7 @@ Material:
     - _WorldUV: 0
     - _Wrap: 0
     m_Colors:
-    - _BaseColor: {r: 0.84705883, g: 0.8156863, b: 0.7529412, a: 1}
+    - _BaseColor: {r: 0.8784314, g: 0.84705883, b: 0.78431374, a: 1}
     - _DissolveEdge: {r: 1, g: 0.5, b: 0.1, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0}

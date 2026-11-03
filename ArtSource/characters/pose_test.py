@@ -25,7 +25,7 @@ if arm.animation_data:
 
 
 class M:
-    PREVIEW_PROPS = {"socket_weapon": "Wayblade", "socket_shield": "BarkShield"}
+    PREVIEW_PROPS = dict(ast.literal_eval(args[2])) if len(args) > 2 else {"socket_weapon": "Wayblade", "socket_shield": "BarkShield"}
 
 
 attach_preview_props(arm, M)

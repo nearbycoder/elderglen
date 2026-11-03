@@ -24,7 +24,7 @@ MATS.update({
     "brass": dict(base="#c9a050", var="#6a4a20", pattern="metal", rough=0.3, metal=1.0),
     "moustache": dict(base="#6a4428", pattern="hair", dark="#4a2c18", light="#8a6040", pscale=60, rough=0.6),
 })
-SPEC = dict(sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.15, boot=True, lid_up=28, lid_lo=-44, brow_thick=1.4)
+SPEC = dict(body_tris=5400, sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.15, boot=True, lid_up=28, lid_lo=-44, brow_thick=1.4)
 UV_DENSITY = {0: 1.0, 1: 2.2, 2: 1.4, 3: 1.4, 4: 2.4}
 PREVIEW_PROPS = {}
 

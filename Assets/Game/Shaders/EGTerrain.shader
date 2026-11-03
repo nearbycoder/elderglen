@@ -74,8 +74,6 @@ Shader "Elderglen/Terrain"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
 
-            half3 BlendNormalRNM(half3 n1, half3 n2) { n1.z += 1; n2.xy = -n2.xy; return n1 * dot(n1, n2) / n1.z - n2; }
-
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 p = i.positionWS;

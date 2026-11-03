@@ -87,12 +87,18 @@ namespace Elderglen
             }
         }
 
+        static Vector3 Ground(Vector3 p)
+        {
+            if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var h, 6f, Layers.GroundMask, QueryTriggerInteraction.Ignore)) return h.point + Vector3.up * 0.05f;
+            return p;
+        }
+
         IEnumerator CarryFlame(Torch lit, params Vector3[] targets)
         {
             var p = Game.Instance.Player;
             p.DebugUseItem(ItemId.EmberBranch);
             yield return Wait(0.3f);
-            p.Teleport(lit.FlamePoint - Vector3.up * 1.35f - Vector3.forward * 0.9f, Quaternion.LookRotation(Vector3.forward));
+            p.Teleport(Ground(lit.FlamePoint - Vector3.forward * 0.9f), Quaternion.LookRotation(Vector3.forward));
             yield return Wait(0.2f);
             Vector3 off = lit.FlamePoint - p.EmberTip; off.y = 0;
             p.Teleport(p.transform.position + off, p.transform.rotation);
@@ -100,7 +106,7 @@ namespace Elderglen
             Check("ember caught fire", p.EmberLit);
             foreach (var tgt in targets)
             {
-                p.Teleport(tgt - Vector3.forward * 0.9f, Quaternion.LookRotation(Vector3.forward));
+                p.Teleport(Ground(tgt - Vector3.forward * 0.9f), Quaternion.LookRotation(Vector3.forward));
                 yield return Wait(0.2f);
                 Vector3 o2 = tgt - p.EmberTip; o2.y = 0;
                 p.Teleport(p.transform.position + o2, p.transform.rotation);
@@ -170,7 +176,7 @@ namespace Elderglen
             yield return OpenChest("rd_map");
             yield return UseDoor("rd_r3");
             Torch r3lit = null;
-            foreach (var t in Torch.All) if (t.Lit && Vector3.Distance(t.transform.position, new Vector3(14, 0, 14)) < 1f) r3lit = t;
+            foreach (var t in Torch.All) if (t.Lit && Vector3.Distance(t.transform.position, new Vector3(14, 0, 12)) < 1f) r3lit = t;
             var unlit = new System.Collections.Generic.List<Vector3>();
             foreach (var t in Torch.All) if (!t.Lit && t.group == "rd_r3torch") unlit.Add(t.FlamePoint);
             if (r3lit) yield return CarryFlame(r3lit, unlit.ToArray());
@@ -179,9 +185,9 @@ namespace Elderglen
             yield return OpenChest("rd_compass");
             yield return UseDoor("rd_r5");
             Check("key used on the north door", s.Flag("door:rd_r5"));
-            p.Teleport(new Vector3(0, 0.1f, 33.5f), Quaternion.identity);
+            p.Teleport(new Vector3(0, 0.1f, 31.6f), Quaternion.identity);
             yield return Wait(0.2f);
-            p.Teleport(new Vector3(0, 0.1f, 36.4f), Quaternion.identity);
+            p.Teleport(new Vector3(0, 0.1f, 34.2f), Quaternion.identity);
             yield return Wait(2.5f);
             var knight = FindAnyObjectByType<Barkknight>();
             Check("Barkknight appeared", knight);
@@ -201,16 +207,16 @@ namespace Elderglen
             Check("has Seed Sling", s.Has(ItemId.SeedSling) && s.seeds > 0);
 
             // eye switch above the R3 north bars
-            p.Teleport(new Vector3(21.5f, 0.1f, 25f), Quaternion.identity);
+            p.Teleport(new Vector3(23.5f, 0.1f, 23f), Quaternion.identity);
             yield return Wait(0.4f);
-            p.DebugFire(new Vector3(21.5f, 5.2f, 31.6f));
+            p.DebugFire(new Vector3(23.5f, 4.6f, 29.7f));
             yield return Wait(1.5f);
             Check("eye switch 1 (R6 bars)", s.Flag("door:rd_r6"));
             yield return OpenChest("rd_key2");
             yield return UseDoor("rd_r7");
-            p.Teleport(new Vector3(29.5f, 0.1f, 40f), Quaternion.LookRotation(Vector3.right));
+            p.Teleport(new Vector3(28.5f, 0.1f, 40f), Quaternion.LookRotation(Vector3.right));
             yield return Wait(0.4f);
-            p.DebugFire(new Vector3(45.6f, 3.2f, 40f));
+            p.DebugFire(new Vector3(45.7f, 3.2f, 40f));
             yield return Wait(1.2f);
             yield return Snap("p_bridge");
             yield return Wait(3f);
@@ -219,8 +225,9 @@ namespace Elderglen
             Check("has Thorn Key", s.Has(ItemId.BossKey));
             yield return UseDoor("rd_boss");
             Check("boss door open", s.Flag("door:rd_boss"));
-            p.Teleport(new Vector3(-33f, 0.2f, 20f), Quaternion.LookRotation(Vector3.left));
-            yield return Wait(6.5f);
+            p.Teleport(new Vector3(-34f, 0.2f, 20f), Quaternion.LookRotation(Vector3.left));
+            for (int i = 0; i < 6; i++) { yield return Wait(0.5f); Debug.Log($"[EG] drop: hero at {p.transform.position} state {p.Current} mode {g.Mode}"); }
+            yield return Wait(3.5f);
             var boss = FindAnyObjectByType<Gorrath>();
             Check("Gorrath appeared", boss);
             if (boss)

@@ -174,8 +174,8 @@ namespace Elderglen.EditorTools
             Emissive(Lit("GemViolet", "#b05cff", 0.9f), new Color(0.7f, 0.3f, 1f), 1.2f);
             Lit("Seed", "#8a6a3a", 0.4f);
             Emissive(Lit("EnemySpit", "#7a9a2a", 0.6f), new Color(0.6f, 0.9f, 0.2f), 1.5f);
-            Lit("DungeonFloor", "#ffffff", 0.3f, 0f, TexSet("env/T_DungeonFloor", "albedo") ? "env/T_DungeonFloor" : "terrain/T_TerrainCobble", 0.25f);
-            Lit("DungeonWall", "#d8d0c0", 0.25f, 0f, TexSet("env/T_DungeonWall", "albedo") ? "env/T_DungeonWall" : "terrain/T_TerrainRock", 0.25f);
+            Lit("DungeonFloor", "#ffffff", 0.3f, 0f, TexSet("env/T_StoneFloor", "albedo") ? "env/T_StoneFloor" : "terrain/T_TerrainCobble", 0.4f);
+            Lit("DungeonWall", "#e0d8c8", 0.25f, 0f, TexSet("env/T_StoneBlocks", "albedo") ? "env/T_StoneBlocks" : "terrain/T_TerrainRock", 0.4f);
             Lit("Roots", "#ffffff", 0.2f, 0f, "env/T_RootBark", 0.5f);
             var ember = Lit("Ember", "#3a1a0a", 0.4f); Emissive(ember, new Color(1f, 0.4f, 0.1f), 2f);
             var thorn = Lit("Thorns", "#3a3020", 0.25f, 0f, "env/T_RootBark", 0.5f);

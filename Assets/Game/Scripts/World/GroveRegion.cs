@@ -205,6 +205,15 @@ namespace Elderglen
             else base.OnSong(song, p);
         }
 
+        public override MapData Minimap()
+        {
+            var d = MapPainter.Paint(new Rect(-64, -72, 128, 136), 256, (x, z) =>
+                new Vector2(x, z - WardenPos.z).magnitude < 7f ? MapPainter.Rock : MapPainter.FromSplat(hf, x, z));
+            d.markers.Add((new Vector3(0, 0, -64), UIKit.Gold));
+            d.markers.Add((new Vector3(0, 0, 27), UIKit.Sky));
+            return d;
+        }
+
         public override List<string> MapLines(SaveData s) => new()
         {
             "The Warden's Grove — a hush of old trees and mist.",

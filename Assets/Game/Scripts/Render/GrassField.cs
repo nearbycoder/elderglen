@@ -32,7 +32,8 @@ namespace Elderglen
             Func<float, float, float> density, Func<float, float, float> heightMul, Func<float, float, float> dryness,
             Material material, int seed = 7)
         {
-            if (!SystemInfo.supportsComputeShaders || material == null) return null;
+            // the grass reads its instances from a buffer in the vertex shader; older mobile GPUs can't
+            if (!SystemInfo.supportsComputeShaders || SystemInfo.maxComputeBufferInputsVertex < 1 || material == null) return null;
             var go = new GameObject("Grass");
             go.transform.SetParent(parent, false);
             var g = go.AddComponent<GrassField>();

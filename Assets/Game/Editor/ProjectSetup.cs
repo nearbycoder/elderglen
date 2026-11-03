@@ -69,6 +69,8 @@ namespace Elderglen.EditorTools
             PlayerSettings.resizableWindow = true;
             PlayerSettings.visibleInBackground = true;
             PlayerSettings.SplashScreen.show = false;
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Game/Art/Icon/app_icon.png");
+            if (icon) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             PlayerSettings.gpuSkinning = true;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;

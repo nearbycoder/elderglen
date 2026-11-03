@@ -89,6 +89,17 @@ namespace Elderglen
             ["FenceSection"] = new[] { "Fence_Picket_2m", "Fence_2m" }, ["AntleredWarden"] = new[] { "Warden_Statue" },
             ["LadderWood"] = new[] { "Ladder_5m" }, ["Pot"] = new[] { "Pot_A", "Pot_B" }, ["Hedge"] = new[] { "Bush_Large_B" },
             ["Barrel"] = new[] { "Barrel" }, ["Crate"] = new[] { "Crate" }, ["Bench"] = new[] { "Bench" },
+            // dungeon kit
+            ["ChestBig"] = new[] { "Dng_Chest_Big" }, ["ChestSmall"] = new[] { "Dng_Chest_Small" },
+            ["DoorWood"] = new[] { "Dng_Door_Wood" }, ["DoorLocked"] = new[] { "Dng_Door_Locked" }, ["DoorBoss"] = new[] { "Dng_Door_Boss" },
+            ["DoorBarred"] = new[] { "Dng_Door_Bars" }, ["PushBlock"] = new[] { "Dng_PushBlock" }, ["FloorSwitch"] = new[] { "Dng_FloorSwitch" },
+            ["EyeSwitch"] = new[] { "Dng_EyeSwitch" }, ["Brazier"] = new[] { "Dng_Brazier" }, ["RootColumn"] = new[] { "Dng_RootColumn_B" },
+            ["HangingRoots"] = new[] { "Dng_HangingRoots_A", "Dng_HangingRoots_B" }, ["RootBridge"] = new[] { "Dng_Bridge_Wood" },
+            // field kit
+            ["StoneBridge"] = new[] { "StoneBridge" }, ["RuinArch"] = new[] { "Ruin_Arch_A" }, ["RuinWall"] = new[] { "Ruin_Wall_A", "Ruin_Wall_C" },
+            ["RuinPillar"] = new[] { "Pillar_Broken_A", "Pillar_A" }, ["StandingStone"] = new[] { "StandingStone_B", "StandingStone_A" },
+            // pickups
+            ["GlimmerGreen"] = new[] { "Glimmer" }, ["GlimmerBlue"] = new[] { "Glimmer" }, ["GlimmerRed"] = new[] { "Glimmer" }, ["GlimmerViolet"] = new[] { "Glimmer" },
         };
 
         static ArtRegistry.ModelEntry Entry(string id)

@@ -113,7 +113,8 @@ namespace Elderglen
 
         public static Pickup Drop(Vector3 pos, Reward r, bool pop = true, float life = 12f)
         {
-            GameObject go = Art.Spawn(r.Model) ?? FallbackModel(r);
+            GameObject go = Art.Spawn(r.Model);
+            if (go) Skin(go, r); else go = FallbackModel(r);
             foreach (var c in go.GetComponentsInChildren<Collider>()) Destroy(c);
             go.transform.position = pos + Vector3.up * 0.3f;
             var p = go.AddComponent<Pickup>();
@@ -124,6 +125,16 @@ namespace Elderglen
             p.bobBase = go.transform.position.y;
             if (r.kind == RewardKind.Glimmers) Fx.Glow(go.transform, GemColor(r.amount), 0.5f);
             return p;
+        }
+
+        /// <summary>Glimmers share one mesh: pick the material for the value, and size them up a little.</summary>
+        public static void Skin(GameObject go, Reward r)
+        {
+            if (r.kind != RewardKind.Glimmers) return;
+            string m = r.amount >= 50 ? "M_GlimmerViolet" : r.amount >= 20 ? "M_GlimmerRed" : r.amount >= 5 ? "M_GlimmerBlue" : "M_GlimmerGreen";
+            var mat = Art.Mat(m);
+            if (mat) foreach (var rr in go.GetComponentsInChildren<Renderer>()) rr.sharedMaterial = mat;
+            go.transform.localScale = Vector3.one * 1.5f;
         }
 
         public static Color GemColor(int amount) => amount >= 50 ? new Color(0.75f, 0.4f, 1f) : amount >= 20 ? new Color(1f, 0.3f, 0.3f) : amount >= 5 ? new Color(0.35f, 0.6f, 1f) : new Color(0.35f, 1f, 0.45f);
@@ -323,6 +334,11 @@ namespace Elderglen
         {
             if (o == open) return;
             open = o;
+            if (o && (kind == Kind.Locked || kind == Kind.Boss))
+            {
+                var lk = Kit.Find(transform, "lock");
+                if (lk) lk.gameObject.SetActive(false);
+            }
             if (kind == Kind.Plain && o) Game.Save.SetFlag("door:" + id);
             if (kind == Kind.Barred && o && !string.IsNullOrEmpty(id)) Game.Save.SetFlag("door:" + id);
             blocker.enabled = !o;
@@ -445,6 +461,12 @@ namespace Elderglen
         Renderer eye;
         public bool Alive => !hit;
 
+        static System.Collections.IEnumerator CloseLids(Transform lids)
+        {
+            float t = 0; Vector3 s0 = lids.localScale;
+            while (t < 0.25f && lids) { t += Time.deltaTime; lids.localScale = new Vector3(s0.x, s0.y, Mathf.Lerp(s0.z, 1f, t / 0.25f)); yield return null; }
+        }
+
         public static EyeSwitch Create(Transform parent, Vector3 pos, float yaw, string eventId)
         {
             var go = Prim.Place("EyeSwitch", parent, pos, yaw, 1f, true, Surface.Stone, t =>
@@ -458,7 +480,7 @@ namespace Elderglen
             s.eventId = eventId;
             var tg = go.AddComponent<Targetable>(); tg.kind = TargetKind.Thing; tg.offset = Vector3.zero; tg.range = 20f;
             tg.fenHint = "That carved eye is staring right at us... Maybe it doesn't like being stared back at. Something to hit it from far away?";
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) if (r.name.Contains("eye")) s.eye = r;
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) if (r.name.Contains("eye") || r.name.Contains("iris")) s.eye = r;
             return s;
         }
 
@@ -468,6 +490,8 @@ namespace Elderglen
             hit = true;
             AudioManager.SfxAt("eye_switch_hit", transform.position);
             if (eye) eye.sharedMaterial = Art.Mat("StoneDark");
+            var lids = Kit.Find(transform, "lids");
+            if (lids) Game.Instance.StartCoroutine(CloseLids(lids));
             GetComponent<Targetable>().canTarget = false;
             Fx.Sparkle(transform.position, new Color(1f, 0.6f, 0.2f), 16, 0.3f);
             WorldEvents.Raise(eventId);
@@ -484,7 +508,8 @@ namespace Elderglen
         public float burnTime = -1;   // > 0: goes out after this long
         GameObject fire;
         float burnLeft;
-        public Vector3 FlamePoint => transform.position + Vector3.up * 1.35f;
+        Transform sock, embers;
+        public Vector3 FlamePoint => sock ? sock.position : transform.position + Vector3.up * 1.35f;
         public bool Alive => true;
 
         public static Torch Create(Transform parent, Vector3 pos, bool lit, string group = null, float burnTime = -1)
@@ -496,6 +521,9 @@ namespace Elderglen
             });
             var tc = go.AddComponent<Torch>();
             tc.group = group; tc.burnTime = burnTime;
+            tc.sock = Kit.Find(go.transform, "socket_light");
+            tc.embers = Kit.Find(go.transform, "embers");
+            if (tc.embers) tc.embers.gameObject.SetActive(lit);
             if (lit) tc.Light(true);
             return tc;
         }
@@ -508,8 +536,8 @@ namespace Elderglen
             if (Lit) { burnLeft = burnTime; return; }
             Lit = true;
             burnLeft = burnTime;
-            var sock = transform.Find("socket_light");
-            fire = Fx.Fire(transform, sock ? sock.localPosition : new Vector3(0, 1.3f, 0), 0.9f);
+            fire = sock ? Fx.Fire(sock, Vector3.zero, 0.9f) : Fx.Fire(transform, new Vector3(0, 1.3f, 0), 0.9f);
+            if (embers) embers.gameObject.SetActive(true);
             if (!silent) { AudioManager.SfxAt("torch_ignite", FlamePoint); CheckGroup(); }
         }
 
@@ -518,6 +546,7 @@ namespace Elderglen
             if (!Lit) return;
             Lit = false;
             if (fire) Destroy(fire);
+            if (embers) embers.gameObject.SetActive(false);
             Fx.Puff(FlamePoint, new Color(0.3f, 0.3f, 0.3f, 0.6f), 0.4f);
         }
 
@@ -674,8 +703,8 @@ namespace Elderglen
             var root = new GameObject("Climb");
             root.transform.SetParent(parent, false);
             root.transform.SetPositionAndRotation(basePos, Quaternion.Euler(0, yaw, 0));
-            var m = Art.Spawn(model, root.transform);
-            if (!m)
+            var m = model != null ? Art.Spawn(model, root.transform) : null;
+            if (!m && model != null)
             {
                 var mat = Art.Mat(model.Contains("Vine") ? "Vines" : "Wood");
                 Prim.Cylinder(root.transform, new Vector3(-0.35f, 0, 0), 0.04f, height, mat);
@@ -685,7 +714,7 @@ namespace Elderglen
                     var rung = Prim.Mesh(root.transform, new MeshBuilder { matrix = Matrix4x4.TRS(new Vector3(-0.35f, y, 0), Quaternion.Euler(0, 0, -90), Vector3.one) }.Cylinder(Vector3.zero, 0.03f, 0.7f, 6), mat);
                 }
             }
-            else m.transform.localScale = new Vector3(1, height / 4f, 1);
+            else if (m) m.transform.localScale = new Vector3(1, height / 5f, 1);
             var c = root.AddComponent<BoxCollider>();
             c.isTrigger = true;
             c.center = new Vector3(0, height / 2, 0.5f);

@@ -37,15 +37,18 @@ def main():
             for slot in m.material_slots:
                 if slot.material:
                     slot.material = textured_material(slot.material.name.split(".")[0])
-        act = [a for a in bpy.data.actions if a.name.endswith("|idle") and a.name.startswith(arm.name)]
+        act = [a for a in bpy.data.actions if a.name.endswith("|idle") and a.name.split("|")[0] == arm.name]
         if arm.animation_data and act:
             arm.animation_data.action = act[-1]
+            if act[-1].slots:
+                arm.animation_data.action_slot = act[-1].slots[0]   # imported actions need their slot bound
         w = max(m.dimensions.x for m in meshes)
         w = max(w, 0.5)
         x += w * 0.5 + 0.15
-        arm.location.x = x
-        if cid == "Duskwing":
-            arm.location.z = 1.1
+        holder = bpy.data.objects.new("_hold_" + cid, None)
+        C.link(holder)
+        holder.location = (x, 0, 1.1 if cid == "Duskwing" else 0)
+        arm.parent = holder
         xs.append(x)
         x += w * 0.5 + 0.15
     bpy.context.scene.frame_set(0)

@@ -162,10 +162,17 @@ namespace Elderglen
                     Opt(4, () => $"Invert camera Y      {(Settings.InvertY ? "On" : "Off")}", d => Settings.InvertY = !Settings.InvertY);
                     Opt(5, () => $"Lock-on      {(Settings.HoldTarget ? "Hold" : "Toggle")}", d => Settings.HoldTarget = !Settings.HoldTarget);
                     Opt(6, () => $"Rumble      {(Settings.Rumble ? "On" : "Off")}", d => Settings.Rumble = !Settings.Rumble);
+                    int row = 7;
+                    if (!Application.isMobilePlatform)
+                        Opt(row++, () => $"Display      {(Screen.fullScreen ? "Fullscreen" : "Windowed")}", d =>
+                        {
+                            if (Screen.fullScreen) Screen.SetResolution(1600, 900, FullScreenMode.Windowed);
+                            else Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+                        });
                     if (!fromTitle)
                     {
-                        Opt(7, () => "Save", d => { if (d == 0) { Game.Instance.SaveGame(); AudioManager.Sfx("save"); UIRoot.Instance.Hud.Toast("Your journey has been saved."); } });
-                        Opt(8, () => "Save and return to title", d => { if (d == 0) { Game.Instance.SaveGame(); Close(); ReturnToTitle(); } });
+                        Opt(row++, () => "Save", d => { if (d == 0) { Game.Instance.SaveGame(); AudioManager.Sfx("save"); UIRoot.Instance.Hud.Toast("Your journey has been saved."); } });
+                        Opt(row++, () => "Save and return to title", d => { if (d == 0) { Game.Instance.SaveGame(); Close(); ReturnToTitle(); } });
                     }
                     hint.text = "▲ ▼ choose   ·   ◄ ► change   ·   A select   ·   B back";
                     break;

@@ -16,6 +16,7 @@ namespace Elderglen
         public static bool Active { get; private set; }
         public static Vector2 LookDelta { get; private set; }
         public static float LastTouchTime = -99f;
+        public static bool ForceShow;   // capture tour / testing
         RectTransform root;
         CanvasGroup group;
         int lookFinger = -1;
@@ -118,7 +119,7 @@ namespace Elderglen
             if (touching) { lastTouch = Time.unscaledTime; LastTouchTime = lastTouch; GameInput.LastDevice = Device.Touch; }
             LookDelta = look * Settings.CameraSpeed;
 
-            bool want = (Application.isMobilePlatform || Time.unscaledTime - lastTouch < 10f) && GameInput.LastDevice == Device.Touch;
+            bool want = ForceShow || (Application.isMobilePlatform || Time.unscaledTime - lastTouch < 10f) && GameInput.LastDevice == Device.Touch;
             if (Application.isMobilePlatform && Gamepad.all.Count <= 1 && GameInput.LastDevice != Device.Keyboard) want = true;
             var g = Game.Instance;
             bool inGame = g && (g.Mode == GameMode.Playing || g.Mode == GameMode.Dialogue);

@@ -26,7 +26,7 @@ import rig_humanoid as RH  # noqa: E402
 
 def build_creature(mod, cid, stage, args):
     C.reset_scene()
-    C.KEEP_HIGH = "--normal" in args and stage != "geo"
+    C.KEEP_HIGH = "--nonormal" not in args and stage != "geo"
     materials = []
     t = time.time()
     parts, info = mod.build(materials)

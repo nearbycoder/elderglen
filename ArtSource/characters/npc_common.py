@@ -46,7 +46,7 @@ def head_parts(b, materials, spec, parts):
     hb1 = b.HC + V3(0.16, 0.15, 0.17) * b.hs
     mc = mouth["center"]
     regions = [("mouth", S.ellipsoid(mc + V3(0, 0.006, 0), (mouth["w"] * 1.05, 0.012, 0.0035)))]
-    ho = C.build_part(C.Part("head", head_cut, hb0, hb1, "skin", step=0.0014, regions=regions, tris=spec.get("head_tris", 3800)), materials)
+    ho = C.build_part(C.Part("head", head_cut, hb0, hb1, "skin", step=0.0014, regions=regions, tris=spec.get("head_tris", 3300)), materials)
     parts.append((ho, "head", ["head", "neck", "chest"], 1))
     # brows
     brows = []
@@ -104,7 +104,8 @@ def body_part(b, materials, spec, parts):
     shirt = spec.get("shirt", "shirt")
     neck_cut = S.halfspace(V3(0, 0, b.neck_base[2] - spec.get("collar", 0.03)), (0, 0, 1))
     if sl != "bare":
-        top = S.intersect(S.offset(torso, 0.01), neck_cut)
+        collar_r = 0.052 * b.hs * (1 + 0.35 * (b.P["sx"] - 1)) + spec.get("collar", 0.03) * 0.3
+        top = S.subtract(S.offset(torso, 0.01), S.capsule(b.neck_base + V3(0, -0.005, -0.04), b.neck_base + V3(0, 0, 0.25), collar_r), k=0.01)
         if sl == "long":
             arm_reg = S.mirror_x(S.offset(arm_up, 0.012))
         elif sl == "rolled":
@@ -129,7 +130,7 @@ def body_part(b, materials, spec, parts):
     regions.append((spec.get("shoe", "shoe"), S.mirror_x(S.offset(shoe, 0.0015))))
     regions.append(("sole", S.halfspace(V3(0, 0, 0.012), (0, 0, 1))))
     o = C.build_part(C.Part("body", body, (-0.6, -0.32, -0.01), (0.6, 0.3, b.neck_base[2] + 0.02), "skin",
-                            step=spec.get("body_step", 0.0036), regions=regions, tris=spec.get("body_tris", 4600)), materials)
+                            step=spec.get("body_step", 0.0044), regions=regions, tris=spec.get("body_tris", 4800)), materials)
     parts.append((o, "env", None, 0))
     return torso
 

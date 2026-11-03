@@ -104,7 +104,7 @@ namespace Elderglen
             AudioManager.Instance.Jingle(big ? (r.kind == RewardKind.HeartContainer ? "jingle_heart_container" : r.kind == RewardKind.Song ? "jingle_song_learned" : "jingle_item_get") : "jingle_small_item");
 
             GameObject model = r.Model != null ? Art.Spawn(r.Model) : null;
-            if (!model) model = Pickup.FallbackModel(r);
+            if (model) Pickup.Skin(model, r); else model = Pickup.FallbackModel(r);
             foreach (var c in model.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c);
             Vector3 above = p.transform.position + Vector3.up * 2.05f;
             model.transform.position = above;
