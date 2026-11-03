@@ -458,6 +458,7 @@ def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), wi
     ao1 = bake(obj, "AO", size, 48, ao_dist=ao[0])
     ao2 = bake(obj, "AO", size, 24, ao_dist=ao[1])
     aot = (1 - ao_mix[0] * (1 - ao1[..., 0])) * (1 - ao_mix[1] * (1 - ao2[..., 0]))
+    aot = np.maximum(aot, 0.45)   # crevices never go black (they read as holes in game)
     alb = col.copy()
     alb[..., :3] *= aot[..., None]
     alb[..., 3] = 1.0

@@ -144,7 +144,7 @@ namespace Elderglen
                 if (HandleCombatInput()) return;
                 if (HandleItemInput()) return;
                 if (GameInput.Pressed(GameInput.Action) && DoAction()) return;
-                if (GameInput.Held(GameInput.Shield) && Game.Save.Has(ItemId.BarkShield)) { SetState(State.Shielding); ShieldUp = true; Vis.ShieldUp(true); AudioManager.SfxAt("shield_raise", transform.position, 0.7f); return; }
+                if ((GameInput.Held(GameInput.Shield) || Capture.FakeShield) && Game.Save.Has(ItemId.BarkShield)) { SetState(State.Shielding); ShieldUp = true; Vis.ShieldUp(true); AudioManager.SfxAt("shield_raise", transform.position, 0.7f); return; }
             }
 
             float speed = RunSpeed * (charging ? 0.42f : 1f) * (carryingEmber ? 0.9f : 1f);
@@ -196,7 +196,7 @@ namespace Elderglen
 
         void UpdateShielding(float dt, bool playing)
         {
-            if (!GameInput.Held(GameInput.Shield) || !playing)
+            if ((!GameInput.Held(GameInput.Shield) && !Capture.FakeShield) || !playing)
             {
                 ShieldUp = false; Vis.ShieldUp(false);
                 SetState(State.Normal);

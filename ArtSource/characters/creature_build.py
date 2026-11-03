@@ -41,7 +41,7 @@ def build_creature(mod, cid, stage, args):
         paths = []
         for yaw in (0, 45, 90, 180):
             R.aim(cam, (0, 0, tz), yaw, 12, dist, 50)
-            paths.append(R.render(os.path.join(C.RENDER_OUT, f"_g{yaw}.png")))
+            paths.append(R.render(os.path.join(C.RENDER_OUT, f"_g_{cid}_{yaw}.png")))
         R.sheet(paths, os.path.join(C.RENDER_OUT, f"{cid}_geo_turn.png"), 4)
         return
     arm = C.build_armature(mod.skeleton())
@@ -111,7 +111,7 @@ def preview(cid, arm, mod, args):
     sc.frame_set(0)
     for yaw in (0, 45, 90, 180):
         R.aim(cam, (0, 0, tz), yaw, 12, dist, 50)
-        paths.append(R.render(os.path.join(C.RENDER_OUT, f"_c{yaw}.png")))
+        paths.append(R.render(os.path.join(C.RENDER_OUT, f"_c_{cid}_{yaw}.png")))
     R.sheet(paths, os.path.join(C.RENDER_OUT, f"{cid}_turn.png"), 4)
     if "--nosheets" in args:
         return
@@ -125,5 +125,5 @@ def preview(cid, arm, mod, args):
         for i in range(6):
             sc.frame_set(round(i * L / 5))
             R.aim(cam, (0, 0, tz), 35, 12, dist, 50)
-            rows.append(R.render(os.path.join(C.RENDER_OUT, f"_ca_{a.name}_{i}.png")))
+            rows.append(R.render(os.path.join(C.RENDER_OUT, f"_ca_{cid}_{a.name}_{i}.png")))
     R.sheet(rows, os.path.join(C.RENDER_OUT, f"{cid}_anim.png"), 6)

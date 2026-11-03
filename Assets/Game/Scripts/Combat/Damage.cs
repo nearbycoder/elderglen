@@ -69,6 +69,7 @@ namespace Elderglen
                     transform.position += step; return;
                 }
                 var player = hit.collider.GetComponentInParent<PlayerController>();
+                if (Capture.Active) Debug.Log($"[EG] proj hit {hit.collider.name} in {(hit.collider.transform.parent ? hit.collider.transform.parent.name : "-")} at {hit.point} fromPlayer={fromPlayer} player={(player != null)} shieldUp={(player ? player.ShieldUp : false)} state={(player ? player.Current.ToString() : "-")}");
                 if (player)
                 {
                     if (fromPlayer) { transform.position += step; return; }
@@ -79,9 +80,12 @@ namespace Elderglen
                         Fx.Spark(hit.point, new Color(1f, 0.9f, 0.6f));
                         fromPlayer = true;
                         kind = HitKind.Reflected;
-                        velocity = owner ? (owner.transform.position + Vector3.up * 0.8f - transform.position).normalized * velocity.magnitude * 1.2f : -velocity;
+                        var shooter = owner;
+                        owner = player.gameObject;   // the seed now belongs to whoever sent it back
+                        velocity = shooter ? (shooter.transform.position + Vector3.up * 0.6f - transform.position).normalized * velocity.magnitude * 1.2f : -velocity;
                         transform.position = hit.point + velocity.normalized * 0.3f;
                         life = 3f;
+                        if (Capture.Active) Debug.Log($"[EG] reflect: shooter {(shooter ? shooter.transform.position.ToString() : "null")} seed {transform.position} vel {velocity}");
                         return;
                     }
                     player.TakeHit(new HitInfo { damage = damage, kind = kind, point = hit.point, from = transform.position - velocity, knockback = 3f, source = gameObject });

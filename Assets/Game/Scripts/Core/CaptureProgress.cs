@@ -264,3 +264,55 @@ namespace Elderglen
         }
     }
 }
+
+namespace Elderglen
+{
+    public partial class Capture
+    {
+        public static bool FakeShield;
+
+        IEnumerator Fight(string id, Vector3 offset, float seconds, bool shield = false)
+        {
+            var g = Game.Instance;
+            var p = g.Player;
+            var e = Enemies.Spawn(id, g.RegionRoot, p.transform.position + p.transform.TransformDirection(offset));
+            yield return Wait(1.2f);
+            Targeting.ForceTarget = true;
+            FakeShield = shield;
+            float t = 0;
+            bool shot = false;
+            while (e && e.Alive && t < seconds)
+            {
+                if (!shield) ForceAttack = true;
+                yield return Wait(0.35f);
+                t += 0.35f;
+                if (!shot && t > 1.0f) { shot = true; yield return Snap("c_" + id.ToLower()); }
+            }
+            Targeting.ForceTarget = false;
+            FakeShield = false;
+            yield return Wait(1.6f);
+            Check($"defeated {id}", !e || !e.Alive);
+            if (e) Destroy(e.gameObject);
+        }
+
+        IEnumerator CombatTest()
+        {
+            var g = Game.Instance;
+            var s = Game.Save;
+            GodMode = true;
+            s.Give(ItemId.Wayblade); s.Give(ItemId.BarkShield); s.Give(ItemId.SeedSling); s.seeds = 30;
+            g.Player.Vis.RefreshProps();
+            yield return Travel("greenreach", "from_mossbrook", 0.42f);
+            g.Player.Teleport(Ground(new Vector3(70, 20, 22)), Quaternion.LookRotation(Vector3.right));
+            g.Cam.SnapBehind();
+            yield return Wait(1f);
+            yield return Fight("Twigling", new Vector3(0, 0, 3f), 14f);
+            yield return Fight("Snapvine", new Vector3(0, 0, 2.6f), 14f);
+            yield return Fight("Thornling", new Vector3(0, 0, 3f), 10f);
+            yield return Fight("Duskwing", new Vector3(0, 0, 4f), 16f);
+            yield return Fight("Podspitter", new Vector3(0, 0, 7f), 20f, shield: true);
+            Debug.Log($"[EG] COMBAT {passed} passed, {failed} failed");
+            GodMode = false;
+        }
+    }
+}

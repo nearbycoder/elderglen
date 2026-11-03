@@ -144,6 +144,7 @@ namespace Elderglen
                         Vector3 mouth = transform.position + transform.forward * 0.55f + Vector3.up * 0.5f;
                         Vector3 aim = (Player.transform.position + Vector3.up * 1.0f - mouth).normalized;
                         var pr = Projectile.Spawn(mouth, aim * 11f, false, gameObject, 2, null, new Color(0.7f, 1f, 0.3f));
+                        if (Capture.Active) Debug.Log($"[EG] podspitter spits at d={d:0.0}");
                         AudioManager.SfxAt("podspitter_spit", mouth);
                     }
                     if (stateTime > 0.8f) { s = S.Up; stateTime = 1f; }

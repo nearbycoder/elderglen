@@ -16,6 +16,7 @@ namespace Elderglen
         class Btn { public RectTransform r; public Image ring, icon; public TextMeshProUGUI glyph, label; }
         Btn bA, bB, bX, bY, bR;
         float areaTimer, toastTimer, beepTimer;
+        CanvasGroup buttonsGroup;
         int shownGlimmers;
         float glimmerTick;
         bool visible;
@@ -71,6 +72,7 @@ namespace Elderglen
 
             // button cluster (top right): Y top, X left, B right, A bottom, RB above-right
             var cr = UIKit.Rect(root, "Buttons", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -30), new Vector2(330, 300));
+            buttonsGroup = cr.gameObject.AddComponent<CanvasGroup>();
             bY = MakeBtn(cr, "Y", new Vector2(-165, -62), 92, new Color(0.95f, 0.8f, 0.3f));
             bX = MakeBtn(cr, "X", new Vector2(-255, -150), 92, new Color(0.35f, 0.6f, 1f));
             bB = MakeBtn(cr, "B", new Vector2(-75, -150), 104, new Color(0.95f, 0.35f, 0.3f));
@@ -220,6 +222,10 @@ namespace Elderglen
             Glyph(bA, "A"); Glyph(bB, "B"); Glyph(bX, "X"); Glyph(bY, "Y"); Glyph(bR, "RB");
             UpdateCounter(seedText, ItemId.SeedSling, s.seeds);
             UpdateCounter(emberText, ItemId.EmberBranch, s.emberBranches);
+
+            // on a touch screen the on-screen buttons carry the icons and the A verb
+            buttonsGroup.alpha = Mathf.MoveTowards(buttonsGroup.alpha, TouchControls.Active ? 0f : 1f, dt * 6f);
+            if (fenIcon.gameObject.activeSelf == TouchControls.Active) fenIcon.gameObject.SetActive(!TouchControls.Active);
 
             // Fen icon pulses when she has a hint
             bool hint = p && p.Fen && !string.IsNullOrEmpty(p.Fen.PendingHint);

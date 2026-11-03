@@ -381,7 +381,7 @@ def preview(cid, arm, body, b, mod, props=None, clips=("idle",), frames=None):
     sc.frame_set(0)
     for yaw in (0, 40, 90, 180):
         R.aim(cam, (0, 0, H * 0.52), yaw, 6, H * 2.3, 50)
-        paths.append(R.render(os.path.join(C.RENDER_OUT, f"_t{yaw}.png")))
+        paths.append(R.render(os.path.join(C.RENDER_OUT, f"_t_{cid}_{yaw}.png")))
     R.sheet(paths, os.path.join(C.RENDER_OUT, f"{cid}_turn.png"), 4)
     # face + shape keys
     cam = R.setup(res=(420, 420))
@@ -395,7 +395,7 @@ def preview(cid, arm, body, b, mod, props=None, clips=("idle",), frames=None):
         if key:
             kb[key].value = 1.0
         R.aim(cam, face, 20, 4, 0.72, 85)
-        paths.append(R.render(os.path.join(C.RENDER_OUT, f"_f{key}.png")))
+        paths.append(R.render(os.path.join(C.RENDER_OUT, f"_f_{cid}_{key}.png")))
     for k in kb:
         k.value = 0.0
     arm.data.pose_position = "POSE"
@@ -424,7 +424,7 @@ def contact_sheets(cid, arm, b, names=None, per=6, yaw=35, res=(300, 380), tag="
             cz = (max(zs) + min(zs)) * 0.5
             span = max(max(zs) - min(zs), 0.9)
             R.aim(cam, (0, sum(ys) / len(ys), cz), yaw, 8, span * 1.9 + 0.6, 50)
-            rows.append(R.render(os.path.join(C.RENDER_OUT, f"_a_{a.name}_{i}.png")))
+            rows.append(R.render(os.path.join(C.RENDER_OUT, f"_a_{cid}_{a.name}_{i}.png")))
     out = os.path.join(C.RENDER_OUT, f"{cid}_{tag}.png")
     R.sheet(rows, out, per)
     return out

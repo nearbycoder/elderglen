@@ -34,7 +34,9 @@ python3 ArtSource/characters/write_manifest.py
 blender -b -P ArtSource/characters/verify_fbx.py -- Assets/Game/Art/Characters/Wren.fbx --humanoid --expect idle,walk
 ```
 
-Build times on the dev box: Wren about 2.5 min, an NPC about 1.5 min, a creature 15-70 s, all props about 1.5 min.
+Build times on the dev box: Wren about 3 min, an NPC about 2 min, a creature 30-80 s, all props about 1.5 min.
+Normal maps are baked from the pre-decimation surface (pass `--nonormal` to skip). Each build also
+saves `ArtSource/_renders/characters/<Id>_debug.blend` (the rigged, animated scene) for inspection.
 
 ## How it works
 
@@ -53,7 +55,10 @@ Build times on the dev box: Wren about 2.5 min, an NPC about 1.5 min, a creature
 | `creature_build.py` | Pipeline for enemies/boss (custom skeletons, optional emissive `M_<Id>_Glow`). |
 | `snapvine.py podspitter.py duskwing.py thornling.py gorrath.py spider.py twigling.py barkknight.py` | Enemies (Twigling and Barkknight use the humanoid skeleton and clip library). |
 | `props.py` | Wayblade, Sheath, BarkShield, SeedSling, ReedPipe, EmberBranch, FenWings, PracticeSword, YsoldeStaff, BramAxe. |
-| `verify_fbx.py` | Re-import check: bones, actions, shape keys, materials, bbox, facing. |
+| `verify_fbx.py`, `verify_all.sh` | Re-import check: bones, actions vs DESIGN 3.3, shape keys, materials, bbox, facing (`sh ArtSource/characters/verify_all.sh` checks every character). |
+| `lineup.py` | Renders the *exported* FBXs side by side (`-- humans` / `-- enemies`). Note: actions imported back into Blender 4.5 need their slot bound (`animation_data.action_slot = act.slots[0]`); the script does this. |
+| `pose_test.py` | Pose iteration harness: renders candidate pose dicts on a character's `_renders/characters/<Id>_debug.blend` with props attached. |
+| `write_manifest.py`, `build_all.sh` | Manifest regeneration; full rebuild. |
 
 ### Modelling approach
 

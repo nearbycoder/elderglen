@@ -53,29 +53,45 @@ namespace Elderglen
             buttonRects.Add(stickArea);
 
             // right cluster
-            Btn("A", "<Gamepad>/buttonSouth", new Vector2(-230, 120), 140, new Color(0.45f, 0.85f, 0.4f));
-            Btn("B", "<Gamepad>/buttonEast", new Vector2(-90, 250), 140, new Color(0.95f, 0.35f, 0.3f));
-            Btn("X", "<Gamepad>/buttonWest", new Vector2(-370, 250), 110, new Color(0.35f, 0.6f, 1f));
-            Btn("Y", "<Gamepad>/buttonNorth", new Vector2(-230, 380), 110, new Color(0.95f, 0.8f, 0.3f));
-            Btn("RB", "<Gamepad>/rightShoulder", new Vector2(-90, 420), 96, new Color(0.85f, 0.85f, 0.85f));
-            Btn("◎", "<Gamepad>/leftTrigger", new Vector2(-470, 110), 110, new Color(1f, 0.75f, 0.35f));   // target
-            Btn("⛨", "<Gamepad>/rightTrigger", new Vector2(-470, 380), 100, new Color(0.7f, 0.6f, 0.45f)); // shield
+            bA = Btn("A", "<Gamepad>/buttonSouth", new Vector2(-230, 120), 140, new Color(0.45f, 0.85f, 0.4f));
+            bB = Btn("B", "<Gamepad>/buttonEast", new Vector2(-90, 250), 140, new Color(0.95f, 0.35f, 0.3f));
+            bX = Btn("X", "<Gamepad>/buttonWest", new Vector2(-370, 250), 110, new Color(0.35f, 0.6f, 1f));
+            bY = Btn("Y", "<Gamepad>/buttonNorth", new Vector2(-230, 380), 110, new Color(0.95f, 0.8f, 0.3f));
+            bR = Btn("RB", "<Gamepad>/rightShoulder", new Vector2(-90, 420), 96, new Color(0.85f, 0.85f, 0.85f));
+            Btn("LOCK", "<Gamepad>/leftTrigger", new Vector2(-470, 110), 110, new Color(1f, 0.75f, 0.35f));
+            Btn("GUARD", "<Gamepad>/rightTrigger", new Vector2(-470, 380), 100, new Color(0.7f, 0.6f, 0.45f));
             BtnTop("II", "<Gamepad>/start", new Vector2(-70, -70));
             BtnTop("Fen", "<Gamepad>/leftShoulder", new Vector2(-190, -70));
         }
 
-        void Btn(string label, string path, Vector2 pos, float size, Color c)
+        class TB { public Image icon; public TextMeshProUGUI label; }
+        TB bA, bB, bX, bY, bR;
+
+        TB Btn(string label, string path, Vector2 pos, float size, Color c)
         {
             var r = UIKit.Rect(root, "Btn" + label, new Vector2(1, 0), new Vector2(1, 0), new Vector2(0.5f, 0.5f), pos, new Vector2(size, size));
             var img = UIKit.Image(r, "Bg", UIKit.Circle(128), new Color(c.r, c.g, c.b, 0.45f));
             img.rectTransform.anchorMin = Vector2.zero; img.rectTransform.anchorMax = Vector2.one; img.rectTransform.sizeDelta = Vector2.zero;
             img.raycastTarget = true;
-            var t = UIKit.Text(r, "L", label, size * 0.32f, Color.white, true, TextAlignmentOptions.Center);
+            var icon = UIKit.Image(r, "Icon", null, Color.white);
+            icon.rectTransform.anchorMin = new Vector2(0.18f, 0.18f); icon.rectTransform.anchorMax = new Vector2(0.82f, 0.82f); icon.rectTransform.sizeDelta = Vector2.zero;
+            icon.preserveAspect = true; icon.enabled = false;
+            var t = UIKit.Text(r, "L", label, size * (label.Length > 2 ? 0.2f : 0.32f), Color.white, true, TextAlignmentOptions.Center);
             t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one; t.rectTransform.sizeDelta = Vector2.zero;
             t.characterSpacing = 0;
+            t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = size * (label.Length > 2 ? 0.2f : 0.32f);
+            UIKit.Shadow(t);
             var b = img.gameObject.AddComponent<OnScreenButton>();
             b.controlPath = path;
             buttonRects.Add(r);
+            return new TB { icon = icon, label = t };
+        }
+
+        void Refresh(TB b, ItemId item, string fallback)
+        {
+            var sp = item != ItemId.None ? UIKit.ItemIcon(item) : null;
+            b.icon.sprite = sp; b.icon.enabled = sp;
+            b.label.text = sp ? "" : fallback;
         }
 
         void BtnTop(string label, string path, Vector2 pos)
@@ -124,6 +140,15 @@ namespace Elderglen
             var g = Game.Instance;
             bool inGame = g && (g.Mode == GameMode.Playing || g.Mode == GameMode.Dialogue);
             Active = want;
+            if (want && inGame && Game.Save != null)
+            {
+                var s = Game.Save;
+                Refresh(bX, s.Slot(0), "X"); Refresh(bY, s.Slot(1), "Y"); Refresh(bR, s.Slot(2), "RB");
+                Refresh(bB, s.Has(ItemId.Wayblade) ? ItemId.Wayblade : ItemId.None, "B");
+                var verb = g.Player ? g.Player.ActionLabel : null;
+                bA.label.text = string.IsNullOrEmpty(verb) ? "A" : verb;
+                bA.label.fontSizeMax = string.IsNullOrEmpty(verb) ? 45 : 30;
+            }
             group.alpha = Mathf.MoveTowards(group.alpha, want && inGame ? 1f : 0f, Time.unscaledDeltaTime * 4f);
             group.blocksRaycasts = want && inGame;
             group.interactable = want && inGame;

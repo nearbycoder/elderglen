@@ -130,12 +130,24 @@ def build_part(part, materials):
             vv = verts_np(obj)
             sym = abs(vv[:, 0].min() + vv[:, 0].max()) < part.step * 3 and abs(vv[:, 0].mean()) < part.step
         decimate(obj, part.tris, symmetric=False)
+    fix_normals(obj)
     vv = verts_np(obj)
     print("[char] part", part.name, len(obj.data.polygons), "z", round(float(vv[:, 2].min()), 3), round(float(vv[:, 2].max()), 3))
     obj["weight_mode"] = part.weight_mode
     if part.bones:
         obj["bones"] = ",".join(part.bones)
     return obj
+
+
+def fix_normals(obj):
+    """Make face winding consistent and outward (decimation can flip a few faces; Unity culls
+    back faces, so flipped faces would show as holes)."""
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
 
 
 def apply_modifiers(obj):
