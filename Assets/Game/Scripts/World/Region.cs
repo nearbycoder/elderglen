@@ -78,12 +78,18 @@ namespace Elderglen
         static System.Collections.IEnumerator Drift()
         {
             var g = Game.Instance;
-            float t = 0;
+            float t = 0, lift = 0;
             while (g.Mode == GameMode.Title)
             {
-                t += Time.unscaledDeltaTime;
+                float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                t += dt;
                 float a = t * 0.025f;
                 Vector3 pos = new Vector3(Mathf.Cos(a) * 34f, 9f + Mathf.Sin(t * 0.1f) * 1.5f, Mathf.Sin(a) * 34f - 6f);
+                // rise smoothly over roofs and trees on the orbit instead of grazing them
+                float want = 0;
+                while (want < 10f && Physics.CheckSphere(pos + Vector3.up * want, 3.5f, Layers.WorldMask, QueryTriggerInteraction.Ignore)) want += 1f;
+                lift = Mathf.Lerp(lift, want, dt * 0.8f);
+                pos.y += lift;
                 g.Cam.TitleShot(pos, new Vector3(0, 4f, 8f));
                 yield return null;
             }

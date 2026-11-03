@@ -1,0 +1,56 @@
+# Publishes the GitHub Pages site: the landing page in site/, the media in docs/media, and the
+# playable WebGL build taken from the latest release (Elderglen-WebGL.zip), so no build lives in git.
+name: Pages
+
+on:
+  release:
+    types: [published]
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/media/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            site
+            docs/media
+            Assets/Game/Art/Icon
+      - name: Assemble the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _site/media _site/play
+          cp -r site/. _site/
+          cp docs/media/* _site/media/
+          cp Assets/Game/Art/Icon/app_icon.png _site/media/icon.png
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern Elderglen-WebGL.zip --dir /tmp/webgl; then
+            unzip -q /tmp/webgl/Elderglen-WebGL.zip -d _site/play
+          else
+            echo '<!doctype html><meta charset="utf-8"><title>Elderglen</title><p>The browser build is not published yet.</p>' > _site/play/index.html
+          fi
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

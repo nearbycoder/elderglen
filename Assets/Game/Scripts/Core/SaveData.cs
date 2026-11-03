@@ -95,6 +95,7 @@ namespace Elderglen
         public static int DefaultQuality()
         {
             if (Application.isMobilePlatform) return SystemInfo.systemMemorySize > 6000 ? 1 : 0;
+            if (Application.platform == RuntimePlatform.WebGLPlayer) return 1;   // browsers: Medium
             return SystemInfo.graphicsMemorySize >= 4000 ? 3 : 2;
         }
 

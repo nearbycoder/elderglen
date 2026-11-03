@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Play Elderglen</title>
+<link rel="icon" href="../media/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Alegreya:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #0b0e09; --ink: #eee6d2; --muted: #b9b09a; --gold: #d9b45a; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; font-family: "Alegreya", Georgia, serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #000; outline: none; }
+  #loader {
+    position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at center, rgba(20, 26, 16, 0.6), var(--bg) 70%), url("../media/shot_grove.jpg") center / cover;
+    text-align: center; padding: 24px;
+  }
+  #loader::before { content: ""; position: absolute; inset: 0; background: rgba(8, 10, 6, 0.72); }
+  #loader > * { position: relative; }
+  h1 { font-family: "Cinzel Decorative", serif; color: var(--gold); font-size: clamp(2.4rem, 7vw, 4.5rem); margin: 0; text-shadow: 0 3px 20px rgba(0, 0, 0, 0.7); }
+  .bar { width: min(420px, 80vw); height: 6px; border-radius: 3px; background: rgba(217, 180, 90, 0.18); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a9832e, var(--gold)); transition: width 0.2s; }
+  #status { font-family: "Cinzel", serif; letter-spacing: 0.08em; font-size: 0.9rem; color: var(--muted); }
+  .hint { max-width: 560px; color: var(--muted); font-style: italic; font-size: 0.95rem; }
+  .err { color: #f0a080; }
+  a { color: var(--gold); }
+  #back { position: fixed; top: 12px; left: 14px; z-index: 5; font-family: "Cinzel", serif; font-size: 0.8rem; text-decoration: none; opacity: 0.7; }
+  #back:hover { opacity: 1; }
+  body.running #back { display: none; }
+</style>
+</head>
+<body>
+<a id="back" href="../">← Elderglen</a>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="loader">
+  <h1>Elderglen</h1>
+  <div class="bar"><span id="fill"></span></div>
+  <div id="status">Loading…</div>
+  <p class="hint">About 210 MB on the first visit (cached afterwards). Click the game to capture the mouse; a controller works too. Best in desktop Chrome, Edge or Firefox.</p>
+</div>
+<script>
+  const fill = document.getElementById('fill'), status = document.getElementById('status'), loader = document.getElementById('loader');
+  const canvas = document.getElementById('game');
+  function fail(msg) { status.innerHTML = '<span class="err">' + msg + '</span>'; }
+  if (!document.createElement('canvas').getContext('webgl2')) {
+    fail('This browser has no WebGL 2. Try desktop Chrome, Edge or Firefox, or <a href="../#play">download a build</a>.');
+  } else {
+    const s = document.createElement('script');
+    s.src = 'Build/WebGL.loader.js';
+    s.onerror = () => fail('The browser build is not published yet. <a href="../#play">Download a build</a> instead.');
+    s.onload = () => {
+      createUnityInstance(canvas, {
+        dataUrl: 'Build/WebGL.data.unityweb',
+        frameworkUrl: 'Build/WebGL.framework.js.unityweb',
+        codeUrl: 'Build/WebGL.wasm.unityweb',
+        companyName: 'Elderglen',
+        productName: 'Elderglen',
+        productVersion: '0.1',
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      }, p => {
+        fill.style.width = Math.round(p * 100) + '%';
+        status.textContent = p < 0.9 ? 'Loading… ' + Math.round(p * 100) + '%' : 'Waking the vale…';
+      }).then(() => {
+        loader.remove();
+        document.body.classList.add('running');
+        canvas.focus();
+      }).catch(e => fail('Could not start: ' + e));
+    };
+    document.body.appendChild(s);
+  }
+</script>
+</body>
+</html>

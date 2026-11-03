@@ -46,6 +46,17 @@ namespace Elderglen.EditorTools
             }
             ProjectSetup.ApplySettings();
             StampCommit();
+            if (target == BuildTarget.WebGL)
+            {
+                // static hosting (GitHub Pages) can't set Content-Encoding: Brotli files with the JS decompression fallback
+                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Brotli;
+                PlayerSettings.WebGL.decompressionFallback = true;
+                PlayerSettings.WebGL.dataCaching = true;
+                PlayerSettings.WebGL.memoryGrowthMode = WebGLMemoryGrowthMode.Geometric;
+                PlayerSettings.WebGL.maximumMemorySize = 4096;
+                PlayerSettings.WebGL.exceptionSupport = WebGLExceptionSupport.None;
+                PlayerSettings.WebGL.nameFilesAsHashes = false;
+            }
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = Scenes,
