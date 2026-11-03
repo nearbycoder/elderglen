@@ -41,7 +41,17 @@ jobs:
           cp -r site/. _site/
           cp docs/media/* _site/media/
           cp Assets/Game/Art/Icon/app_icon.png _site/media/icon.png
-          if gh release download --repo "$GITHUB_REPOSITORY" --pattern Elderglen-WebGL.zip --dir /tmp/webgl; then
+          # the browser build comes from the release that triggered this run (else the latest release);
+          # a release's assets can still be uploading when its "published" event fires, so wait for them
+          TAG="${{ github.event.release.tag_name }}"
+          ok=0
+          for i in $(seq 1 12); do
+            rm -rf /tmp/webgl
+            if gh release download ${TAG:+"$TAG"} --repo "$GITHUB_REPOSITORY" --pattern Elderglen-WebGL.zip --dir /tmp/webgl 2>/dev/null \
+               && unzip -tq /tmp/webgl/Elderglen-WebGL.zip >/dev/null 2>&1; then ok=1; break; fi
+            echo "browser build not ready yet (try $i)"; sleep 60
+          done
+          if [ "$ok" = 1 ]; then
             unzip -q /tmp/webgl/Elderglen-WebGL.zip -d _site/play
           else
             echo '<!doctype html><meta charset="utf-8"><title>Elderglen</title><p>The browser build is not published yet.</p>' > _site/play/index.html
