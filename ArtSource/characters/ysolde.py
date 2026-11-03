@@ -77,4 +77,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.staff_idle, {"stoop": 6, "stride": 0.85, "hold_R": A.STAFF_HOLD})
+    return A.npc_clips(body, A.staff_idle, {"stoop": 6, "stride": 0.6, "hold_R": A.STAFF_HOLD})

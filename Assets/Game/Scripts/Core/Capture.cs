@@ -29,7 +29,7 @@ namespace Elderglen
             }
             if (!Active) { enabled = false; return; }
             if (tours.Count == 0) tours.Add("all");
-            SkipTitle = !tours.Contains("title") && !tours.Contains("all");
+            SkipTitle = !tours.Contains("title") && !tours.Contains("all") && !tours.Contains("trailer");
             Directory.CreateDirectory(dir);
         }
 
@@ -78,6 +78,14 @@ namespace Elderglen
         {
             var g = Game.Instance;
             float fps = 0; int frames = 0;
+            if (tours.Contains("trailer"))
+            {
+                yield return Trailer();
+                Debug.Log("[EG] capture tour done");
+                yield return Wait(0.5f);
+                Application.Quit();
+                yield break;
+            }
             if (Want("title"))
             {
                 yield return Wait(4f);
@@ -90,6 +98,14 @@ namespace Elderglen
             // skip the opening chatter
             for (int i = 0; i < 40 && g.Mode != GameMode.Playing; i++) { PressSubmit(); yield return Wait(0.25f); }
 
+            if (tours.Contains("portraits"))
+            {
+                yield return Portraits();
+                Debug.Log("[EG] capture tour done");
+                yield return Wait(0.5f);
+                Application.Quit();
+                yield break;
+            }
             if (tours.Contains("combattest"))
             {
                 yield return CombatTest();

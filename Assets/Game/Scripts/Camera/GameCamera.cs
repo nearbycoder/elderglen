@@ -133,8 +133,9 @@ namespace Elderglen
                 float sep = toT.magnitude;
                 float ty = Mathf.Atan2(toT.x, toT.z) * Mathf.Rad2Deg;
                 yaw = Mathf.SmoothDampAngle(yaw, ty + 8f, ref yawVel, 0.18f, Mathf.Infinity, dt);
-                pitch = Mathf.Lerp(pitch, 12f + Mathf.Clamp(tgt.Current.Point.y - player.transform.position.y - 1f, -2f, 6f) * 2.5f, dt * 4f);
-                targetDist = Mathf.Clamp(BaseDistance * 0.85f + sep * 0.25f, 4.2f, 8.5f);
+                float boost = tgt.Current.cameraBoost;
+                pitch = Mathf.Lerp(pitch, 12f + boost * 2.2f + Mathf.Clamp(tgt.Current.Point.y - player.transform.position.y - 1f, -2f, 6f) * 2.5f, dt * 4f);
+                targetDist = Mathf.Clamp(BaseDistance * 0.85f + sep * 0.25f, 4.2f, 8.5f) + boost;
             }
             else if (locked)
             {

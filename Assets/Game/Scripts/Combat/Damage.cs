@@ -34,6 +34,7 @@ namespace Elderglen
         public float range = 18f;
         public bool canTarget = true;
         public string fenHint;   // what Fen says when you look at it (LB)
+        public float cameraBoost; // big targets: the lock-on camera pulls back this far (m)
         public Vector3 Point => transform.position + transform.rotation * offset;
 
         void OnEnable() => All.Add(this);

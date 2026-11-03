@@ -198,11 +198,14 @@ namespace Elderglen
             pick(sel);
         }
 
-        /// <summary>{word} → highlighted keyword; [red]...[/] etc.</summary>
-        static string Format(string s)
+        /// <summary>{word} → highlighted keyword; [red]...[/] etc. On the parchment panel the highlights are inks.</summary>
+        string Format(string s)
         {
-            s = s.Replace("{", "<color=#F2C46B>").Replace("}", "</color>");
-            s = s.Replace("[red]", "<color=#FF6A5A>").Replace("[blue]", "<color=#78B8FF>").Replace("[green]", "<color=#8EE07A>").Replace("[/]", "</color>");
+            bool parchment = Art.Sprite("dialogue_panel") != null;
+            string key = parchment ? "#8A2E0C" : "#F2C46B", red = parchment ? "#B3261E" : "#FF6A5A", blue = parchment ? "#1F4E9A" : "#78B8FF", green = parchment ? "#2E6B22" : "#8EE07A";
+            s = s.Replace("{", $"<color={key}>").Replace("}", "</color>");
+            if (parchment) s = s.Replace("#F2C46B", key);
+            s = s.Replace("[red]", $"<color={red}>").Replace("[blue]", $"<color={blue}>").Replace("[green]", $"<color={green}>").Replace("[/]", "</color>");
             s = s.Replace("@A", GameInput.Glyph("A")).Replace("@B", GameInput.Glyph("B")).Replace("@LT", GameInput.Glyph("LT")).Replace("@RT", GameInput.Glyph("RT"))
                  .Replace("@X", GameInput.Glyph("X")).Replace("@Y", GameInput.Glyph("Y")).Replace("@RB", GameInput.Glyph("RB")).Replace("@LB", GameInput.Glyph("LB"))
                  .Replace("@START", GameInput.Glyph("Start"));

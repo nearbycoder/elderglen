@@ -105,7 +105,7 @@ def body_part(b, materials, spec, parts):
     neck_cut = S.halfspace(V3(0, 0, b.neck_base[2] - spec.get("collar", 0.03)), (0, 0, 1))
     if sl != "bare":
         collar_r = 0.052 * b.hs * (1 + 0.35 * (b.P["sx"] - 1)) + spec.get("collar", 0.03) * 0.3
-        top = S.subtract(S.offset(torso, 0.01), S.capsule(b.neck_base + V3(0, -0.005, -0.04), b.neck_base + V3(0, 0, 0.25), collar_r), k=0.01)
+        top = S.subtract(S.offset(torso, 0.035), S.capsule(b.neck_base + V3(0, -0.005, -0.04), b.neck_base + V3(0, 0, 0.25), collar_r), k=0.01)
         if sl == "long":
             arm_reg = S.mirror_x(S.offset(arm_up, 0.012))
         elif sl == "rolled":
@@ -121,8 +121,8 @@ def body_part(b, materials, spec, parts):
                                           S.halfspace(cuffz - norm(b.wrist - b.elbow) * 0.035, -norm(b.wrist - b.elbow)), k=0.004))
             body = S.union(body, roll, k=0.003)
     legs_reg = spec.get("legs", "trousers")
-    lr = S.union(S.intersect(S.mirror_x(S.offset(legs_f, 0.012)), S.halfspace(V3(0, 0, b.pelvis[2] + 0.03), (0, 0, 1))),
-                 S.intersect(S.offset(torso, 0.012), S.halfspace(V3(0, 0, b.waist[2] - 0.03), (0, 0, 1))))
+    lr = S.union(S.intersect(S.mirror_x(S.offset(legs_f, 0.03)), S.halfspace(V3(0, 0, b.pelvis[2] + 0.03), (0, 0, 1))),
+                 S.intersect(S.offset(torso, 0.04), S.halfspace(V3(0, 0, b.waist[2] - 0.03), (0, 0, 1))))
     if spec.get("pants_knee"):
         regions.insert(0, ("skin_leg", S.intersect(S.mirror_x(S.offset(legs_f, 0.012)), S.halfspace(V3(0, 0, b.knee[2] - 0.03), (0, 0, 1)))))
         lr = S.intersect(lr, S.halfspace(V3(0, 0, b.knee[2] - 0.03), (0, 0, -1)))

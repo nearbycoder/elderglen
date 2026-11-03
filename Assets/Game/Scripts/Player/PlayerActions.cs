@@ -211,7 +211,9 @@ namespace Elderglen
             {
                 pipeNoteTime = Time.time;
                 notes.Add(note);
-                AudioManager.Sfx(NoteSounds[note], 1f, 1f);
+                if (noteSource) AudioManager.Instance.FadeOut(noteSource, 0.08f);
+                noteSource = AudioManager.Instance.Play(NoteSounds[note], 1f, 1f, 0f);
+                noteButtonHeld = true;
                 UIRoot.Instance.Pipe.Note(note);
                 foreach (var kv in Songs)
                 {
@@ -223,9 +225,14 @@ namespace Elderglen
                 }
                 if (notes.Count > 12) notes.RemoveAt(0);
             }
+            // a note sounds while its button is held, and fades when let go
+            bool anyHeld = GameInput.Action.IsPressed() || GameInput.Dpad.ReadValue<Vector2>().sqrMagnitude > 0.25f || GameInput.Look.ReadValue<Vector2>().sqrMagnitude > 0.3f;
+            if (noteButtonHeld && !anyHeld) { noteButtonHeld = false; AudioManager.Instance.FadeOut(noteSource, 0.15f); }
             if (GameInput.Cancel.WasPressedThisFrame() || GameInput.Attack.WasPressedThisFrame()) EndPipe();
         }
         Vector2 lastDpad, lastRs;
+        AudioSource noteSource;
+        bool noteButtonHeld;
 
         void EndPipe()
         {

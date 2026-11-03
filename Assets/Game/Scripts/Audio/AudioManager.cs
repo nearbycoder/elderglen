@@ -134,6 +134,17 @@ namespace Elderglen
             return s;
         }
 
+        /// <summary>Fade a playing source out (pipe notes released).</summary>
+        public void FadeOut(AudioSource s, float seconds = 0.15f) { if (s && s.isPlaying) StartCoroutine(FadeRoutine(s, seconds)); }
+
+        System.Collections.IEnumerator FadeRoutine(AudioSource s, float seconds)
+        {
+            float v0 = s.volume, t = 0;
+            var clip = s.clip;
+            while (t < seconds && s && s.clip == clip) { t += Time.unscaledDeltaTime; s.volume = v0 * (1 - t / seconds); yield return null; }
+            if (s && s.clip == clip) s.Stop();
+        }
+
         AudioSource Next()
         {
             for (int i = 0; i < pool.Count; i++)

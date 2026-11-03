@@ -316,3 +316,47 @@ namespace Elderglen
         }
     }
 }
+
+namespace Elderglen
+{
+    public partial class Capture
+    {
+        IEnumerator Portraits()
+        {
+            var g = Game.Instance;
+            var s = Game.Save;
+            var p = g.Player;
+            s.Give(ItemId.Wayblade); s.Give(ItemId.BarkShield);
+            p.Vis.RefreshProps();
+            yield return Travel("mossbrook", "wren_house", 0.36f);
+            // Wren, front and three-quarter
+            Vector3 w = p.transform.position;
+            yield return Fixed(w + p.transform.forward * 2.2f + Vector3.up * 1.3f, w + Vector3.up * 1.0f, "por_wren_front");
+            yield return Fixed(w + p.transform.forward * 1.1f + p.transform.right * 0.6f + Vector3.up * 1.45f, w + Vector3.up * 1.35f, "por_wren_face");
+            yield return Fixed(w - p.transform.forward * 2.0f + p.transform.right * 1.4f + Vector3.up * 1.4f, w + Vector3.up * 0.9f, "por_wren_back");
+            foreach (var id in new[] { "Ysolde", "Tamsin", "Pell", "Kit", "Bram", "Lia" })
+            {
+                var n = FindNpc(id);
+                if (!n) continue;
+                Vector3 np = n.transform.position;
+                yield return Fixed(np + n.transform.forward * 2.4f + Vector3.up * 1.4f, np + Vector3.up * 1.1f, "por_" + id.ToLower());
+            }
+            // the combo, frame by frame
+            p.Teleport(p.transform.position, p.transform.rotation);
+            var cam = g.Cam;
+            Vector3 c = p.transform.position + p.transform.right * 3.2f + p.transform.forward * 1.2f + Vector3.up * 1.5f;
+            cam.Shot(c, p.transform.position + Vector3.up * 0.9f);
+            yield return Wait(1.2f);
+            Time.captureFramerate = 20;
+            ForceAttack = true;
+            for (int i = 0; i < 24; i++)
+            {
+                if (i == 6 || i == 13) ForceAttack = true;
+                yield return null;
+                if (i % 2 == 0) yield return Snap($"combo_{i:00}");
+            }
+            Time.captureFramerate = 0;
+            cam.EndShot();
+        }
+    }
+}

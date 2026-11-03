@@ -163,7 +163,14 @@ namespace Elderglen
             {
                 sheath.transform.SetParent(sockBack, false);
                 sheath.transform.localPosition = Vector3.zero;
-                sheath.transform.localRotation = Quaternion.identity;
+                if (HasRealModel)
+                {
+                    // diagonal across the back, hilt up by the right shoulder (set in world space from the body, then kept by the parent)
+                    Vector3 up = (transform.up * 0.82f + transform.right * 0.57f).normalized;
+                    sheath.transform.rotation = Quaternion.LookRotation(-transform.forward, up) * Quaternion.Euler(0, 0, 180f);
+                    sheath.transform.position = sockBack.position - transform.forward * 0.12f;
+                }
+                else sheath.transform.localRotation = Quaternion.identity;
             }
             if (shield)
             {

@@ -228,7 +228,7 @@ namespace Elderglen
             if (reward.kind == RewardKind.Glimmers || reward.kind == RewardKind.Seeds || (reward.kind == RewardKind.EmberBranches && Game.Save.Has(ItemId.EmberBranch)))
             {
                 reward.Grant();
-                AudioManager.Sfx(reward.kind == RewardKind.Glimmers ? "glimmer_pickup" : "key_pickup", 1f, reward.amount >= 20 ? 0.85f : 1f);
+                AudioManager.Sfx(reward.kind == RewardKind.Glimmers ? (reward.amount >= 20 ? "glimmer_pickup_big" : "glimmer_pickup") : "key_pickup");
                 if (reward.kind == RewardKind.Glimmers) Fx.Sparkle(transform.position, GemColor(reward.amount), 8, 0.2f);
                 Destroy(gameObject);
                 return;

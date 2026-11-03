@@ -18,6 +18,7 @@ namespace Elderglen
             maxHp = 10; contactDamage = 0; dropChance = 1f; boss = true;
             base.Init(id);
             target.range = 30f;
+            target.cameraBoost = 1.5f;
         }
 
         protected override float TargetHeight => 1.7f;
@@ -143,6 +144,7 @@ namespace Elderglen
             base.Init(id);
             target.range = 45f;
             target.offset = new Vector3(0, 1.4f, 0);
+            target.cameraBoost = 5f;
             arenaCenter = new Vector3(transform.position.x, transform.position.y, transform.position.z);
             ceilingY = transform.position.y + 10f;
             eye = Kit.Find(transform, "eye") ?? Kit.Find(transform, "Eye");
