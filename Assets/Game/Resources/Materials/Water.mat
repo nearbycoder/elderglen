@@ -26,7 +26,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _DepthRange: 2.5
-    - _FoamWidth: 0.35
+    - _FoamWidth: 0.2
     - _Refraction: 0.04
     - _Smoothness: 0.93
     - _WaveScale: 1.6

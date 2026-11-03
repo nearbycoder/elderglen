@@ -159,6 +159,7 @@ namespace Elderglen
         }
 
         protected override float TargetHeight => 1.4f;
+        protected override float CamFade => 3.5f;
         protected override void SetupBody()
         {
             cc = gameObject.AddComponent<CharacterController>();

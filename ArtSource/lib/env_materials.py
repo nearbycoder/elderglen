@@ -43,8 +43,8 @@ def F(tex, color="#ffffff", smooth=0.3):
 MATERIALS = {
     # --- bark / wood --------------------------------------------------------------------------
     "M_BarkOak": M(tex="BarkOak", smoothness=0.2, metres=1.6),
-    "M_BarkAncient": M(tex="BarkOak", color="#f4eee0", smoothness=0.2, metres=3.2,
-                       notes="giant ancient trees / village stump houses: coarser bark scale"),
+    "M_BarkAncient": M(tex="BarkAncient", color="#f4eee0", smoothness=0.2, metres=2.4,
+                       notes="giant ancient trees / village stump houses: 2048^2 bark over 2.4 m (reads at 2-5 m)"),
     "M_BarkBirch": M(tex="BarkBirch", smoothness=0.3, metres=1.4),
     "M_BarkPine": M(tex="BarkPine", smoothness=0.2, metres=1.4),
     "M_RootBark": M(tex="RootBark", smoothness=0.25, metres=1.6),

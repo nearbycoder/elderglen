@@ -160,6 +160,10 @@ namespace Elderglen
                 pitch = Mathf.Lerp(pitch, 14f, dt * 0.6f);
             }
 
+            // a long drop (the shaft into the lair): look down from above instead of trailing through the floor
+            if (!player.Grounded && player.VerticalVelocity < -7f && !aim)
+                pitch = Mathf.Lerp(pitch, 72f, dt * 5f);
+
             if (aim)
             {
                 Vector3 ad = player.AimDirection;
@@ -231,6 +235,14 @@ namespace Elderglen
                 s = new Vector3(Mathf.PerlinNoise(t, 0) - 0.5f, Mathf.PerlinNoise(0, t) - 0.5f, 0) * shake * shake * 1.4f;
             }
             Cam.transform.SetPositionAndRotation(currentPos + currentRot * s, currentRot);
+            // indoors there is no sky: any crack would otherwise show daylight
+            var wl = WorldLighting.Instance;
+            if (wl != null && !wl.Mood.outdoor)
+            {
+                Cam.clearFlags = CameraClearFlags.SolidColor;
+                Cam.backgroundColor = wl.Mood.indoorFog;
+            }
+            else Cam.clearFlags = CameraClearFlags.Skybox;
             Cam.fieldOfView = Mathf.Lerp(Cam.fieldOfView, aim ? 42f : defaultFov, dt * 6f);
         }
 

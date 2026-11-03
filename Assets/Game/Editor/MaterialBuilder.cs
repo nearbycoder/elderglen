@@ -84,6 +84,7 @@ namespace Elderglen.EditorTools
             m.SetFloat("_Wrap", 0.5f);
             m.SetFloat("_Translucency", 0.7f);
             m.SetFloat("_Cull", 0);
+            m.SetFloat("_CamFade", 1.4f);   // leaf cards in front of the lens dither away
             if (alpha)
             {
                 m.EnableKeyword("_ALPHATEST_ON");
@@ -147,7 +148,7 @@ namespace Elderglen.EditorTools
             Character(Lit("Hair", "#93401f", 0.4f)); Character(Lit("Cloth", "#c6b089", 0.15f)); Character(Lit("Mantle", "#c49a2c", 0.2f));
             Character(Lit("Linen", "#e6dcc3", 0.15f));
             Lit("Eye", "#14110f", 0.9f);
-            var fen = Lit("FenCore", "#fff4d8", 0.5f); Emissive(fen, new Color(1f, 0.95f, 0.8f), 6f);
+            var fen = Lit("FenCore", "#fff4d8", 0.5f); Emissive(fen, new Color(1f, 0.95f, 0.8f), 3.5f);
             Lit("Steel", "#c9cdd2", 0.78f, 0.95f); Lit("Brass", "#c9a043", 0.62f, 1f); Lit("Iron", "#47464a", 0.4f, 0.85f);
 
             // world (fallback kit)
@@ -176,6 +177,7 @@ namespace Elderglen.EditorTools
             Emissive(Lit("EnemySpit", "#7a9a2a", 0.6f), new Color(0.6f, 0.9f, 0.2f), 1.5f);
             Lit("DungeonFloor", "#ffffff", 0.3f, 0f, TexSet("env/T_StoneFloor", "albedo") ? "env/T_StoneFloor" : "terrain/T_TerrainCobble", 0.4f);
             Lit("DungeonWall", "#e0d8c8", 0.25f, 0f, TexSet("env/T_StoneBlocks", "albedo") ? "env/T_StoneBlocks" : "terrain/T_TerrainRock", 0.4f);
+            Lit("DungeonCeiling", "#47423a", 0.12f, 0f, TexSet("env/T_StoneBlocks", "albedo") ? "env/T_StoneBlocks" : "terrain/T_TerrainRock", 0.4f);
             Lit("Roots", "#ffffff", 0.2f, 0f, "env/T_RootBark", 0.5f);
             var ember = Lit("Ember", "#3a1a0a", 0.4f); Emissive(ember, new Color(1f, 0.4f, 0.1f), 2f);
             var thorn = Lit("Thorns", "#3a3020", 0.25f, 0f, "env/T_RootBark", 0.5f);
@@ -188,16 +190,17 @@ namespace Elderglen.EditorTools
             // water
             var w = Get("Water", "Elderglen/Water");
             w.renderQueue = (int)RenderQueue.Transparent - 50;
+            w.SetFloat("_FoamWidth", 0.2f);
             var wm = Get("WaterMurky", "Elderglen/Water");
             wm.SetColor("_ShallowColor", Hex("#3a5a3a")); wm.SetColor("_DeepColor", Hex("#0d1f14")); wm.SetFloat("_DepthRange", 0.8f);
             wm.renderQueue = (int)RenderQueue.Transparent - 50;
 
             // grass
             var g = Get("Grass", "Elderglen/Grass");
-            g.SetColor("_RootColor", Hex("#1e3a10")); g.SetColor("_TipColor", Hex("#8db84a")); g.SetColor("_DryColor", Hex("#c9b866"));
+            g.SetColor("_RootColor", Hex("#1d3810")); g.SetColor("_TipColor", Hex("#78a443")); g.SetColor("_DryColor", Hex("#a7a85e"));
             g.enableInstancing = true;
             var gf = Get("GrassField", "Elderglen/Grass");
-            gf.SetColor("_RootColor", Hex("#2a4614")); gf.SetColor("_TipColor", Hex("#a7c457")); gf.SetColor("_DryColor", Hex("#d8c473"));
+            gf.SetColor("_RootColor", Hex("#253f12")); gf.SetColor("_TipColor", Hex("#88ad4c")); gf.SetColor("_DryColor", Hex("#b5aa66"));
             var gg = Get("GrassGrove", "Elderglen/Grass");
             gg.SetColor("_RootColor", Hex("#173018")); gg.SetColor("_TipColor", Hex("#6f9f52")); gg.SetColor("_DryColor", Hex("#9fb07a"));
         }
@@ -319,6 +322,7 @@ namespace Elderglen.EditorTools
             m.SetFloat("_Translucency", 0f);
             m.SetFloat("_AlphaToMask", 0);
             m.renderQueue = -1;
+            m.SetFloat("_CamFade", 0f);
             var a = T(S(spec, "albedo")); var n = T(S(spec, "normal")); var k = T(S(spec, "mask"));
             if (a) m.SetTexture("_BaseMap", a); else m.SetTexture("_BaseMap", null);
             if (n) { m.SetTexture("_BumpMap", n); m.EnableKeyword("_NORMALMAP"); }

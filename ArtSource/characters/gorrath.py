@@ -68,7 +68,7 @@ def build(mats):
                ("eye_rim", S.offset(rim, 0.0015 * k)), ("moss", S.offset(moss, 0.001 * k))]
     o = C.build_part(C.Part("body", b, sp.body_c - V3(0.2, 0.2, 0.16) * k, sp.abd_c + V3(0.2, 0.26, 0.2) * k, "bramble",
                             step=0.0016 * k, regions=regions, tris=13000), mats)
-    parts.append((o, "env", ["body", "abdomen"], 0))
+    parts.append((o, "spider_body", ["body", "abdomen"], 0))
     eo = C.build_part(C.Part("eye", eye, eye_c - 0.04 * k, eye_c + 0.04 * k, "eye_glow", step=0.001 * k, tris=1200), mats)
     parts.append((eo, "rigid", ["body"], 0))
     for s, nm in ((1, "fang.L"), (-1, "fang.R")):

@@ -170,7 +170,7 @@ namespace Elderglen
                 Kit.Shaft(root, new Vector3(Mathf.Cos(a) * 18f - 6f, 34f, Mathf.Sin(a) * 14f + 2f), new Vector3(0.3f, -1f, 0.2f), 40f, 4f + (i % 3) * 1.5f, new Color(1f, 0.88f, 0.6f, 0.11f));
             }
             Ambient.Motes(root, new Vector3(0, 2, 10), 40f, 220);
-            GrassField.Create(root, hf, new Rect(-46, -60, 92, 100), 4f,
+            GrassField.Create(root, hf, new Rect(-46, -60, 92, 100), 6f,
                 (x, z) => (Mathf.Abs(x) < 3.5f && z < 18) || new Vector2(x, z - 30).magnitude < 13f ? 0 : Mathf.Clamp01(Mathf.InverseLerp(46f, 36f, new Vector2(x, z).magnitude)) * 0.8f,
                 (x, z) => 0.6f + HeightField.Noise(x, z, 0.08f, 2, 3f) * 0.3f, (x, z) => 0.15f, Art.Mat("GrassGrove"), 5);
         }

@@ -30,8 +30,14 @@ def build_creature(mod, cid, stage, args):
     materials = []
     t = time.time()
     parts, info = mod.build(materials)
+    part_names = [p[0].name for p in parts]
     PL.log("geometry", f"{time.time() - t:.1f}s", [(p[0].name, C.tri_count(p[0])) for p in parts])
-    PL.delete_hidden({p[0].name: p[0] for p in parts}, info.get("hide", []))
+    by_name = {p[0].name: p[0] for p in parts}
+    full = None
+    if "body" in by_name and any(p[1] == "follow" for p in parts):
+        full = by_name["body"].copy()
+        full.data = by_name["body"].data.copy()
+    PL.delete_hidden(by_name, info.get("hide", []))
     high = B.high_object([p[0] for p in parts]) if C.KEEP_HIGH else None
     if stage == "geo":
         for o, *_ in parts:
@@ -45,10 +51,15 @@ def build_creature(mod, cid, stage, args):
         R.sheet(paths, os.path.join(C.RENDER_OUT, f"{cid}_geo_turn.png"), 4)
         return
     arm = C.build_armature(mod.skeleton())
+    PL.FOLLOW_SRC.clear()
+    if full is not None:
+        PL.snapshot_follow_source(full, arm)
+        bpy.data.objects.remove(full)
     for i, (o, mode, bones, uvg) in enumerate(parts):
         names, W = PL.compute_weights(o, arm, mode, bones, sigma=getattr(mod, "SIGMA", 0.02))
         C.assign_weights(o, names, W)
         PL.set_attr(o, "uvgroup", uvg)
+        PL.set_attr(o, "part", i)
     objs = [p[0] for p in parts]
     C.unify_materials(objs, materials)
     body = C.join(objs, cid)
@@ -61,8 +72,8 @@ def build_creature(mod, cid, stage, args):
     glow_idx = [i for i, s in enumerate(body.material_slots) if s.material and s.material.name[2:] in glow]
     mi = np.zeros(len(me.polygons), dtype=np.int32)
     me.polygons.foreach_get("material_index", mi)
-    B.unwrap(body, getattr(mod, "UV_DENSITY", {}))
     size = getattr(mod, "TEX", 1024) if "--quick" not in args else 512
+    B.unwrap(body, getattr(mod, "UV_DENSITY", {}), size=size, split_regions=True)
     alb, mask = B.bake_character(body, cid, size=size)
     nrm = None
     if high is not None:
@@ -85,6 +96,7 @@ def build_creature(mod, cid, stage, args):
         me.update()
         B.manifest_set(f"M_{cid}_Glow", B.manifest_entry(alb, shader="emissive", emission=gspec.get("emit", gspec["base"]),
                                                          emission_strength=gspec.get("emit_strength", 3.0), smoothness=0.6))
+    part_ids = PL.get_attr(body, "part")
     for nm in ("uvgroup", "tint", "part", "lidup", "eye_uv"):
         if nm in me.attributes:
             me.attributes.remove(me.attributes[nm])
@@ -97,6 +109,8 @@ def build_creature(mod, cid, stage, args):
         RH.bake_clip(arm, c)
     arm.animation_data.action = bpy.data.actions.get("idle")
     C.export_fbx(os.path.join(C.CHAR_OUT, f"{cid}.fbx"), [arm, body], anim=True)
+    PL.store_debug_parts(body, part_ids, part_names)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(C.RENDER_OUT, f"{cid}_debug.blend"))
     preview(cid, arm, mod, args)
 
 

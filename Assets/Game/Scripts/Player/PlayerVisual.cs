@@ -10,7 +10,7 @@ namespace Elderglen
         Transform model;
         AnimDriver anim;
         Animator animator;
-        Transform sockWeapon, sockShield, sockBack, sockHead;
+        Transform sockWeapon, sockShield, sockBack, sockSheath, sockHead;
         GameObject sword, sheath, shield, ember, emberFire;
         TrailRenderer trail;
         Transform swordTip;
@@ -24,6 +24,8 @@ namespace Elderglen
         float charge;
         Light chargeLight;
         bool drawn;
+        // the props' import rotation (their axis conversion lives on the model root): "identity" in a socket means this
+        Quaternion emberRot = Quaternion.identity, swordRot = Quaternion.identity, sheathRot = Quaternion.identity, shieldRot = Quaternion.identity;
         bool hasShield, hasSword;
         // placeholder rig
         Transform phHips, phLegL, phLegR, phArmL, phArmR, phBody;
@@ -69,6 +71,7 @@ namespace Elderglen
                 sockWeapon = Find(model, "socket_weapon");
                 sockShield = Find(model, "socket_shield");
                 sockBack = Find(model, "socket_back");
+                sockSheath = Find(model, "socket_sheath");
                 sockHead = Find(model, "socket_head_top");
                 foreach (var smr in m.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
@@ -111,9 +114,10 @@ namespace Elderglen
             if (hasSword && !sword)
             {
                 sword = Art.Spawn("Wayblade") ?? PlaceholderSword();
+                swordRot = sword.transform.localRotation;
                 StripColliders(sword);
                 sheath = Art.Spawn("Sheath");
-                if (sheath) StripColliders(sheath);
+                if (sheath) { sheathRot = sheath.transform.localRotation; StripColliders(sheath); }
                 swordTip = new GameObject("Tip").transform;
                 swordTip.SetParent(sword.transform, false);
                 swordTip.localPosition = new Vector3(0, 0.62f, 0);
@@ -133,6 +137,7 @@ namespace Elderglen
             if (hasShield && !shield)
             {
                 shield = Art.Spawn("BarkShield") ?? PlaceholderShield();
+                shieldRot = shield.transform.localRotation;
                 StripColliders(shield);
             }
             Attach();
@@ -154,30 +159,26 @@ namespace Elderglen
             {
                 Transform parent = drawn ? sockWeapon : (sheath ? sheath.transform : sockBack);
                 sword.transform.SetParent(parent, false);
-                if (drawn) { sword.transform.localPosition = Vector3.zero; sword.transform.localRotation = Quaternion.identity; }
-                else if (sheath) { sword.transform.localPosition = Vector3.zero; sword.transform.localRotation = Quaternion.identity; }
+                if (drawn) { sword.transform.localPosition = Vector3.zero; sword.transform.localRotation = swordRot; }
+                // inside the sheath: undo the sheath's own import rotation, then apply the sword's
+                else if (sheath) { sword.transform.localPosition = Vector3.zero; sword.transform.localRotation = Quaternion.Inverse(sheathRot) * swordRot; }
                 else { sword.transform.localPosition = new Vector3(0.1f, 0.1f, -0.16f); sword.transform.localRotation = Quaternion.Euler(0, 0, 145); }
                 sword.transform.localScale = Vector3.one;
             }
             if (sheath)
             {
-                sheath.transform.SetParent(sockBack, false);
+                // the rig's socket_sheath carries the scabbard diagonally across the back (hilt by the right shoulder);
+                // the sheath's pivot is the sheathed sword's grip, so everything sits at identity
+                sheath.transform.SetParent(sockSheath ? sockSheath : sockBack, false);
                 sheath.transform.localPosition = Vector3.zero;
-                if (HasRealModel)
-                {
-                    // diagonal across the back, hilt up by the right shoulder (set in world space from the body, then kept by the parent)
-                    Vector3 up = (transform.up * 0.82f + transform.right * 0.57f).normalized;
-                    sheath.transform.rotation = Quaternion.LookRotation(-transform.forward, up) * Quaternion.Euler(0, 0, 180f);
-                    sheath.transform.position = sockBack.position - transform.forward * 0.12f;
-                }
-                else sheath.transform.localRotation = Quaternion.identity;
+                sheath.transform.localRotation = sheathRot;
             }
             if (shield)
             {
                 bool inHand = drawn || pc.ShieldUp;
                 shield.transform.SetParent(inHand ? sockShield : sockBack, false);
-                shield.transform.localPosition = inHand ? Vector3.zero : (HasRealModel ? new Vector3(0, -0.06f, 0.06f) : new Vector3(0, 0.25f, -0.2f));
-                shield.transform.localRotation = inHand || HasRealModel ? Quaternion.identity : Quaternion.Euler(0, 180, 0);
+                shield.transform.localPosition = inHand || HasRealModel ? Vector3.zero : new Vector3(0, 0.25f, -0.2f);
+                shield.transform.localRotation = inHand || HasRealModel ? shieldRot : Quaternion.Euler(0, 180, 0);
             }
         }
 
@@ -324,6 +325,7 @@ namespace Elderglen
             if (on && !ember)
             {
                 ember = Art.Spawn("EmberBranch") ?? Prim.Cylinder(null, Vector3.zero, 0.03f, 0.7f, Art.Mat("Bark"));
+                emberRot = ember.transform.localRotation;
                 StripColliders(ember);
             }
             if (ember)
@@ -331,7 +333,7 @@ namespace Elderglen
                 ember.SetActive(on);
                 ember.transform.SetParent(sockWeapon, false);
                 ember.transform.localPosition = Vector3.zero;
-                ember.transform.localRotation = Quaternion.identity;
+                ember.transform.localRotation = emberRot;
             }
             if (sword) sword.SetActive(!on);
             renderers = GetComponentsInChildren<Renderer>(true);

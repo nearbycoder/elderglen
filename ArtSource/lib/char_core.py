@@ -103,6 +103,42 @@ def mesh_object(name, verts, faces, region_names, face_region, materials):
     return obj
 
 
+def clean_regions(faces, fr, iters=3):
+    """Majority filter on face regions: a face whose region none of its edge neighbours share takes
+    the neighbours' most common region (removes the one-face specks along region borders)."""
+    faces = np.asarray(faces)
+    n, k = faces.shape
+    e = np.stack([faces, np.roll(faces, -1, axis=1)], -1).reshape(-1, 2)
+    e = np.sort(e, 1)
+    fid = np.repeat(np.arange(n), k)
+    key = e[:, 0].astype(np.int64) * (faces.max() + 1) + e[:, 1]
+    order = np.argsort(key)
+    ks, fs = key[order], fid[order]
+    same = ks[1:] == ks[:-1]
+    a, b = fs[:-1][same], fs[1:][same]
+    nb = [[] for _ in range(n)]
+    for x, y in zip(a.tolist(), b.tolist()):
+        nb[x].append(y)
+        nb[y].append(x)
+    fr = fr.copy()
+    for _ in range(iters):
+        changed = 0
+        new = fr.copy()
+        for i in range(n):
+            if not nb[i]:
+                continue
+            rs = fr[nb[i]]
+            if not np.any(rs == fr[i]):
+                vals, cnt = np.unique(rs, return_counts=True)
+                if cnt.max() >= 2:
+                    new[i] = vals[cnt.argmax()]
+                    changed += 1
+        fr = new
+        if not changed:
+            break
+    return fr
+
+
 def build_part(part, materials):
     v, q = S.polygonise(part.field, part.bmin, part.bmax, step=part.step)
     names = [part.region] + [r[0] for r in part.regions]
@@ -113,6 +149,8 @@ def build_part(part, materials):
     for n in names:
         if n not in materials:
             materials.append(n)
+    if len(part.regions):
+        fr = clean_regions(q, fr)
     obj = mesh_object(part.name, v, q, names, fr, materials)
     if part.smooth:
         m = obj.modifiers.new("smooth", "SMOOTH")

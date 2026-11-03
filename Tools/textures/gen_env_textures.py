@@ -59,6 +59,37 @@ def bark_oak():
     return col, h, ao, 0.12 + 0.1 * h, 7.0
 
 
+def bark_ancient():
+    """Giant ancient trees / stump houses (seen at 2-5 m in the village): 2048^2 over 2.4 m. Thick,
+    vertically elongated corky ridges split by deep mossy furrows that braid and merge, horizontal
+    checks breaking the ridges into plates, lichen rosettes."""
+    n = N
+    wx = (fbm(n, 2, 4, 0.5, 101) - 0.5) * 110
+    wy = (fbm(n, 2, 3, 0.5, 102) - 0.5) * 60
+    r1 = warp(fft_noise(n, 4, 40, 0.9, 104, aniso=(1.0, 11.0)), wx, wy)
+    r2 = warp(fft_noise(n, 9, 70, 0.8, 114, aniso=(1.0, 7.0)), wx * 0.7, wy)
+    ridge = np.minimum(np.abs(r1 - 0.5) * 2, 1.0)
+    furrow = 1 - smoothstep(0.0, 0.42, ridge)                      # 1 deep in a furrow
+    furrow = np.maximum(furrow, (1 - smoothstep(0.0, 0.2, np.abs(r2 - 0.5) * 2)) * 0.6)
+    checks = fft_noise(n, 5, 40, 0.8, 105, aniso=(6.0, 1.0))      # a few horizontal checks across the ridges
+    checks = (1 - smoothstep(0.0, 0.1, np.abs(checks - 0.5))) * smoothstep(0.62, 0.8, fbm(n, 4, 3, 0.5, 106)) * (1 - furrow)
+    fine = fft_noise(n, 50, 700, 0.55, 107, aniso=(1.0, 3.0))
+    plate = (1 - furrow) ** 0.55
+    h = norm01(plate * 0.7 + fine * 0.18 + fft_noise(n, 12, 120, 0.7, 115) * 0.12)
+    h = h * (1 - 0.35 * checks)
+    h = blur(h, 1.0)
+    base = ramp(norm01(fbm(n, 5, 6, 0.55, 109) * 0.55 + fine * 0.45),
+                [(0, "#3a3129"), (0.35, "#564a3e"), (0.7, "#726556"), (1, "#8f8270")])
+    col = base * (0.28 + 0.92 * h[..., None])
+    mossmask = smoothstep(0.45, 0.7, fbm(n, 3, 5, 0.5, 110)) * smoothstep(0.5, 0.2, h)
+    col = lerp(col, hexrgb("#41592a") * (0.6 + 0.6 * fine[..., None]), mossmask * 0.6)
+    lich = smoothstep(0.8, 0.87, fft_noise(n, 22, 160, 0.6, 111)) * smoothstep(0.55, 0.75, h)
+    col = lerp(col, hexrgb("#a7ae88"), lich * 0.5)
+    ao = ao_from_height(h, 12, 1.8)
+    col = col * (0.6 + 0.4 * ao[..., None])
+    return col, h, ao, 0.1 + 0.12 * h, 10.0
+
+
 def bark_birch():
     rng = np.random.default_rng(11)
     base = ramp(fbm(N, 6, 5, 0.5, 12), [(0, "#cfc8b8"), (0.6, "#e6e0d2"), (1, "#f2eee4")])
@@ -488,7 +519,7 @@ def parchment():
 
 
 SETS = {
-    "BarkOak": bark_oak, "BarkBirch": bark_birch, "BarkPine": bark_pine, "RootBark": root_bark,
+    "BarkOak": bark_oak, "BarkAncient": bark_ancient, "BarkBirch": bark_birch, "BarkPine": bark_pine, "RootBark": root_bark,
     "Wood": wood_grain, "EndGrain": end_grain, "StoneBlocks": stone_blocks, "StoneFloor": stone_floor,
     "StoneCarved": stone_carved, "Moss": moss, "Shingles": shingles, "Thatch": thatch, "Plaster": plaster,
     "Rope": rope, "Cloth": cloth, "Iron": iron, "Gold": gold, "Clay": clay, "Leather": leather,
@@ -496,13 +527,20 @@ SETS = {
 }
 
 
+# sets authored at a higher resolution (seen close up); the generators read the module-level N
+SIZES = {"BarkAncient": 2048, "StoneCarved": 2048}
+
+
 def main(names):
+    global N, YY, XX
     for name in names or SETS:
         t = time.time()
+        N = SIZES.get(name, 1024)
+        YY, XX = np.mgrid[0:N, 0:N].astype(np.float32)
         out = SETS[name]()
         col, h, ao, smooth, strength = out[:5]
         metal = out[5] if len(out) > 5 else None
-        normal = normal_from_height(blur(h, 0.7), strength * 1.6)
+        normal = normal_from_height(blur(h, 0.7 * N / 1024), strength * 1.6 * N / 1024)
         save_set("env", name, col, height=h, normal=normal, ao=ao, smooth=smooth, metal=metal)
         tile_preview(os.path.join(PREV, f"env_{name}_3x3.png"), col, reps=2, size=512)
         print(f"{name}: {time.time() - t:.1f}s", flush=True)

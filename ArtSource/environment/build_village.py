@@ -59,20 +59,28 @@ def stump_body(b, r, h, seed, cut_door=None, cut_windows=(), roots=6, door_dir=-
     excl = (lambda c: abs(c.x) < cut_door[0] * 0.7 + 0.2 and c.y < 0 and c.z < cut_door[1] + cut_door[2] + 0.8) if cut_door else None
     b.add(tube, "M_BarkAncient", uv="keep", smooth=45, moss=(0.62, 0.5, seed, "M_Moss", 0.3), moss_exclude=excl)
     rnd = random.Random(seed)
-    for k in range(roots):
-        a = door_dir + (k + 0.5) / roots * math.tau + rnd.uniform(-0.2, 0.2)
-        if abs(((a - door_dir + math.pi) % math.tau) - math.pi) < 0.55:
+    low_wins = [ang for (ang, z, wr) in cut_windows if z < 2.8]
+    nroots = roots + 3
+    for k in range(nroots):
+        a = door_dir + (k + 0.5) / nroots * math.tau + rnd.uniform(-0.15, 0.15)
+        if abs(((a - door_dir + math.pi) % math.tau) - math.pi) < 0.6:
             continue
+        if any(abs(((a - wa + math.pi) % math.tau) - math.pi) < 0.32 for wa in low_wins):
+            continue        # never run a root up across a window
+        big = k % 2 == 0
         d = V((math.cos(a), math.sin(a), 0))
-        reach = rnd.uniform(1.6, 2.6)
-        z0 = rnd.uniform(1.4, 2.2)
+        side = V((-d.y, d.x, 0))
+        reach = rnd.uniform(1.5, 2.4) if big else rnd.uniform(0.9, 1.5)
+        z0 = rnd.uniform(1.3, 1.9) if big else rnd.uniform(0.8, 1.2)
         rp, rr = [], []
-        for i in range(7):
-            t = i / 6
-            rp.append(d * (r * 0.8 + (reach + r * 0.35) * t) + V((0, 0, z0 * (1 - t) ** 2 - 0.35 * t)))
-            rr.append(r * 0.3 * (1 - t * 0.75))
-        b.add(C.bm_tube(rp, rr, segs=10, cap_start=False, uv_metres=EM.metres("M_BarkAncient"), rough=0.1, seed=seed + k,
-                        flat=0.5, flat_axis="b"), "M_BarkAncient", uv="keep", moss=(0.55, 0.6, seed + k, "M_Moss", 0.3))
+        for i in range(9):
+            t = i / 8
+            rp.append(d * (r * 0.72 + (reach + r * 0.38) * t) + side * math.sin(t * 2.0 + k) * 0.12
+                      + V((0, 0, z0 * (1 - t) ** 1.8 - 0.3 * t)))
+            rr.append(r * (0.24 if big else 0.15) * (1 - t * 0.72))
+        b.add(C.bm_tube(rp, rr, segs=12, cap_start=False, uv_metres=EM.metres("M_BarkAncient"), rough=0.08, seed=seed + k,
+                        flat=0.72, flat_axis="b", tip_point=True), "M_BarkAncient", uv="keep",
+              moss=(0.62, 0.6, seed + k, "M_Moss", 0.3))
 
 
 def steps(b, front_y, n=2, w=1.4, step_h=0.16, depth=0.38, z_top=None):
@@ -126,7 +134,8 @@ def stump_house(asset_id, seed, r=2.8, h=4.6, roof="M_Thatch", door_mat="M_WoodR
     b = C.Builder(asset_id)
     lights, smokes = [], []
     door_w, door_h, door_z = 1.15, 2.15, 0.32
-    wins = [(-math.pi / 2 + 0.75, 1.75, 0.36), (-math.pi / 2 - 0.85, 1.6, 0.3), (0.3, 1.8, 0.33)]
+    wins = [(-math.pi / 2 + 0.75, 1.75, 0.36), (-math.pi / 2 - 0.85, 1.6, 0.3), (0.3, 1.8, 0.33),
+            (math.pi / 2 + 0.75, 1.7, 0.3), (math.pi / 2 - 0.45, 2.15, 0.26)]     # back windows too
     if upper:
         wins += [(-math.pi / 2 + 0.25, h - 1.3, 0.3), (math.pi * 0.85, h - 1.1, 0.28)]
     stump_body(b, r, h, seed, cut_door=(door_w + 0.2, door_h + 0.05, door_z), cut_windows=wins)
@@ -152,11 +161,14 @@ def stump_house(asset_id, seed, r=2.8, h=4.6, roof="M_Thatch", door_mat="M_WoodR
     # lantern by the door
     wall_lantern(b, V((door_w / 2 + 0.55, dy + 0.05, 2.3)), (0, -1, 0), lights)
     # little extras: firewood stack and a barrel beside the house
-    side = V((math.cos(-math.pi / 2 - 0.9), math.sin(-math.pi / 2 - 0.9), 0)) * (stump_radius(r, 0.4) + 0.35)
+    wa = -math.pi / 2 - 1.35
+    rad_d = V((math.cos(wa), math.sin(wa), 0))
+    tan_d = V((-rad_d.y, rad_d.x, 0))
+    c0 = rad_d * (stump_radius(r, 0.3) * 1.04 + 0.55)
     for i in range(3):
         for j in range(4 - i):
-            p = side + V((0, 0, 0.12 + i * 0.2)) + V((-0.3 + j * 0.2 + i * 0.1, 0, 0))
-            A.log(b, p - V((0, 0.35, 0)), p + V((0, 0.35, 0)), 0.09, "M_BarkOak", segs=7, bark=True)
+            p = c0 + tan_d * (-0.3 + j * 0.2 + i * 0.1) + V((0, 0, 0.1 + i * 0.18))
+            A.log(b, p - rad_d * 0.35, p + rad_d * 0.35, 0.09, "M_BarkOak", segs=7, bark=True)
     if ysolde:
         # balcony ring on brackets, glowing seed-pod lanterns, antler emblem
         zb = 3.4
@@ -234,27 +246,27 @@ def stilt_house(asset_id, seed, w=4.2, d=3.6, deck_h=2.7, roof="M_Thatch", door_
     wall_h = 2.5
     zf = deck_h
     door_w = 1.0
-    A.timber_wall(b, (hx1, hy0, 0), (hx0, hy0, 0), zf, wall_h, windows=[(0.8, 1.45, 0.3), (w - 0.8, 1.45, 0.3)], door_gap=w / 2)
-    A.timber_wall(b, (hx0, hy0, 0), (hx0, hy1, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)])
-    A.timber_wall(b, (hx0, hy1, 0), (hx1, hy1, 0), zf, wall_h, windows=[(w / 2, 1.5, 0.32)])
-    A.timber_wall(b, (hx1, hy1, 0), (hx1, hy0, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)])
-    A.door(b, (0, hy0 - 0.12, zf), door_w, 2.05, facing=(0, -1, 0), mat=door_mat, arch=False)
-    # gable triangles (plaster) under the roof
-    for y in (hy0, hy1):
-        pass
-    A.gable_roof(b, hx0, hx1, hy0, hy1, zf + wall_h, 1.9, mat=roof, overhang=0.5)
-    # gable end infill: triangular plaster with a beam (ridge along X -> gables at x ends)
+    ctr = (0, 0)
+    one = (True, False)        # closed loop: every corner gets exactly one stud (the next wall's start stud)
+    A.timber_wall(b, (hx1, hy0, 0), (hx0, hy0, 0), zf, wall_h, windows=[(0.8, 1.45, 0.3), (w - 0.8, 1.45, 0.3)], door_gap=w / 2,
+                  center=ctr, door_w=door_w, end_studs=one)
+    A.timber_wall(b, (hx0, hy0, 0), (hx0, hy1, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)], center=ctr, end_studs=one)
+    A.timber_wall(b, (hx0, hy1, 0), (hx1, hy1, 0), zf, wall_h, windows=[(w * 0.3, 1.5, 0.32), (w * 0.72, 1.45, 0.26)], center=ctr,
+                  end_studs=one)
+    A.timber_wall(b, (hx1, hy1, 0), (hx1, hy0, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)], center=ctr, end_studs=one)
+    # door set into the plaster (its frame touches the wall face)
+    A.door(b, (0, hy0 - 0.052, zf), door_w, 2.05, facing=(0, -1, 0), mat=door_mat, arch=False)
+    # roof sits ON the eave walls (underside meets the wall top) and the gables are solid infill up to it
+    wall_top = zf + wall_h
+    ridge = 1.9
+    z_eave = A.gable_eave_for_wall(wall_top - 0.04, ridge, hy0, hy1, 0.5)
+    A.gable_roof(b, hx0, hx1, hy0, hy1, z_eave, ridge, mat=roof, overhang=0.5)
+    under = A.gable_roof_underside(z_eave, ridge, hy0, hy1, 0.5)
     for x, sgn in ((hx0, -1), (hx1, 1)):
-        bm = bmesh.new()
-        vs = [bm.verts.new((x, hy0, zf + wall_h)), bm.verts.new((x, hy1, zf + wall_h)), bm.verts.new((x, 0, zf + wall_h + 1.85))]
-        bm.faces.new(vs if sgn > 0 else vs[::-1])
-        bm.normal_update()
-        b.add(bm, "M_Plaster", smooth=False)
-        A.beam(b, (x + sgn * 0.05, hy0, zf + wall_h + 0.02), (x + sgn * 0.05, 0, zf + wall_h + 1.85), 0.12)
-        A.beam(b, (x + sgn * 0.05, 0, zf + wall_h + 1.85), (x + sgn * 0.05, hy1, zf + wall_h + 0.02), 0.12)
+        A.gable_end(b, x, hy0, hy1, wall_top, lambda y: under(y) + 0.07, sgn)
     # porch railing (front), leave a gap for the ladder on the right
     A.railing(b, [(x0 + 0.1, y0 + 0.08, deck_h), (x0 + 0.1, hy0 - 0.1, deck_h)], 0.95)
-    A.railing(b, [(x0 + 0.1, y0 + 0.08, deck_h), (x1 - 1.0, y0 + 0.08, deck_h)], 0.95)
+    A.railing(b, [(x0 + 0.1, y0 + 0.08, deck_h), (x1 - 1.0, y0 + 0.08, deck_h)], 0.95, skip_first=True)
     top = A.ladder(b, V((x1 - 0.5, y0 - 0.9, 0)), deck_h + 0.15, facing=(0, -1, 0), lean=0.3)
     wall_lantern(b, V((-door_w / 2 - 0.45, hy0 - 0.1, zf + 2.0)), (0, -1, 0), lights)
     smokes.append(A.chimney(b, V((hx1 - 0.6, hy1 - 0.6, zf + wall_h)), 2.4, 0.26))
@@ -305,7 +317,7 @@ def barrel(b, base, r=0.3, h=0.85, mat="M_Wood", lid=True):
         b.add(C.bm_cyl(r * 0.84, 0.03, segs=16, center=base + V((0, 0, h - 0.05))), "M_WoodDark", smooth=30)
 
 
-def crate(b, center_bottom, s=0.6, mat="M_Wood", rot=0.0):
+def crate(b, center_bottom, s=0.6, mat="M_Wood", rot=0.0, open_top=False):
     cb = V(center_bottom)
     c, sn = math.cos(rot), math.sin(rot)
 
@@ -328,6 +340,11 @@ def crate(b, center_bottom, s=0.6, mat="M_Wood", rot=0.0):
             pb = (s / 2 - t, off)
             A.plank(b, P(pa[0] * ca - pa[1] * sa, pa[0] * sa + pa[1] * ca, z), P(pb[0] * ca - pb[1] * sa, pb[0] * sa + pb[1] * ca, z),
                     s / 3 - 0.02, 0.025, mat, up=(ca * 0 - sa * 1, sa * 0 + ca * 1, 0), bevel=0.006)
+    if open_top:   # floor boards inside, no lid
+        for k in range(4):
+            y = -s / 2 + t + (s - 2 * t) * (k + 0.5) / 4
+            A.plank(b, P(-s / 2 + t, y, s * 0.7), P(s / 2 - t, y, s * 0.7), (s - 2 * t) / 4 + 0.004, 0.025, "M_WoodDark", bevel=0.006)
+        return
     # top boards
     for k in range(4):
         y = -s / 2 + s * (k + 0.5) / 4
@@ -348,9 +365,11 @@ def pell_shop(asset_id="Shop_Pell", seed=301):
     b.add(plinth, "M_StoneBlocks", smooth=40)
     zf = 0.3
     # front wall has a big shop window/counter opening between x=-1.9..0.9 and the door at x=1.6
-    A.timber_wall(b, (hx0, hy0, 0), (hx0, hy1, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)])
-    A.timber_wall(b, (hx0, hy1, 0), (hx1, hy1, 0), zf, wall_h, windows=[(1.3, 1.5, 0.3), (w - 1.3, 1.5, 0.3)])
-    A.timber_wall(b, (hx1, hy1, 0), (hx1, hy0, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)])
+    ctr = (0, 0)
+    A.timber_wall(b, (hx0, hy0, 0), (hx0, hy1, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)], center=ctr, end_studs=(False, True))
+    A.timber_wall(b, (hx0, hy1, 0), (hx1, hy1, 0), zf, wall_h, windows=[(1.3, 1.5, 0.3), (w - 1.3, 1.5, 0.3)], center=ctr,
+                  end_studs=(False, True))
+    A.timber_wall(b, (hx1, hy1, 0), (hx1, hy0, 0), zf, wall_h, windows=[(d / 2, 1.5, 0.32)], center=ctr, end_studs=(False, False))
     # front: posts + lintel + low wall under the counter
     for x in (hx0, -2.0, 1.0, 2.15, hx1):
         A.beam(b, (x, hy0, zf), (x, hy0, zf + wall_h), 0.16)
@@ -359,14 +378,28 @@ def pell_shop(asset_id="Shop_Pell", seed=301):
     # plaster above the lintel
     bm = C.bm_box((w, 0.14, wall_h - 2.25), center=(0, hy0 + 0.05, zf + 2.2 + (wall_h - 2.25) / 2))
     b.add(bm, "M_Plaster", smooth=False)
-    A.timber_wall(b, (hx0, hy0, 0), (-2.0, hy0, 0), zf, 2.1)
-    A.timber_wall(b, (2.15, hy0, 0), (hx1, hy0, 0), zf, 2.1)
+    A.timber_wall(b, (hx0, hy0, 0), (-2.0, hy0, 0), zf, 2.1, center=ctr, end_studs=(False, False))   # the front posts stand there
+    A.timber_wall(b, (2.15, hy0, 0), (hx1, hy0, 0), zf, 2.1, center=ctr, end_studs=(False, False))
+    # interior seen through the counter opening: plank floor, shelves of wares on the back wall
+    A.deck(b, hx0 + 0.08, hx1 - 0.08, hy0 + 0.08, hy1 - 0.08, zf + 0.04, along="x", frame=False)
+    for k, zs in enumerate((1.25, 1.8, 2.3)):
+        A.plank(b, (-2.2, hy1 - 0.3, zf + zs), (0.9, hy1 - 0.3, zf + zs), 0.34, 0.05, "M_WoodDark")
+        for x in (-2.0, 0.7):
+            A.beam(b, (x, hy1 - 0.25, zf + zs - 0.03), (x, hy1 - 0.12, zf + zs - 0.25), 0.05)
+        for j in range(5):
+            x = -2.0 + j * 0.62 + rnd.uniform(-0.08, 0.08)
+            if (j + k) % 3 == 0:
+                b.add(C.bm_sphere(0.1, (x, hy1 - 0.3, zf + zs + 0.025 + 0.075), (1, 1, 0.75), subd=2),
+                      ["M_ClothYellow", "M_ClothGreen", "M_ClothBlue"][j % 3], smooth=True)
+            else:
+                pot(b, V((x, hy1 - 0.3, zf + zs + 0.025)), rnd.uniform(0.07, 0.1), rnd.uniform(0.18, 0.26),
+                    "M_Clay" if (j + k) % 2 else "M_ClayDark")
     # counter: low plank wall + thick top
     for k in range(4):
         z = zf + 0.12 + k * 0.22
         A.plank(b, (-2.0, hy0, z), (1.0, hy0, z), 0.22, 0.05, "M_Wood", up=(0, -1, 0))
     A.plank(b, (-2.1, hy0 - 0.12, zf + 1.02), (1.1, hy0 - 0.12, zf + 1.02), 0.55, 0.08, "M_WoodDark")
-    A.door(b, (1.58, hy0 - 0.05, zf), 0.95, 2.05, facing=(0, -1, 0), mat="M_WoodGreen", arch=False, frame=False)
+    A.door(b, (1.58, hy0 - 0.03, zf), 0.95, 2.1, facing=(0, -1, 0), mat="M_WoodGreen", arch=False, frame=False)
     # striped awning over the counter
     stripes = 9
     for k in range(stripes):
@@ -391,13 +424,12 @@ def pell_shop(asset_id="Shop_Pell", seed=301):
         A.log(b, (x, hy0 - 1.4, 0.0), (x, hy0 - 1.4, zf + 1.85), 0.05, "M_WoodDark", segs=6)
     A.log(b, (-2.3, hy0 - 1.4, zf + 1.85), (1.3, hy0 - 1.4, zf + 1.85), 0.04, "M_WoodDark", segs=6)
     # roof (shingles) + chimney
-    A.gable_roof(b, hx0, hx1, hy0, hy1, zf + wall_h, 1.8, mat="M_Shingles", overhang=0.45)
+    wall_top = zf + wall_h
+    z_eave = A.gable_eave_for_wall(wall_top - 0.04, 1.8, hy0, hy1, 0.45)
+    A.gable_roof(b, hx0, hx1, hy0, hy1, z_eave, 1.8, mat="M_Shingles", overhang=0.45)
+    under = A.gable_roof_underside(z_eave, 1.8, hy0, hy1, 0.45)
     for x, sgn in ((hx0, -1), (hx1, 1)):
-        bm = bmesh.new()
-        vs = [bm.verts.new((x, hy0, zf + wall_h)), bm.verts.new((x, hy1, zf + wall_h)), bm.verts.new((x, 0, zf + wall_h + 1.75))]
-        bm.faces.new(vs if sgn > 0 else vs[::-1])
-        bm.normal_update()
-        b.add(bm, "M_Plaster", smooth=False)
+        A.gable_end(b, x, hy0, hy1, wall_top, lambda y: under(y) + 0.07, sgn)
     smokes.append(A.chimney(b, V((hx0 + 0.7, hy1 - 0.5, zf + wall_h - 0.2)), 2.6, 0.3))
     # wares on the counter and in front
     for k in range(5):
@@ -405,14 +437,16 @@ def pell_shop(asset_id="Shop_Pell", seed=301):
         if k % 2 == 0:
             pot(b, V((x, hy0 - 0.15, zf + 1.06)), 0.11, 0.24, "M_Clay" if k != 2 else "M_ClayDark")
         else:
-            b.add(C.bm_sphere(0.09, (x, hy0 - 0.2, zf + 1.15), (1, 1, 0.8), subd=2), "M_ClothYellow", smooth=True)
-    crate(b, V((-2.9, hy0 - 0.9, 0)), 0.6, rot=0.2)
-    crate(b, V((-2.75, hy0 - 0.85, 0.6)), 0.5, rot=-0.3)
-    for k in range(9):  # apples in the open crate
-        b.add(C.bm_sphere(0.05, (-2.9 + rnd.uniform(-0.18, 0.18), hy0 - 0.9 + rnd.uniform(-0.18, 0.18), 0.6 + rnd.uniform(0.0, 0.05)), subd=2),
-              "M_HeartRed", smooth=True)
-    barrel(b, V((2.9, hy0 - 0.7, 0)), 0.3, 0.85)
-    barrel(b, V((3.0, hy0 + 0.0, 0)), 0.28, 0.8)
+            b.add(C.bm_sphere(0.09, (x, hy0 - 0.2, zf + 1.06 + 0.068), (1, 1, 0.8), subd=2), "M_ClothYellow", smooth=True)
+    crate(b, V((-2.9, hy0 - 0.9, 0)), 0.6, rot=0.2, open_top=True)
+    crate(b, V((-3.25, hy0 + 0.25, 0)), 0.5, rot=-0.3)
+    for k in range(14):  # apples heaped in the open crate
+        rr_ = rnd.uniform(0, 0.17)
+        aa_ = rnd.uniform(0, math.tau)
+        b.add(C.bm_sphere(0.055, (-2.9 + math.cos(aa_) * rr_, hy0 - 0.9 + math.sin(aa_) * rr_, 0.6 * 0.7 + 0.065 + 0.06 * (1 - rr_ / 0.17) + 0.03 * (k % 3)),
+                          subd=2), "M_HeartRed", smooth=True)
+    barrel(b, V((2.95, hy0 - 0.75, 0)), 0.3, 0.85)
+    barrel(b, V((3.1, hy0 + 0.05, 0)), 0.28, 0.8)
     # hanging sign with a glimmer gem
     sp = V((hx1 + 0.05, hy0 - 0.1, zf + 2.5))
     A.log(b, sp, sp + V((0.9, 0, 0)), 0.03, "M_Iron", segs=5)
@@ -437,7 +471,7 @@ def pell_shop(asset_id="Shop_Pell", seed=301):
 def pot(b, base, r=0.18, h=0.4, mat="M_Clay"):
     prof = [(r * 0.55, 0), (r * 0.9, h * 0.15), (r, h * 0.45), (r * 0.8, h * 0.75), (r * 0.48, h * 0.86),
             (r * 0.55, h * 0.95), (r * 0.6, h), (r * 0.5, h * 1.0), (r * 0.45, h * 0.9)]
-    bm = C.bm_lathe(prof, segs=16, uv_metres=EM.metres(mat), close_bottom=True, close_top=False)
+    bm = C.bm_lathe(prof, segs=24, uv_metres=EM.metres(mat), close_bottom=True, close_top=False)
     C.transform(bm, loc=base)
     b.add(bm, mat, uv="keep", smooth=True, tint=A.jitter_tint(0.06))
 

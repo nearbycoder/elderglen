@@ -1,2 +1,0 @@
-/home/nearby/.t3/projects/tunic/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/cpp/CMakeLists.txt
-/home/nearby/.t3/projects/tunic/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/src/main/cpp/GameActivity/CMakeLists.txt

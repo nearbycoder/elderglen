@@ -11,12 +11,53 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
+import bmesh  # noqa: E402
+from mathutils import Quaternion, noise  # noqa: E402
+
 import env_core as C  # noqa: E402
 import env_materials as EM  # noqa: E402
 import env_plants as P  # noqa: E402
 
 V = C.V
 CAT = "Trees"
+
+
+# ============================================================================ canopy clusters
+
+def leaf_cluster(cards, c, s, outward, up_hint, rnd, phase, lod1=True):
+    """Three crossed cards per leaf clump: a cap facing out of the crown plus an X pair whose planes
+    CONTAIN the outward axis. Whatever the view direction, at least one card of the clump is seen
+    at >= ~45 degrees, so the canopy never shows razor-thin edge-on slivers at the silhouette."""
+    out = V(outward).normalized()
+    cap_n = (out + V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))) * 0.22).normalized()
+    cards.append(dict(c=c, s=s, rect=EM.ATLAS4[rnd.randrange(4)], n=cap_n, up=up_hint, roll=rnd.uniform(-0.9, 0.9),
+                      phase=phase, lod1=lod1))
+    t1 = out.orthogonal().normalized()
+    t1 = Quaternion(out, rnd.uniform(0, math.pi)) @ t1
+    t2 = out.cross(t1).normalized()
+    for k, t in enumerate((t1, t2)):
+        nrm = (t + out * 0.28).normalized()
+        cards.append(dict(c=c + out * s * 0.1, s=s * rnd.uniform(0.78, 0.92), rect=EM.ATLAS4[rnd.randrange(4)], n=nrm, up=out,
+                          roll=rnd.uniform(-0.3, 0.3), phase=phase, lod1=lod1 and k == 0))
+
+
+def crown_fill(blobs, crown_c, rxy, rz, reach, count, rnd, below_bias=0.6):
+    """Extra clump positions on the crown ellipsoid shell (mostly its underside) close to existing
+    blobs: thickens the canopy seen from below without leaves floating away from the branches."""
+    out = []
+    tries = 0
+    while len(out) < count and tries < count * 30:
+        tries += 1
+        u = V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized()
+        if u.z > 0.2 and rnd.random() < below_bias:
+            u.z = -abs(u.z)
+        k = rnd.uniform(0.72, 0.97)
+        p = crown_c + V((u.x * rxy * k, u.y * rxy * k, u.z * rz * k))
+        if min((p - bc).length for bc, _ in blobs) > reach:
+            continue
+        nrm = V((u.x / rxy, u.y / rxy, u.z / rz)).normalized()
+        out.append((p, nrm))
+    return out
 
 
 # ============================================================================ broadleaf / birch
@@ -56,18 +97,20 @@ def broadleaf(asset_id, seed, height, preset="oak", bark="M_BarkOak", leaf="M_Le
         shaped.append((crown_c + V((dn.x * rxy, dn.y * rxy, dn.z * rz)), bdir))
     blobs = shaped
     cards = []
+    cs = Pp["card"] * 0.82
     for bc, bdir in blobs:
-        nc = rnd.randint(*Pp["cards_per_blob"])
+        nclust = max(3, int(round(sum(Pp["cards_per_blob"]) / 2 / 2.2)))
         phase = rnd.random()
-        for k in range(nc):
+        for k in range(nclust):
             off = V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 0.7))) * Pp["blob_r"] * 0.45
             c = bc + off
             out = c - crown_c
-            out.z *= Pp.get("flatten", 0.7)
+            out = V((out.x / rxy, out.y / rxy, out.z / rz))
             out = out.normalized() if out.length > 1e-3 else V((0, 0, 1))
-            nrm = (out * 0.85 + V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized() * 0.4).normalized()
-            cards.append(dict(c=c, s=Pp["card"] * rnd.uniform(0.8, 1.2), rect=EM.ATLAS4[rnd.randrange(4)],
-                              n=nrm, up=(bdir + V((0, 0, 0.6))).normalized(), roll=rnd.uniform(-0.6, 0.6), phase=phase))
+            leaf_cluster(cards, c, cs * rnd.uniform(0.85, 1.15), out, (bdir + V((0, 0, 0.6))).normalized(), rnd, phase,
+                         lod1=k % 2 == 0)
+    for p, nrm in crown_fill(blobs, crown_c, rxy, rz, Pp["blob_r"] * 1.2, int(len(blobs) * 1.1), rnd):
+        leaf_cluster(cards, p, cs * rnd.uniform(0.9, 1.15), nrm, V((0, 0, 1)), rnd, rnd.random(), lod1=rnd.random() < 0.5)
     crown_h = zmax
     objs = []
     for lod in (0, 1):
@@ -86,8 +129,8 @@ def broadleaf(asset_id, seed, height, preset="oak", bark="M_BarkOak", leaf="M_Le
                   d * (trunk_r + L * 0.65) + V((0, 0, 0.0)), d * (trunk_r + L) + V((0, 0, -0.2))]
             b.add(C.bm_tube(rp, [trunk_r * 0.5, trunk_r * 0.4, trunk_r * 0.24, trunk_r * 0.12], segs=8, cap_start=False,
                             uv_metres=EM.metres(bark), rough=0.12, seed=seed + 50 + k, flat=0.55), bark, uv="keep")
-        use = cards if lod == 0 else cards[::2]
-        sc = 1.0 if lod == 0 else 1.35
+        use = cards if lod == 0 else [cd for cd in cards if cd["lod1"]]
+        sc = 1.0 if lod == 0 else 1.3
         for cd in use:
             card = P.bm_card_oriented(cd["c"], cd["s"] * sc, cd["s"] * sc, cd["rect"], cd["n"], cd["up"], cd["roll"])
             b.add(card, leaf, uv="keep", wind=C.wind_tree(0, crown_h, rad, cd["phase"], 0.8), normal_center=crown_c)
@@ -142,6 +185,10 @@ def pine(asset_id, seed, height, trunk_r=0.35):
             for tilt in (-0.5, 0.5):
                 nrm = (V((0, 0, 1)) + side * tilt + V((rnd.gauss(0, .2), rnd.gauss(0, .2), 0))).normalized()
                 cards.append(dict(c=p + d * s * 0.25, s=s, rect=EM.ATLAS4[rnd.randrange(4)], n=nrm, up=d, roll=0.0, phase=phase))
+            # third, near-vertical card containing the branch: the spray reads from the side too (no slivers)
+            nrm = (side + V((0, 0, 0.35)) + V((rnd.gauss(0, .1), rnd.gauss(0, .1), 0))).normalized()
+            cards.append(dict(c=p + d * s * 0.25 - V((0, 0, s * 0.08)), s=s * 0.85, rect=EM.ATLAS4[rnd.randrange(4)], n=nrm, up=d,
+                              roll=0.0, phase=phase))
     # top tuft
     for k in range(5):
         a = k / 5 * math.tau
@@ -191,9 +238,10 @@ def giant(asset_id, seed, height=34.0, trunk_r=2.6, lean=(0.04, 0.02)):
         tpts.append(V((lean[0] * z, lean[1] * z, z)) + wob * t)
         trad.append(trunk_r * (1 - 0.42 * t) * (1 + 0.5 * math.exp(-z / 2.5)))
     tpts[0] = tpts[0] - V((0, 0, 0.6))
-    for b, segs, rough in ((b0, 36, 0.12), (b1, 16, 0.1)):
-        b.add(C.bm_tube(tpts, trad, segs=segs, cap_start=True, cap_end=True, uv_metres=um, rough=rough, seed=seed,
-                        twist=0.035, flutes=(9, 0.22)), bark, uv="keep", moss=(0.62, 0.3, seed))
+    stp, srad = C.smooth_path(tpts, trad, sub=2)
+    for b, segs, rough, pp, rr_ in ((b0, 44, 0.12, stp, srad), (b1, 16, 0.1, tpts, trad)):
+        b.add(C.bm_tube(pp, rr_, segs=segs, cap_start=True, cap_end=True, uv_metres=um, rough=rough, seed=seed,
+                        twist=0.035 / (2 if b is b0 else 1), flutes=(9, 0.22)), bark, uv="keep", moss=(0.62, 0.3, seed))
     # buttress flanges: tall and thin, starting high on the trunk and diving into the ground
     nr = rnd.randint(7, 9)
     for k in range(nr):
@@ -204,14 +252,15 @@ def giant(asset_id, seed, height=34.0, trunk_r=2.6, lean=(0.04, 0.02)):
         pts, rads = [], []
         for i in range(10):
             t = i / 9
-            r_out = trunk_r * 0.35 + (reach + trunk_r * 0.4) * t
+            r_out = trunk_r * 0.3 + (reach + trunk_r * 0.4) * t
             z = z0 * (1 - t) ** 2.2 - 0.6 * t
             side = d.cross(V((0, 0, 1))) * math.sin(t * 2.2 + k) * 0.5
             pts.append(d * r_out + side + V((0, 0, z)))
             rads.append(trunk_r * 0.62 * (1 - t * 0.78))
-        for b, segs in ((b0, 14), (b1, 7)):
-            b.add(C.bm_tube(pts, rads, segs=segs, cap_start=False, uv_metres=um, rough=0.12, seed=seed + k * 3, flat=0.38,
-                            flat_axis="b"), bark, uv="keep", moss=(0.7, 0.4, seed + k))
+        pts, rads = C.smooth_path(pts, rads, sub=3)
+        for b, segs, pp, rr_ in ((b0, 20, pts, rads), (b1, 8, pts[::3] + [pts[-1]], rads[::3] + [rads[-1]])):
+            b.add(C.bm_tube(pp, rr_, segs=segs, cap_start=False, uv_metres=um, rough=0.1, seed=seed + k * 3, flat=0.4,
+                            flat_axis="b", flutes=(3, 0.12) if b is b0 else None), bark, uv="keep", moss=(0.7, 0.4, seed + k))
         # a smaller surface root continuing outward
         if rnd.random() < 0.7:
             p0 = pts[-3]
@@ -246,19 +295,26 @@ def giant(asset_id, seed, height=34.0, trunk_r=2.6, lean=(0.04, 0.02)):
     # flatten crown into a broad dome
     rx = max(math.hypot(bc.x - crown_c.x, bc.y - crown_c.y) for bc, _ in blobs)
     cards = []
+    shaped = []
     for bc, bdir in blobs:
-        phase = rnd.random()
         rr = math.hypot(bc.x - crown_c.x, bc.y - crown_c.y) / max(rx, 1)
-        bc = V((bc.x, bc.y, crown_c.z + 3.5 * (1 - rr * rr) + (bc.z - crown_c.z) * 0.4))
-        for k in range(rnd.randint(*Pc["cards_per_blob"])):
+        dome_z = crown_c.z + 3.5 * (1 - rr * rr) + (bc.z - crown_c.z) * 0.4
+        shaped.append((V((bc.x, bc.y, bc.z * 0.55 + dome_z * 0.45)), bdir))     # stay near the twigs that carry them
+    dome_c = crown_c - V((0, 0, 6))
+    for bc, bdir in shaped:
+        phase = rnd.random()
+        for k in range(3):
             c = bc + V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 0.5))) * Pc["blob_r"] * 0.5
-            out = c - (crown_c - V((0, 0, 6)))
+            out = (c - dome_c)
             out = out.normalized() if out.length > 1e-3 else V((0, 0, 1))
-            nrm = (out * 0.85 + V((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized() * 0.4).normalized()
-            cards.append(dict(c=c, s=Pc["card"] * rnd.uniform(0.8, 1.25), rect=EM.ATLAS4[rnd.randrange(4)], n=nrm,
-                              up=(bdir + V((0, 0, 0.5))).normalized(), roll=rnd.uniform(-0.6, 0.6), phase=phase))
+            leaf_cluster(cards, c, 3.7 * rnd.uniform(0.85, 1.2), out, (bdir + V((0, 0, 0.5))).normalized(), rnd, phase, lod1=k % 2 == 0)
+    # thicken the underside of the dome (the village looks UP into these crowns)
+    rz_ = 5.5
+    for p, nrm in crown_fill(shaped, crown_c + V((0, 0, 1.5)), rx * 0.95, rz_, Pc["blob_r"] * 1.3, int(len(shaped) * 1.2), rnd, 0.8):
+        leaf_cluster(cards, p, 3.9 * rnd.uniform(0.85, 1.15), (nrm + V((0, 0, -0.2))).normalized(), V((0, 0, 1)), rnd, rnd.random(),
+                     lod1=rnd.random() < 0.5)
     rad = rx
-    for b, use, sc in ((b0, cards, 1.0), (b1, cards[::2], 1.35)):
+    for b, use, sc in ((b0, cards, 1.0), (b1, [cd for cd in cards if cd["lod1"]], 1.3)):
         for cd in use:
             b.add(P.bm_card_oriented(cd["c"], cd["s"] * sc, cd["s"] * sc, cd["rect"], cd["n"], cd["up"], cd["roll"]),
                   "M_LeafAncient", uv="keep", wind=C.wind_tree(height * 0.4, height * 0.6, rad, cd["phase"], 0.6),
@@ -307,7 +363,8 @@ def log(asset_id, seed, length=5.0, r=0.45, mossy=True, hollow=False):
         p = pts[0].lerp(pts[-1], t)
         a_ = rnd.uniform(0.3, 2.8)
         d = V((rnd.uniform(-0.3, 0.3), math.cos(a_), math.sin(a_))).normalized()
-        b.add(C.bm_tube([p, p + d * (r + 0.35)], [r * 0.3, r * 0.15], segs=6, cap_start=False, uv_metres=1.0), "M_BarkOak", uv="keep")
+        b.add(C.bm_tube([p, p + d * (r + 0.08), p + d * (r + 0.24)], [r * 0.32, r * 0.24, r * 0.13], segs=8, cap_start=False,
+                        uv_metres=EM.metres("M_BarkOak"), rough=0.15, seed=seed + k, tip_point=True), "M_BarkOak", uv="keep")
     ob = b.build(ao_dist=1.0)
     col = C.collider_from_bm(C.bm_tube(pts[::2], [x * 0.95 for x in rad[::2]], segs=8), "collider")
     C.finish_asset([ob, col], CAT, asset_id, notes=f"fallen log {length:.1f} m long, lies along X", render_kw=dict(pitch=25))
@@ -346,6 +403,115 @@ def stump(asset_id, seed, r=0.5, h=0.6, roots=5):
     C.finish_asset([ob, col], CAT, asset_id, notes=f"tree stump r {r} m, h {h} m", render_kw=dict(pitch=28))
 
 
+def stump_island(asset_id="Stump_Island", seed=131, top_r=1.45, base_r=1.8, H=2.5):
+    """Training Grove centrepiece: a huge, flat-topped, mossy stump (~3.6 m wide at the foot) whose
+    sawn top is EXACTLY H above the base (the hero leaps onto it; a chest sits on it). Buttress roots
+    flare into the ground. collider: flat-topped cylinder (top at H, radius just inside the rim)."""
+    rnd = random.Random(seed)
+    b = C.Builder(asset_id)
+    bark = "M_BarkAncient"
+    um = EM.metres(bark)
+    n = 12
+    pts, rad = [], []
+    for i in range(n + 1):
+        t = i / n
+        z = -0.4 + (H + 0.4) * t
+        pts.append(V((0, 0, z)))
+        flare = (base_r - top_r) * math.exp(-max(0.0, z) / 0.55)
+        rad.append(top_r + flare + 0.04 * math.sin(t * 5.0))
+    tube = C.bm_tube(pts, rad, segs=40, cap_start=True, cap_end=True, uv_metres=um, rough=0.06, seed=seed, flutes=(11, 0.1))
+    body, caps = C.split_faces(tube, lambda f: len(f.verts) > 4)
+    top, _bottom = C.split_faces(caps, lambda f: f.calc_center_median().z < 0)
+    _bottom.free()
+    rim_r = {}
+    for v in body.verts:              # the bark rim is cut exactly at H
+        v.co.z = min(v.co.z, H)
+        if abs(v.co.z - H) < 1e-5:
+            k_ = int(round((math.atan2(v.co.y, v.co.x) % math.tau) / math.tau * 40)) % 40
+            rim_r[k_] = max(rim_r.get(k_, 0.0), math.hypot(v.co.x, v.co.y))
+    b.add(body, bark, uv="keep", smooth=45, moss=(0.55, 0.7, seed, "M_Moss", 0.35))
+    # sawn top: radial grid (so moss patches can be separate faces on the same plane), end-grain UVs
+    cap = bmesh.new()
+    rings = 7
+    segs = 40
+    rim = [V((math.cos(a) * r_, math.sin(a) * r_, H)) for a, r_ in
+           ((k / segs * math.tau, None) for k in range(segs))] if False else None
+    top_ring_r = []
+    for k in range(segs):              # the sawn face reaches 1.5 cm past the bark rim everywhere: no slit into the shell
+        top_ring_r.append(rim_r.get(k, rad[-1]) + 0.015)
+    grid = [[cap.verts.new((0, 0, H))]]
+    for j in range(1, rings + 1):
+        f = j / rings
+        grid.append([cap.verts.new((math.cos(k / segs * math.tau) * top_ring_r[k] * f, math.sin(k / segs * math.tau) * top_ring_r[k] * f, H))
+                     for k in range(segs)])
+    for k in range(segs):
+        k2 = (k + 1) % segs
+        cap.faces.new((grid[0][0], grid[1][k], grid[1][k2]))
+        for j in range(1, rings):
+            cap.faces.new((grid[j][k], grid[j + 1][k], grid[j + 1][k2], grid[j][k2]))
+    cap.normal_update()
+    for f in cap.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    C.planar_uv_disc(cap, V((0, 0, H)), top_r, V((0, 0, 1)))
+    grain, moss_top = C.split_faces(cap, lambda f: (math.hypot(*f.calc_center_median().xy) > top_r * 0.78 and
+                                                    noise.noise(f.calc_center_median() * 1.3 + V((seed, 0, 0))) > -0.05)
+                                    or noise.noise(f.calc_center_median() * 0.9 + V((0, seed, 3))) > 0.42)
+    b.add(grain, "M_EndGrain", uv="keep", smooth=False)
+    C.box_uv(moss_top, EM.metres("M_Moss"), (0.2, 0.7))
+    b.add(moss_top, "M_Moss", uv="keep", smooth=False)
+    top.free()
+    # buttress roots flaring into the ground
+    nr = 8
+    for k in range(nr):
+        a = k / nr * math.tau + rnd.uniform(-0.18, 0.18)
+        d = V((math.cos(a), math.sin(a), 0))
+        side = V((-d.y, d.x, 0))
+        big = k % 2 == 0
+        reach = rnd.uniform(1.3, 1.9) if big else rnd.uniform(0.8, 1.2)
+        z0 = rnd.uniform(1.2, 1.6) if big else rnd.uniform(0.6, 0.9)
+        rp, rr = [], []
+        for i in range(8):
+            t = i / 7
+            rp.append(d * (top_r * 0.75 + (reach + 0.5) * t) + side * math.sin(t * 2.4 + k) * 0.15 + V((0, 0, z0 * (1 - t) ** 1.7 - 0.28 * t)))
+            rr.append((0.55 if big else 0.34) * (1 - t * 0.7))
+        rp, rr = C.smooth_path(rp, rr, sub=3)
+        b.add(C.bm_tube(rp, rr, segs=14, cap_start=False, uv_metres=um, rough=0.08, seed=seed + k, flat=0.62, flat_axis="b", tip_point=True),
+              bark, uv="keep", moss=(0.5, 0.7, seed + k, "M_Moss", 0.35))
+    # bracket fungi on the side and a few grass / fern tufts at the foot
+    for k in range(5):
+        a = rnd.uniform(0, math.tau)
+        z = rnd.uniform(0.7, 2.0)
+        r_here = top_r + (base_r - top_r) * math.exp(-z / 0.55)
+        d = V((math.cos(a), math.sin(a), 0))
+        w = rnd.uniform(0.16, 0.26)
+        shelf = C.bm_lathe([(0.0, 0.0), (w, 0.01), (w * 0.95, 0.04), (w * 0.5, 0.06), (0.0, 0.065)], segs=12, uv_metres=0.4)
+        for v in shelf.verts:
+            v.co.y *= 0.65
+            v.co.x += w * 0.3
+        rot = math.atan2(d.y, d.x)
+        C.transform(shelf, loc=d * (r_here * 0.94) + V((0, 0, z)), rot=(0, 0, rot))
+        b.add(shelf, "M_MushroomBrown", uv="keep", smooth=True)
+    for k in range(14):
+        a = rnd.uniform(0, math.tau)
+        rr_ = rnd.uniform(base_r + 0.1, base_r + 1.2)
+        c = V((math.cos(a) * rr_, math.sin(a) * rr_, 0))
+        cell = rnd.randrange(4)
+        for j in range(2):
+            ang = rnd.random() * math.pi
+            b.add(C.bm_card(c, 0.8, 0.6, EM.ATLAS4[cell], normal=(math.cos(ang), math.sin(ang), 0), bend=0.06, segs_v=2),
+                  "M_GrassCards", uv="keep", wind=C.wind_grass(0.6, rnd.random(), 0.25), normal_fn=lambda co: (0, 0, 1), normal_blend=0.6)
+    ob = b.build(ao_dist=1.2, ao_samples=16)
+    col = C.collider_from_bm(C.bm_cyl(top_r * 0.97, H, segs=20, center=(0, 0, 0)), "collider")
+    C.socket("socket_chest", (0, 0.2, H), ob)
+    C.finish_asset([ob, col], CAT, asset_id,
+                   notes=f"Training Grove stump island: flat sawn top at exactly z={H} (top ~{top_r * 2:.1f} m across), foot ~{base_r * 2:.1f} m "
+                         f"wide, buttress roots reach ~{base_r + 2.2:.1f} m from the centre; pivot = base centre. collider = flat-topped "
+                         f"cylinder r {top_r * 0.97:.2f} m, top at {H} (land on it / place the chest); socket_chest at (0, 0.2, {H}) "
+                         "(chest base, chest front facing -Y)",
+                   render_kw=dict(pitch=22), figure=(base_r + 1.2, -base_r - 1.0))
+
+
 ASSETS = {
     "Tree_Oak_A": lambda: broadleaf("Tree_Oak_A", 11, 9.0, trunk_r=0.36),
     "Tree_Oak_B": lambda: broadleaf("Tree_Oak_B", 23, 11.5, trunk_r=0.45, lean=(0.08, 0.03)),
@@ -362,6 +528,7 @@ ASSETS = {
     "Log_B": lambda: log("Log_B", 97, 3.5, 0.55),
     "Stump_A": lambda: stump("Stump_A", 101, 0.45, 0.55),
     "Stump_B": lambda: stump("Stump_B", 103, 0.8, 0.9, 6),
+    "Stump_Island": lambda: stump_island(),
 }
 
 

@@ -120,6 +120,9 @@ namespace Elderglen
                 Vector2 pp = new(Mathf.Cos(a) * rr, Mathf.Sin(a) * rr);
                 if (Vector2.Distance(pp, new Vector2(16, -66)) < 14f) continue; // keep the gate pass open
                 if (HeightField.DistToPath(pp, Brook, out _) < 8f) continue;
+                // the Training Grove sits on the ring: push trees back out of its hedge and pit
+                Vector2 fromGrove = pp - GroveCenter;
+                if (fromGrove.magnitude < 19f) pp = GroveCenter + fromGrove.normalized * 19f;
                 Kit.GiantTree(root, P(pp.x, pp.y) - Vector3.up * 0.5f, 0.9f + (i % 3) * 0.12f, i);
             }
             // regular trees inside the glade
@@ -294,7 +297,7 @@ namespace Elderglen
             Ambient.Motes(root, new Vector3(0, 2, 0), 60f, 140);
 
             // ---------------- grass
-            GrassField.Create(root, hf, new Rect(-62, -70, 124, 132), 5.5f,
+            GrassField.Create(root, hf, new Rect(-62, -70, 124, 132), 8f,
                 (x, z) =>
                 {
                     var p = new Vector2(x, z);
@@ -349,8 +352,10 @@ namespace Elderglen
             // local X must run across the brook: yaw so that (cos y, -sin y) = perpendicular
             Vector2 across = new(dir.y, -dir.x);
             float yaw = Mathf.Atan2(-across.y, across.x) * Mathf.Rad2Deg;
-            float bank = Mathf.Max(hf.H(at.x + across.x * 2.6f, at.y + across.y * 2.6f), hf.H(at.x - across.x * 2.6f, at.y - across.y * 2.6f));
-            Kit.Prop(root, "Footbridge", new Vector3(at.x, bank - 0.05f, at.y), yaw, 1.15f, true, Surface.Wood,
+            bool longKit = Art.HasModel("Footbridge_Long");
+            float reach = longKit ? 3.4f : 2.6f;   // the deck ends rest on the banks
+            float bank = Mathf.Max(hf.H(at.x + across.x * reach, at.y + across.y * reach), hf.H(at.x - across.x * reach, at.y - across.y * reach));
+            Kit.Prop(root, longKit ? "Footbridge_Long" : "Footbridge", new Vector3(at.x, bank - 0.05f, at.y), yaw, longKit ? 1f : 1.15f, true, Surface.Wood,
                 t => Prim.Box(t, new Vector3(0, 0.15f, 0), new Vector3(6f, 0.3f, 2.2f), Art.Mat("Wood"), true));
         }
 
@@ -420,7 +425,8 @@ namespace Elderglen
                 Kit.Prop(root, "Stump", new Vector3(s2.x, -2.4f, s2.y), Kit.Hash(new Vector3(s2.x, 0, s2.y)) * 360f, 1f, true, Surface.Wood,
                     t => Prim.Cylinder(t, Vector3.zero, 1.0f, 2.6f, Art.Mat("Bark"), true));
             // the island with the chest
-            Kit.Prop(root, "Ledge", new Vector3(pc.x, -2.3f, pc.y), 45, 1f, true, Surface.Stone,
+            if (Art.HasModel("Stump_Island")) Prim.Place("Stump_Island", root, new Vector3(pc.x, -2.3f, pc.y), 200, 1f, true, Surface.Wood);
+            else Kit.Prop(root, "Ledge", new Vector3(pc.x, -2.3f, pc.y), 45, 1f, true, Surface.Stone,
                 t => Prim.Box(t, new Vector3(0, 1.25f, 0), new Vector3(3.6f, 2.5f, 3.6f), Art.Mat("Stone"), true));
             if (!TitleMode)
             {

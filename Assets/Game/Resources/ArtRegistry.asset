@@ -354,6 +354,9 @@ MonoBehaviour:
   - id: Ruin_Paving
     prefab: {fileID: 919132149155446097, guid: 381865b6a36d24892a3421c6bb32eaa7, type: 3}
     clips: []
+  - id: Ruin_Tower
+    prefab: {fileID: 919132149155446097, guid: 6f81d84427a25e29bb304b9c4b677c88, type: 3}
+    clips: []
   - id: Ruin_Wall_A
     prefab: {fileID: 919132149155446097, guid: 4ffeb25ad6e065b26b757a5d2050f1ed, type: 3}
     clips: []
@@ -540,6 +543,9 @@ MonoBehaviour:
   - id: Stump_B
     prefab: {fileID: 919132149155446097, guid: 6ca2dc76839bf0fe29583dccbf55edc6, type: 3}
     clips: []
+  - id: Stump_Island
+    prefab: {fileID: 919132149155446097, guid: 2f581a4aead9caf1bb8e866741249a5c, type: 3}
+    clips: []
   - id: Tree_Birch_A
     prefab: {fileID: 919132149155446097, guid: cb9db4264ba6f10f0ba94b0a0d27b5e3, type: 3}
     clips: []
@@ -602,6 +608,9 @@ MonoBehaviour:
     clips: []
   - id: Footbridge
     prefab: {fileID: 919132149155446097, guid: 405665b2e99bc10e887a09061309036e, type: 3}
+    clips: []
+  - id: Footbridge_Long
+    prefab: {fileID: 919132149155446097, guid: 641cf8d64b065b619af79a72ae02f98a, type: 3}
     clips: []
   - id: House_Stilt_A
     prefab: {fileID: 919132149155446097, guid: 6b7b6de7bb1230b74b36c4e9499df9cf, type: 3}
@@ -1147,6 +1156,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 461825602460234b0a91ad6963de55bd, type: 2}
   - id: DoorBoss
     material: {fileID: 2100000, guid: 2aa273d60b394986f871c87ea263ce68, type: 2}
+  - id: DungeonCeiling
+    material: {fileID: 2100000, guid: 9c218fcc096068100b3dac106b1859e4, type: 2}
   - id: DungeonFloor
     material: {fileID: 2100000, guid: ea96070fbe60046da8b2ad0a9f500547, type: 2}
   - id: DungeonWall

@@ -46,7 +46,8 @@ namespace Elderglen
             // the river valley
             float rv = HeightField.DistToPath(p, River, out _);
             h = Mathf.Lerp(h, Mathf.Min(h, RoadY - 0.5f), Mathf.SmoothStep(1, 0, Mathf.InverseLerp(9f, 26f, rv)));
-            h -= 4.2f * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(4f, 8.5f, rv));
+            // a broad, soft channel: the water's edge (mesh half-width 7.2) tucks under a gentle grassy bank
+            h -= 4.2f * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(1.5f, 10.5f, rv));
             // ruins sit on a low rise; the lone tree on a knoll
             h += 3f * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(10f, 26f, Vector2.Distance(p, Ruins)));
             h += 2.5f * Mathf.SmoothStep(1, 0, Mathf.InverseLerp(6f, 22f, Vector2.Distance(p, LoneTree)));
@@ -60,7 +61,11 @@ namespace Elderglen
             float dirt = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(1.4f, 3.2f, rd)) * (0.8f + HeightField.Noise(x, z, 0.25f, 2, 3f) * 0.4f);
             float flowers = Mathf.Clamp01(HeightField.Noise(x, z, 0.02f, 2, 11f) * 2f - 0.2f) * (1 - dirt);
             float rv = HeightField.DistToPath(p, River, out _);
-            float stone = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(6f, 10f, rv));
+            // pebbles only on the river bed and at the waterline (ragged, not a paved band); muddy patches above
+            float rvn = rv + HeightField.Noise(x, z, 0.12f, 2, 9f) * 3.5f;
+            float stone = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(5.4f, 7.4f, rvn));
+            float mud = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(7f, 9.8f, rvn)) * (1 - stone) * Mathf.Clamp01(0.45f + HeightField.Noise(x, z, 0.3f, 2, 4f) * 1.5f);
+            dirt = Mathf.Max(dirt, mud * 0.75f);
             stone = Mathf.Max(stone, Mathf.SmoothStep(1, 0, Mathf.InverseLerp(9f, 14f, Vector2.Distance(p, Ruins))) * 0.8f);
             float rock = Mathf.Clamp01(Mathf.InverseLerp(185f, 205f, Mathf.Max(Mathf.Abs(x), Mathf.Abs(z))));
             return new Color(flowers * (1 - stone), dirt * (1 - stone), rock, stone);
@@ -207,7 +212,7 @@ namespace Elderglen
 
             Ambient.Motes(root, new Vector3(0, 3, 0), 120f, 160);
 
-            GrassField.Create(root, hf, new Rect(-180, -180, 360, 360), 4.5f,
+            GrassField.Create(root, hf, new Rect(-180, -180, 360, 360), 6f,
                 (x, z) =>
                 {
                     var p = new Vector2(x, z);
@@ -260,13 +265,15 @@ namespace Elderglen
                     t => Prim.Cylinder(t, Vector3.zero, 0.5f, 2.5f + (i % 3), Art.Mat("Stone"), true));
             // the tower: climb the vines for the heart piece
             Vector3 tower = c + new Vector3(4f, 0, 4f);
-            Kit.Prop(root, "RuinTower", tower, 45, 1f, true, Surface.Stone, t =>
+            bool towerKit = Art.HasModel("Ruin_Tower");
+            Kit.Prop(root, towerKit ? "Ruin_Tower" : "RuinTower", tower, 45, 1f, true, Surface.Stone, t =>
             {
                 var g = new GameObject("tower"); g.transform.SetParent(t, false);
                 Prim.Box(g.transform, new Vector3(0, 3.5f, 0), new Vector3(4f, 7f, 4f), Art.Mat("Stone"), true);
                 return g;
             });
-            Climbable.Create(root, tower + Quaternion.Euler(0, 45, 0) * new Vector3(0, 0, 2.05f), 45, 7f, tower + Vector3.up * 7.05f, "VineWall");
+            // the kit tower carries its own vine lattice on its front face: only the climb volume is needed
+            Climbable.Create(root, tower + Quaternion.Euler(0, 45, 0) * new Vector3(0, 0, 2.05f), 45, 7f, tower + Vector3.up * 7.05f, towerKit ? null : "VineWall");
             if (!Game.Save.Flag("hp_ruins"))
             {
                 var hp = Pickup.Drop(tower + Vector3.up * 7.4f, new Reward { kind = RewardKind.HeartPiece }, false, -1);

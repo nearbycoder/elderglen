@@ -15,6 +15,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh  # noqa: E402
+import bpy  # noqa: E402
 from mathutils import Matrix, noise  # noqa: E402
 
 import env_arch as A  # noqa: E402
@@ -40,17 +41,38 @@ def child(builder, parent, pivot, ao=True):
     return ob
 
 
-def sblock(b, center, size, mat="M_StoneBlocks", rot=(0, 0, 0), chip=0.02, bevel=0.04, seed=None, moss=None, tint=None):
+def sblock(b, center, size, mat="M_StoneBlocks", rot=(0, 0, 0), chip=0.02, bevel=0.04, seed=None, moss=None, tint=None, top=None):
+    """Chipped, bevelled masonry block. top=z snaps the block's top face to exactly z (flat wall caps)."""
     bm = C.bm_box(size, bevel=min(bevel, min(size) * 0.3), segs=2)
     s = seed if seed is not None else A.RND.randint(0, 9999)
+    top_vs = [v for v in bm.verts if v.co.z > size[2] / 2 - 1e-5]
     for v in bm.verts:
         v.co += noise.noise_vector(v.co * 2.5 + V((s * 0.3, s * 0.7, 0))) * chip
     C.box_uv(bm, EM.metres(mat), (A.RND.random(), A.RND.random()))
     C.transform(bm, loc=center, rot=rot)
+    if top is not None:
+        for v in bm.verts:
+            v.co.z = min(v.co.z, top)
+        for v in top_vs:
+            v.co.z = top
     b.add(bm, mat, uv="keep", smooth=35, tint=tint or A.jitter_tint(0.08), moss=moss)
 
 
 # ============================================================================ walls
+
+def clamp_mesh(ob, half_w=None, zmax=None, half_d=None):
+    """Hard limits for grid kit pieces: |x| <= half_w (neighbours along a wall line never overlap),
+    z <= zmax (flat cap for a ceiling slab), |y| <= half_d. Applied to the built mesh."""
+    for v in ob.data.vertices:
+        c = v.co
+        if half_w is not None:
+            c.x = max(-half_w, min(half_w, c.x))
+        if half_d is not None:
+            c.y = max(-half_d, min(half_d, c.y))
+        if zmax is not None:
+            c.z = min(zmax, c.z)
+    ob.data.update()
+
 
 def damp_tint(co):
     """Vertical colour gradient for dungeon masonry: damp, mossy-green and darker at the foot,
@@ -93,16 +115,22 @@ def wall_body(b, w=WW, h=WH, t=WT, opening=None, seed=0):
     xs[-1] = w / 2
     for i in range(len(xs) - 1):
         x0, x1 = xs[i], xs[i + 1]
-        sblock(b, ((x0 + x1) / 2, -0.08, h - 0.2), (x1 - x0 - 0.02, 0.3, 0.4), seed=rnd.randint(0, 999),
-               moss=(0.6, 1.5, i + 30, "M_Moss", 0.2))
-    # proud blocks aligned with the 0.4 m courses
+        # cornice: front 0.24 m proud, back flush with the inner face, top EXACTLY at the wall top (flat cap for ceilings)
+        sblock(b, ((x0 + x1) / 2, -0.12, h - 0.2), (x1 - x0 - 0.02, 0.24, 0.4), seed=rnd.randint(0, 999),
+               moss=(0.6, 1.5, i + 30, "M_Moss", 0.2), top=h)
+    # proud blocks aligned with the 0.4 m courses (never two overlapping in one course)
+    used = {}
     for k in range(rnd.randint(4, 7)):
         course = rnd.randint(2, 12)
         z = course * 0.4 + 0.2
-        x = rnd.uniform(-w / 2 + 0.5, w / 2 - 0.5)
+        x = rnd.uniform(-w / 2 + 0.6, w / 2 - 0.6)
+        bw = rnd.uniform(0.6, 1.0)
         if opening and abs(x) < opening[0] / 2 + 0.6 and z < opening[1] + 0.4:
             continue
-        sblock(b, (x, -0.02, z), (rnd.uniform(0.6, 1.0), 0.08, 0.38), seed=rnd.randint(0, 999), chip=0.015)
+        if any(abs(x - x2) < (bw + w2) / 2 + 0.05 for x2, w2 in used.get(course, [])):
+            continue
+        used.setdefault(course, []).append((x, bw))
+        sblock(b, (x, -0.02, z), (bw, 0.08, 0.38), seed=rnd.randint(0, 999), chip=0.015)
 
 
 def wall(asset_id, kind="plain", seed=1):
@@ -151,7 +179,7 @@ def wall(asset_id, kind="plain", seed=1):
         # ragged edge stones and rubble on the floor
         for k in range(14):
             a = math.pi * k / 13
-            c = V((math.cos(a) * 1.35, rnd.uniform(0.0, WT), 1.5 + math.sin(a) * 1.6))
+            c = V((math.cos(a) * 1.35, rnd.uniform(0.05, WT - 0.3), 1.5 + math.sin(a) * 1.6))
             sblock(b, c, (rnd.uniform(0.3, 0.55), rnd.uniform(0.3, 0.5), rnd.uniform(0.25, 0.4)),
                    rot=(rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5), rnd.uniform(-0.5, 0.5)), chip=0.04)
         for k in range(10):
@@ -173,7 +201,7 @@ def wall(asset_id, kind="plain", seed=1):
         sblock(b, (0, -0.07, DH + 0.3), (DW + 1.0, 0.24, 0.6), mat="M_Stone", chip=0.01)
         for k in range(7):
             a = math.pi * (k + 0.5) / 7
-            c = V((math.cos(a) * 1.55, -0.08, DH + 0.15 + math.sin(a) * 0.9))
+            c = V((math.cos(a) * 1.55, -0.1, DH + 0.15 + math.sin(a) * 0.9))
             sblock(b, c, (0.42, 0.22, 0.5), mat="M_Stone", rot=(0, -(a - math.pi / 2), 0), chip=0.01)
         note = f"wall with a {DW} x {DH} m door opening (place Dng_Door_* at the same pivot)"
     elif kind == "low":
@@ -194,19 +222,23 @@ def wall(asset_id, kind="plain", seed=1):
     if kind == "roots":
         um = EM.metres("M_RootBark")
         for k in range(5):
-            x0 = rnd.uniform(-1.8, 1.8)
-            pts = [V((x0 + rnd.uniform(-0.3, 0.3), -0.1, WH + 0.2))]
+            # roots creep out from under the cornice and run down the face; they stay inside x +-2.0
+            # (neighbours along a wall line never overlap) and their tops are flat at <= 6.0
+            r0 = rnd.uniform(0.12, 0.26)
+            lim = WW / 2 - r0 - 0.12
+            x0 = rnd.uniform(-lim + 0.3, lim - 0.3)
+            pts = [V((x0, -0.1, WH - r0 * 0.6))]
             for j in range(6):
                 p = pts[-1]
-                pts.append(V((p.x + rnd.uniform(-0.6, 0.6), -0.08 - rnd.uniform(0, 0.12), p.z - rnd.uniform(0.7, 1.2))))
+                nx = max(-lim, min(lim, p.x + rnd.uniform(-0.6, 0.6)))
+                pts.append(V((nx, -0.08 - rnd.uniform(0, 0.12), p.z - rnd.uniform(0.7, 1.2))))
                 if pts[-1].z < 0.05:
                     pts[-1].z = 0.05
                     pts[-1].y -= 0.25
                     break
-            r0 = rnd.uniform(0.12, 0.28)
-            b.add(C.bm_tube(pts, [r0 * (1 - 0.6 * i / len(pts)) for i in range(len(pts))], segs=8, uv_metres=um, rough=0.15,
-                            seed=seed + k, cap_start=False, tip_point=True), "M_RootBark", uv="keep", smooth=True,
-                  moss=(0.6, 1.0, k, "M_Moss", 0.3))
+            sp, sr = C.smooth_path(pts, [r0 * (1 - 0.6 * i / len(pts)) for i in range(len(pts))], sub=4)
+            b.add(C.bm_tube(sp, sr, segs=9, uv_metres=um, rough=0.12, seed=seed + k, cap_start=True, tip_point=True),
+                  "M_RootBark", uv="keep", smooth=True, moss=(0.6, 1.0, k, "M_Moss", 0.3))
         for k in range(3):
             x = rnd.uniform(-1.5, 1.5)
             L = rnd.uniform(1.5, 3.0)
@@ -247,6 +279,11 @@ def wall(asset_id, kind="plain", seed=1):
             b.add(C.bm_tube(pts, [0.06] * 7, segs=6, uv_metres=um, rough=0.12, seed=10 + j), "M_RootBark", uv="keep", smooth=True)
         note = "CLIMBABLE root-vine wall: vine mat + root lattice on the inner face, climb area x -1.6..1.6, z 0..5.7"
     ob = b.build(ao_dist=0.6, ao_samples=14, ao_strength=0.8)
+    if kind != "low":
+        clamp_mesh(ob, WW / 2, WH)
+        for v in ob.data.vertices:          # nothing pokes out of the hidden back face either
+            v.co.y = min(v.co.y, WT)
+        ob.data.update()
     cols = []
     if kind in ("cracked_open", "door"):
         ow = 2.4
@@ -281,8 +318,9 @@ def corner(asset_id, seed=21, kind="outer"):
         z += hh
         k += 1
     sblock(b, (0, 0, 0.3), (s + 0.25, s + 0.25, 0.6), seed=1, moss=(0.6, 1.5, 1, "M_Moss", 0.25))
-    sblock(b, (0, 0, WH - 0.2), (s + 0.3, s + 0.3, 0.4), seed=2, mat="M_Stone")
+    sblock(b, (0, 0, WH - 0.2), (s + 0.3, s + 0.3, 0.4), seed=2, mat="M_Stone", top=WH)
     ob = b.build(ao_dist=0.8)
+    clamp_mesh(ob, None, WH)
     col = C.collider_box((s + 0.3, s + 0.3, WH), (0, 0, WH / 2))
     done([ob, col], asset_id, "corner pillar 1 x 1 x 6 m: pivot at the grid corner (covers wall-end seams for inner and outer corners)",
          figure=(1.2, -1.2))
@@ -301,15 +339,16 @@ def pillar(asset_id, seed=31, h=WH, rooty=False):
         ring = C.bm_tube([V((0, 0, z - 0.12)), V((0, 0, z + 0.12))], [0.53, 0.53], segs=8, uv_metres=2.0)
         b.add(ring, "M_Stone", uv="keep", smooth=30)
     sblock(b, (0, 0, h - 0.6), (1.25, 1.25, 0.2), seed=3, mat="M_Stone")
-    sblock(b, (0, 0, h - 0.25), (1.5, 1.5, 0.5), seed=4, mat="M_Stone")
+    sblock(b, (0, 0, h - 0.25), (1.5, 1.5, 0.5), seed=4, mat="M_Stone", top=h)
     if rooty:
         um = EM.metres("M_RootBark")
         for k in range(3):
             ph = k / 3 * math.tau
-            pts = [V((math.cos(ph + t * 0.4) * 0.6, math.sin(ph + t * 0.4) * 0.6, h - t * 0.6)) for t in range(10)]
+            pts = [V((math.cos(ph + t * 0.4) * 0.6, math.sin(ph + t * 0.4) * 0.6, h - 0.3 - t * 0.58)) for t in range(10)]
             b.add(C.bm_tube(pts, [0.16 - t * 0.012 for t in range(10)], segs=7, uv_metres=um, rough=0.15, seed=k, tip_point=True),
                   "M_RootBark", uv="keep", smooth=True, moss=(0.6, 1.0, k, "M_Moss", 0.3))
     ob = b.build(ao_dist=0.8)
+    clamp_mesh(ob, None, h)
     col = C.collider_box((1.0, 1.0, h), (0, 0, h / 2))
     done([ob, col], asset_id, f"free-standing octagonal pillar {h} m" + (" wrapped in roots" if rooty else ""), figure=(1.4, -1.0))
 
@@ -355,9 +394,10 @@ def arch(asset_id="Dng_Arch", seed=41):
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method="EAR_CLIP")
     C.box_uv(bm, 2.0, (0, 0))
     b.add(bm, "M_StoneBlocks", uv="keep", smooth=False)
-    for sx in (-1, 1):
-        sblock(b, (sx * (WW / 2 - 0.12), 0.3, spring / 2), (0.25, 0.6, spring), seed=sx + 50)
+    for sx in (-1, 1):   # end blocks, recessed 4 cm behind the pier faces (no coplanar fronts)
+        sblock(b, (sx * (WW / 2 - 0.12), 0.32, spring / 2), (0.25, 0.56, spring), seed=sx + 50)
     ob = b.build(ao_dist=0.8)
+    clamp_mesh(ob, WW / 2, WH)
     cols = [C.collider_box((0.75, 0.6, WH), (-(span / 2 + 0.37), 0.3, WH / 2), "collider"),
             C.collider_box((0.75, 0.6, WH), ((span / 2 + 0.37), 0.3, WH / 2), "collider_R"),
             C.collider_box((span, 0.6, WH - spring - r * 0.7), (0, 0.3, (WH + spring + r * 0.7) / 2), "collider_top")]
@@ -413,33 +453,63 @@ def floor(asset_id, seed=51, roots=False):
 
 
 def ceiling(asset_id="Dng_Ceiling", seed=55):
+    """Ceiling tile meant to be laid edge to edge over a whole room at 6.0 m. Underside at z=0 (pivot),
+    a THIN 0.25 m soffit above it. Everything that crosses the tile edge is periodic over 4 m (the
+    stone rib along X at y=0 and the roots), so neighbouring tiles continue each other seamlessly;
+    the soffit's block texture is world-aligned (2 m tile -> exactly 2 repeats per 4 m)."""
     A.seed(seed)
     rnd = random.Random(seed)
     b = C.Builder(asset_id)
-    slab = C.bm_box((WW, WW, 0.6), center=(0, 0, 0.3))
+    T = 0.25
+    slab = C.bm_box((WW, WW, T), center=(0, 0, T / 2))
     C.box_uv(slab, 2.0, (0, 0))
-    b.add(slab, "M_StoneBlocks", uv="keep", smooth=False, tint=(0.7, 0.7, 0.7))
+    b.add(slab, "M_StoneBlocks", uv="keep", smooth=False, tint=(0.62, 0.6, 0.58), max_edge=0.7)
+    # stone rib along X through the middle: four 1 m voussoir blocks, chamfered, hanging 0.32 m
+    for i in range(4):
+        x = -WW / 2 + 0.5 + i
+        sblock(b, (x, 0, -0.14), (0.985, 0.5, 0.32), mat="M_Stone", chip=0.008, bevel=0.05, seed=seed + i,
+               tint=(0.72, 0.7, 0.66))
+    # cross ribs (half on each tile edge would double up; instead two thin joists along Y between the rib and the edges)
+    for sx in (-1, 1):
+        for y0, y1 in ((-WW / 2, -0.25), (0.25, WW / 2)):
+            sblock(b, (sx * 1.0, (y0 + y1) / 2, -0.09), (0.28, y1 - y0 - 0.01, 0.2), mat="M_Stone", chip=0.006, bevel=0.035,
+                   seed=seed + 20 + int(sx * 3 + y0), tint=(0.66, 0.64, 0.6))
     um = EM.metres("M_RootBark")
+    # periodic roots creeping across the soffit (same y/z/radius at x=-2 and x=+2 -> continuous across tiles)
+    for k, (y0, amp, r0) in enumerate(((-1.45, 0.22, 0.13), (1.3, 0.3, 0.16), (0.65, 0.18, 0.09))):
+        n = 16
+        pts = [V((-WW / 2 - 0.02 + (WW + 0.04) * i / n,
+                  y0 + amp * math.sin(math.tau * i / n + k),
+                  -r0 * 0.55 - 0.04 * (1 - math.cos(math.tau * i / n)) * 0.5)) for i in range(n + 1)]
+        b.add(C.bm_tube(pts, [r0] * (n + 1), segs=8, uv_metres=um, rough=0.0, seed=seed + k, cap_start=False, cap_end=False, flat=0.8),
+              "M_RootBark", uv="keep", smooth=True)
+    # tangles that come down out of the soffit and go back up (self-contained, never cross an edge)
     for k in range(3):
-        a = rnd.uniform(0, math.pi)
-        d = V((math.cos(a), math.sin(a), 0))
-        pts = [d * (-2.3 + 4.6 * t / 5) + V((0, 0, -0.05 - math.sin(math.pi * t / 5) * 0.4)) for t in range(6)]
-        b.add(C.bm_tube(pts, [0.2] * 6, segs=7, uv_metres=um, rough=0.15, seed=k, cap_start=False, cap_end=False), "M_RootBark",
-              uv="keep", smooth=True)
-    for k in range(4):
-        top = V((rnd.uniform(-1.5, 1.5), rnd.uniform(-1.5, 1.5), 0))
-        L = rnd.uniform(1.0, 2.2)
+        c = V((rnd.uniform(-1.3, 1.3), rnd.choice([-1, 1]) * rnd.uniform(0.7, 1.5), 0))
+        d = V((math.cos(k * 2.1), math.sin(k * 2.1), 0))
+        L = rnd.uniform(0.9, 1.4)
+        pts = [c - d * L / 2 + V((0, 0, 0.05))] + [c + d * (L * (t / 4 - 0.5)) + V((0, 0, -0.35 * math.sin(math.pi * t / 4))) for t in range(1, 4)] \
+            + [c + d * L / 2 + V((0, 0, 0.05))]
+        b.add(C.bm_tube(pts, [0.07, 0.09, 0.08, 0.07, 0.06], segs=7, uv_metres=um, rough=0.15, seed=seed + 10 + k, cap_start=False,
+                        cap_end=False), "M_RootBark", uv="keep", smooth=True)
+    # hanging root curtains (cards) from the roots and the rib
+    for k in range(6):
+        top = V((rnd.uniform(-1.6, 1.6), rnd.choice([-1.45, 1.3, 0.0]) + rnd.uniform(-0.15, 0.15), -0.12))
+        L = rnd.uniform(0.8, 1.9)
         ang = rnd.random() * math.pi
-        strip = P.bm_strip([top, top - V((0, 0, L / 2)), top - V((0, 0, L))], [0.8, 0.7, 0.5], EM.ATLAS2[k % 2],
+        strip = P.bm_strip([top, top - V((0, 0, L / 2)), top - V((0, 0, L))], [0.75, 0.65, 0.45], EM.ATLAS2[k % 2],
                            side=V((math.cos(ang), math.sin(ang), 0)))
         uvl = strip.loops.layers.uv.active
         for f in strip.faces:
             for loop in f.loops:
                 loop[uvl].uv.y = 1 - loop[uvl].uv.y
-        b.add(strip, "M_HangingRoots", uv="keep", wind=lambda co, L=L: (min(1, -co.z / L), 0.3, 0.2))
-    ob = b.build(ao=False)
-    done([ob], asset_id, "ceiling tile 4 x 4 m: underside at z=0 (pivot), slab above; roots + hanging root cards below. "
-                         "Place at room height (6 m)", pitch=-25, ground=False)
+        b.add(strip, "M_HangingRoots", uv="keep", wind=lambda co, L=L, z0=top.z: (min(1, (z0 - co.z) / L), 0.3, 0.2))
+    ob = b.build(ao=True, ao_dist=0.5, ao_samples=12, ground=False)
+    clamp_mesh(ob, WW / 2 + 0.02, T, WW / 2)
+    done([ob], asset_id, "ceiling tile 4 x 4 m for laying edge to edge over a room: underside at z=0 (pivot) -> place at the wall top "
+                         "(6.0 m); thin 0.25 m soffit, a stone rib along X at y=0 and joists along Y hang up to 0.32 m below, periodic "
+                         "roots cross the tile edges seamlessly, root curtains hang to ~-2 m. No collider (ceilings are out of reach)",
+         pitch=-25, ground=False)
 
 
 def stairs(asset_id="Dng_Stairs", seed=61):
@@ -474,8 +544,9 @@ def ramp(asset_id="Dng_Ramp", seed=63):
     body = C.bm_hull([(-WW / 2, -2.0, 0), (WW / 2, -2.0, 0), (-WW / 2, 2.0, 0), (WW / 2, 2.0, 0), (-WW / 2, 2.0, 2.0), (WW / 2, 2.0, 2.0)])
     C.box_uv(body, 2.0, (0, 0))
     b.add(body, "M_StoneFloor", uv="keep", smooth=False)
-    for sx in (-1, 1):
-        sblock(b, (sx * (WW / 2 - 0.15), 0.0, 0.05), (0.3, 4.0, 0.1), chip=0.0)
+    for sx in (-1, 1):    # curbs that follow the slope (outer face 1 cm inside the ramp's side -> no z-fight)
+        A.plank(b, (sx * (WW / 2 - 0.15), -2.0, 0.0), (sx * (WW / 2 - 0.15), 2.0, 2.0), 0.28, 0.16, "M_StoneBlocks",
+                up=(0, -0.447, 0.894), bevel=0.02, warp=0.0)
     ob = b.build(ao_dist=0.6)
     col = C.collider_from_bm(C.bm_hull([(-WW / 2, -2.0, 0), (WW / 2, -2.0, 0), (-WW / 2, 2.0, 0), (WW / 2, 2.0, 0), (-WW / 2, 2.0, 2.0),
                                         (WW / 2, 2.0, 2.0)]), "collider")
@@ -542,15 +613,22 @@ def door_wood(asset_id="Dng_Door_Wood", locked=False, seed=71):
     if locked:
         # chains crossing + padlock child `lock`
         for sgn in (-1, 1):
-            pts = [V((sgn * DW / 2 * 0.95, -0.27, DH * 0.85)), V((0, -0.32, DH * 0.48)), V((-sgn * DW / 2 * 0.95, -0.27, DH * 0.12))]
-            for i in range(14):
-                t = i / 13
-                p = pts[0].lerp(pts[2], t) + V((0, -0.06 * math.sin(math.pi * t), 0))
-                link = C.bm_tube([p + V((math.cos(a) * 0.05, 0, math.sin(a) * 0.08)) for a in [k * math.tau / 8 for k in range(9)]],
-                                 [0.012] * 9, segs=4, cap_start=False, cap_end=False)
-                rot = Matrix.Rotation((i % 2) * math.pi / 2, 4, V((sgn, 0, -1)).normalized())
-                link.transform(Matrix.Translation(p) @ rot @ Matrix.Translation(-p))
-                b.add(link, "M_Iron", uv="box", smooth=True)
+            a0 = V((sgn * DW / 2 * 0.95, -0.25, DH * 0.85))
+            a1 = V((-sgn * DW / 2 * 0.95, -0.25, DH * 0.12))
+            t_dir = (a1 - a0).normalized()
+            L = (a1 - a0).length
+            pitch_ = 0.105                    # link inner length -> consecutive links interlock
+            nl = int(L / pitch_)
+            n_face = V((0, -1, 0))
+            n_side = t_dir.cross(n_face).normalized()
+            for i in range(nl + 1):
+                t = i / nl
+                p = a0.lerp(a1, t) + V((0, -0.05 * math.sin(math.pi * t) - (0.012 if sgn > 0 else 0.0), 0))
+                nn = n_face if i % 2 else n_side           # alternate link planes
+                ring = [p + t_dir * math.cos(a) * 0.072 + nn * math.sin(a) * 0.038 for a in [k * math.tau / 10 for k in range(11)]]
+                b.add(C.bm_tube(ring, [0.011] * 11, segs=5, cap_start=False, cap_end=False), "M_Iron", uv="box", smooth=True)
+            for end in (a0, a1):            # wall staples the chain hangs from
+                b.add(C.bm_box((0.12, 0.05, 0.12), center=end + V((0, 0.07, 0)), bevel=0.01), "M_Iron", smooth=40)
         ob = b.build(ao_dist=0.5)
         lb = C.Builder("lock")
         body = C.bm_box((0.36, 0.14, 0.32), center=(0, -0.42, DH * 0.42), bevel=0.04)
@@ -647,8 +725,9 @@ def rune_glyphs(b, rnd, center, normal, up, size, mat="M_RuneGlow", count=3):
             if i == 0:
                 x0, y0, x1, y1 = 0, -size, 0, size
             off = (k - (count - 1) / 2) * size * 1.3
-            p0 = V(center) + r * (x0 + off) + u * y0 + n * 0.012
-            p1 = V(center) + r * (x1 + off) + u * y1 + n * 0.012
+            lift = 0.012 + 0.0015 * i          # strokes of one glyph never share a plane
+            p0 = V(center) + r * (x0 + off) + u * y0 + n * lift
+            p1 = V(center) + r * (x1 + off) + u * y1 + n * lift
             d = p1 - p0
             if d.length < 1e-3:
                 continue
@@ -791,7 +870,8 @@ def brazier(asset_id="Dng_Brazier", seed=89):
         a = k * 2.4
         r = 0.05 + 0.035 * k
         lump = C.bm_rock(1.0, seed=k, scale=(0.1, 0.08, 0.06), subd=2, facets=4)
-        C.transform(lump, loc=(math.cos(a) * r, math.sin(a) * r, 0.97 + 0.01 * (k % 3)))
+        inner = 0.92 + 0.03 * r / 0.32 if r < 0.32 else 0.95 + 0.15 * (r - 0.32) / 0.18     # bowl's inner surface
+        C.transform(lump, loc=(math.cos(a) * r, math.sin(a) * r, inner - 0.02 + 0.012 * (k % 3)))
         eb.add(lump, "M_Flame", smooth=30, ao=False)
     child(eb, ob, (0, 0, 1.0), ao=False)
     col = C.collider_from_bm(C.bm_cyl(0.55, 1.12, segs=8), "collider")
@@ -965,6 +1045,8 @@ def root_column(asset_id, seed, h=10.0, r=1.4):
     b = C.Builder(asset_id)
     um = EM.metres("M_RootBark")
     strands = 5
+    from mathutils.bvhtree import BVHTree
+    surf = bmesh.new()
     for k in range(strands):
         ph = k / strands * math.tau
         pts, rad = [], []
@@ -975,14 +1057,36 @@ def root_column(asset_id, seed, h=10.0, r=1.4):
             rr = r * 0.55 * flare
             pts.append(V((math.cos(a) * rr, math.sin(a) * rr, -0.3 + (h + 0.6) * tt)))
             rad.append(r * 0.48 * (1 + 0.3 * math.sin(tt * 7 + k)))
-        b.add(C.bm_tube(pts, rad, segs=10, uv_metres=um, rough=0.18, seed=seed + k, cap_start=False, cap_end=False), "M_RootBark",
-              uv="keep", smooth=True, moss=(0.5, 0.6, seed + k, "M_Moss", 0.3))
+        tube = C.bm_tube(pts, rad, segs=10, uv_metres=um, rough=0.18, seed=seed + k, cap_start=True, cap_end=True)   # capped: seen from above
+        tmp = bpy.data.meshes.new("_t")
+        tube.to_mesh(tmp)
+        surf.from_mesh(tmp)
+        bpy.data.meshes.remove(tmp)
+        b.add(tube, "M_RootBark", uv="keep", smooth=True, moss=(0.5, 0.6, seed + k, "M_Moss", 0.3))
     core = C.bm_tube([V((0, 0, 0)), V((0, 0, h))], [r * 0.6, r * 0.6], segs=10, uv_metres=um, rough=0.1, seed=seed)
     b.add(core, "M_RootBark", uv="keep", smooth=True, tint=(0.6, 0.6, 0.6))
-    for k in range(4):
+    # glowing mushroom clusters growing ON the strands (ray-cast onto the surface, stem along the normal)
+    tree = BVHTree.FromBMesh(surf)
+    surf.free()
+    for k in range(5):
         a = rnd.uniform(0, math.tau)
-        c = V((math.cos(a) * r * 1.1, math.sin(a) * r * 1.1, rnd.uniform(0.1, 2.0)))
-        b.add(C.bm_sphere(0.1, c, subd=2), "M_MushroomGlow", smooth=True, ao=False)
+        z = rnd.uniform(0.4, 2.2)
+        d = V((math.cos(a), math.sin(a), 0))
+        hit = tree.ray_cast(d * r * 4 + V((0, 0, z)), -d, r * 5)
+        if hit[0] is None:
+            continue
+        p0, nrm = hit[0], hit[1].normalized()
+        upn = (nrm + V((0, 0, 0.9))).normalized()
+        for j in range(rnd.randint(2, 3)):
+            off = V((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.5, 0.5))) * 0.1
+            base = p0 + off - nrm * 0.04
+            cr = rnd.uniform(0.1, 0.17)
+            stem = C.bm_tube([base, base + upn * cr * 1.3], [cr * 0.3, cr * 0.25], segs=6, cap_start=False)
+            b.add(stem, "M_Mushroom", smooth=True)
+            cap = C.bm_lathe([(cr * 0.25, 0), (cr, cr * 0.15), (cr * 0.85, cr * 0.5), (0.0, cr * 0.7)], segs=10, uv_metres=0.4)
+            q = V((0, 0, 1)).rotation_difference(upn)
+            cap.transform(Matrix.Translation(base + upn * cr * 1.2) @ q.to_matrix().to_4x4())
+            b.add(cap, "M_MushroomGlow", uv="keep", smooth=True, ao=False)
     ob = b.build(ao_dist=1.5)
     col = C.collider_from_bm(C.bm_cyl(r * 1.1, h, segs=10), "collider")
     done([ob, col], asset_id, f"giant root column {h} m tall, ~{r * 2:.1f} m thick, flared base/top (floor-to-ceiling); pivot at the floor",
@@ -1037,12 +1141,13 @@ def boss_arena(asset_id="Dng_BossArena", R=12.0, H=12.0, seed=99):
         r0 = rnd.uniform(0.3, 0.5)
         b.add(C.bm_tube(pts, [r0 * (1 - 0.6 * j / 6) for j in range(len(pts))], segs=9, uv_metres=um, rough=0.18, seed=k, flat=0.6,
                         cap_start=False, tip_point=True), "M_RootBark", uv="keep", smooth=True)
-        for j in range(1, len(pts) - 1):  # thorns
+        for j in range(1, len(pts) - 1):  # thorns (rooted inside the local root radius)
             p = pts[j]
+            rj = r0 * (1 - 0.6 * j / 6)
             for s2 in (-1, 1):
                 dd = (d.cross(V((0, 0, 1))) * s2 + V((0, 0, 0.8))).normalized()
-                b.add(C.bm_tube([p + dd * r0 * 0.6, p + dd * (r0 + 0.35)], [0.07, 0.005], segs=5, tip_point=True), "M_RootBark",
-                      uv="box", smooth=True)
+                b.add(C.bm_tube([p + dd * rj * 0.3, p + dd * (rj + 0.35)], [min(0.07, rj * 0.4), 0.005], segs=5, tip_point=True),
+                      "M_RootBark", uv="box", smooth=True)
     floor_ob = b.build(ao_dist=1.5, ground=False)
     # walls ring
     wb = C.Builder("walls")

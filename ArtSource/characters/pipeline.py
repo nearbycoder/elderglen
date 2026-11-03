@@ -20,6 +20,14 @@ def log(*a):
     print("[char]", *a, flush=True)
 
 
+def snapshot_follow_source(o, arm):
+    """Skin a copy of the body part as it was before hidden faces were removed; garments in
+    'follow'/'skirt' mode copy their weights from it."""
+    FOLLOW_SRC.clear()
+    names, W = compute_weights(o, arm, "env", None)
+    FOLLOW_SRC.update(verts=[tuple(x) for x in C.verts_np(o)], names=list(names), W=W)
+
+
 def delete_hidden(objs_by_name, hide):
     """Delete faces of object `name` whose centre is inside `field` by more than |margin|."""
     for name, field, margin in hide:
@@ -59,6 +67,16 @@ def set_attr(obj, name, value, kind="INT", domain="POINT"):
         a.data.foreach_set("value", np.full(n, float(value), dtype=np.float32))
 
 
+def store_debug_parts(body, part_ids, names):
+    """Debug-only (after export): per-vertex part index + part names, used by anim_audit.py."""
+    me = body.data
+    if "dbg_part" in me.attributes:
+        me.attributes.remove(me.attributes["dbg_part"])
+    a = me.attributes.new("dbg_part", "INT", "POINT")
+    a.data.foreach_set("value", np.asarray(part_ids, dtype=np.int32))
+    body["part_names"] = list(names)
+
+
 def get_attr(obj, name):
     me = obj.data
     a = me.attributes[name]
@@ -67,32 +85,95 @@ def get_attr(obj, name):
     return v
 
 
+FOLLOW_SRC = {}     # "verts", "names", "W": weights of the full (un-hidden) body surface, set by the builders
+
+
+def follow_weights(v, k=4):
+    """Copy weights from the nearest points of the full body surface (garments and accessories that
+    lie on the body move exactly like the skin under them)."""
+    from mathutils import kdtree
+    src = FOLLOW_SRC
+    if "kd" not in src:
+        kd = kdtree.KDTree(len(src["verts"]))
+        for i, p in enumerate(src["verts"]):
+            kd.insert(p, i)
+        kd.balance()
+        src["kd"] = kd
+    kd = src["kd"]
+    W = np.zeros((len(v), len(src["names"])))
+    for i, p in enumerate(v):
+        hits = kd.find_n(p, k)
+        ws = np.array([1.0 / (h[2] + 0.004) for h in hits])
+        idx = [h[1] for h in hits]
+        W[i] = (src["W"][idx] * ws[:, None]).sum(0) / ws.sum()
+    return list(src["names"]), W
+
+
+def skirt_weights(v, arm, names, W, kmax=0.8):
+    """Skirts/robes below the hips: each half follows its own thigh (more towards the hem, the centre
+    line shared by both), the rest stays on the hips. No shin influence (the hem never folds back)."""
+    hip_z = arm.data.bones["thigh.L"].head_local.z
+    hx = abs(arm.data.bones["thigh.L"].head_local.x)
+    W = W / np.maximum(W.sum(1, keepdims=True), 1e-12)
+    for n in ("hips", "thigh.L", "thigh.R"):
+        if n not in names:
+            names = names + [n]
+            W = np.concatenate([W, np.zeros((len(v), 1))], 1)
+    jh, jl, jr = names.index("hips"), names.index("thigh.L"), names.index("thigh.R")
+    below = np.clip((hip_z + 0.01 - v[:, 2]) / 0.06, 0, 1)            # 0 above the hips -> 1 below
+    depth = np.clip((hip_z - v[:, 2]) / 0.3, 0, 1)
+    k = kmax * (0.35 + 0.65 * depth ** 0.7) * below
+    side = 1 / (1 + np.exp(-v[:, 0] / (0.35 * hx)))                     # 1 on the left (+X), 0 right
+    leg = np.zeros_like(W)
+    leg[:, jl] = side * k
+    leg[:, jr] = (1 - side) * k
+    leg[:, jh] = 1 - k
+    # long skirts/robes: below the knee part of each leg's share moves with the shin, so the hem goes
+    # with the lower leg instead of letting the shin and foot swing back through it
+    knee_z = arm.data.bones["shin.L"].head_local.z
+    sh = np.clip((knee_z + 0.02 - v[:, 2]) / 0.3, 0, 1) * 0.45
+    if np.any(sh > 0):
+        for n in ("shin.L", "shin.R"):
+            if n not in names:
+                names = names + [n]
+                W = np.concatenate([W, np.zeros((len(v), 1))], 1)
+                leg = np.concatenate([leg, np.zeros((len(v), 1))], 1)
+        jsl, jsr = names.index("shin.L"), names.index("shin.R")
+        leg[:, jsl] = leg[:, jl] * sh
+        leg[:, jsr] = leg[:, jr] * sh
+        leg[:, jl] *= 1 - sh
+        leg[:, jr] *= 1 - sh
+    return names, W * (1 - below[:, None]) + leg * below[:, None]
+
+
 def compute_weights(obj, arm, mode, bones, sigma=0.018, smooth_iters=6):
     v = C.verts_np(obj)
     if mode in ("rigid",) and bones and len(bones) == 1:
         names = [bones[0]]
         W = np.ones((len(v), 1))
         return names, W
-    names, W = C.envelope_weights(arm, v, bones=bones, sigma=sigma)
-    if mode == "skirt":
-        # skirt: hips own most of it; thighs push the lower part (fading in below the hip joints)
-        hip_z = arm.data.bones["thigh.L"].head_local.z
-        jh = names.index("hips")
-        tl = [names.index(n) for n in names if n.startswith("thigh") or n.startswith("shin")]
-        k = np.clip((hip_z + 0.02 - v[:, 2]) / 0.22, 0, 1) * 0.5
-        W = W / W.sum(1, keepdims=True)
-        removed = np.zeros(len(v))
-        for j in tl:
-            removed += W[:, j] * (1 - k)
-            W[:, j] *= k
-        W[:, jh] += removed
-    elif mode == "rigid":
-        # several bones but no blending inside a single piece: nearest owner at the piece centroid
-        pass
+    base = mode.split(":")[0]
+    if base == "spider_body":
+        # cephalothorax rigid on `body`, abdomen on `abdomen`, a short blend across the waist (the leg
+        # roots are all on the cephalothorax, so the swaying abdomen never sweeps across them)
+        ab = arm.data.bones["abdomen"]
+        L = (ab.tail_local - ab.head_local).length
+        y0 = ab.head_local.y + 0.12 * L
+        t = np.clip((v[:, 1] - y0) / (0.22 * L), 0, 1)
+        t = t * t * (3 - 2 * t)
+        W = np.stack([1 - t, t], 1)
+        return ["body", "abdomen"], W
+    if base in ("follow", "skirt") and FOLLOW_SRC:
+        names, W = follow_weights(v)
+    else:
+        names, W = C.envelope_weights(arm, v, bones=bones, sigma=sigma)
+    if base == "skirt":
+        kmax = float(mode.split(":")[1]) if ":" in mode else 0.8
+        names, W = skirt_weights(v, arm, list(names), W, kmax)
     if mode != "rigid":
         edges = C.adjacency(obj)
         W = C.normalize_top(W, 6, 0.01)
-        W = C.smooth_weights(W, edges, iters=smooth_iters, lam=0.5)
+        W = C.smooth_weights(W, edges, iters=smooth_iters if base != "follow" else 2, lam=0.5)
     W = C.normalize_top(W, 4, 0.03)
     return names, W
 

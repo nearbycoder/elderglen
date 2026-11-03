@@ -111,19 +111,24 @@ def ruin_wall(asset_id, seed, L=5.0, h=2.6, t=0.7):
     z = 0
     course = 0.42
     row = 0
+    below = None                        # x-intervals laid in the previous course (nothing may float)
     while z < h:
         x = -L / 2 + (0.3 if row % 2 else 0)
+        laid = []
         while x < L / 2 - 0.1:
             bl = rnd.uniform(0.6, 1.1)
             x1 = min(L / 2, x + bl)
             xm = (x + x1) / 2
             top = prof[min(8, int((xm + L / 2) / L * 8 + 0.5))]
-            if z + course * 0.5 < top and rnd.random() > 0.04:
+            support = (x1 - x) if below is None else sum(max(0.0, min(x1, b1) - max(x, b0)) for b0, b1 in below)
+            if z + course * 0.5 < top and rnd.random() > 0.04 and support > 0.45 * (x1 - x):
+                laid.append((x, x1))
                 block(b, (xm, rnd.uniform(-0.03, 0.03), z + course / 2), (x1 - x - 0.03, t * rnd.uniform(0.92, 1.0), course - 0.02),
                       rot=(0, 0, rnd.uniform(-0.03, 0.03)), seed=rnd.randint(0, 9999))
             x = x1 + 0.01
         z += course
         row += 1
+        below = laid
     for k in range(3):
         block(b, (rnd.uniform(-L / 2, L / 2), -t - rnd.uniform(0.2, 0.8), 0.18), (0.7, 0.5, 0.36),
               rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 3)), seed=rnd.randint(0, 999))
@@ -176,7 +181,7 @@ def pillar(asset_id, seed, h=4.0, r=0.42, broken_h=None, fallen=False):
                    render_kw=dict(pitch=12), figure=(1.4, -1.2))
 
 
-def stone_bridge(asset_id="StoneBridge", span=12.0, width=3.6, rise=3.6):
+def stone_bridge(asset_id="StoneBridge", span=12.0, width=3.6, rise=2.4):
     """Single-arch stone bridge spanning X (river 12 m wide). Deck ends at z=0 at x=+-(span/2+2.5);
     the deck humps to ~0.9 m at the centre. Arch springs at z=-2.6 (river bed / water ~-1.6)."""
     rnd = random.Random(91)
@@ -199,7 +204,7 @@ def stone_bridge(asset_id="StoneBridge", span=12.0, width=3.6, rise=3.6):
     rows = []
     for i in range(25):
         a = math.pi * i / 24
-        rows.append([vault.verts.new((math.cos(a) * R, y, spring + math.sin(a) * rise)) for y in (-width / 2 + 0.6, width / 2 - 0.6)])
+        rows.append([vault.verts.new((math.cos(a) * R, y, spring + math.sin(a) * rise)) for y in (-width / 2 + 0.5, width / 2 - 0.5)])
     for i in range(24):
         vault.faces.new((rows[i][1], rows[i + 1][1], rows[i + 1][0], rows[i][0]))
     vault.normal_update()
@@ -269,16 +274,210 @@ def stone_bridge(asset_id="StoneBridge", span=12.0, width=3.6, rise=3.6):
                    render_kw=dict(pitch=12, yaw=-35, ground=False), figure=(-L / 2 + 1.0, -width / 2 - 1.0))
 
 
+def ruin_tower(asset_id="Ruin_Tower", seed=131, W=4.0, H=7.0):
+    """Crumbling square watch-tower, W x W m, flat walkable top at EXACTLY H. The -Y face is covered
+    by a climbable vine lattice (sockets on that face); broken parapet stubs stand on the other three
+    edges only, so the climb tops out onto open floor. Missing facing blocks, quoins, a blocked
+    doorway at the back, arrow slits and fallen blocks at the foot."""
+    rnd = random.Random(seed)
+    A.seed(seed)
+    b = C.Builder(asset_id)
+    h2 = W / 2
+    # masonry core (world-aligned block texture: courses run continuously round the corners)
+    core = C.bm_box((W, W, H), center=(0, 0, H / 2 - 0.1))          # z -0.1 .. H-0.1 (under the floor slabs)
+    C.box_uv(core, EM.metres("M_StoneBlocks"), (0.0, 0.0))
+    b.add(core, "M_StoneBlocks", uv="keep", smooth=False, tint=lambda co: (0.95 - 0.12 * max(0, 1 - co.z / 1.5),
+                                                                              0.93 - 0.06 * max(0, 1 - co.z / 1.5),
+                                                                              0.88 - 0.14 * max(0, 1 - co.z / 1.5)),
+          max_edge=0.8)
+    # top floor: flagstones, top face exactly at H
+    for i in range(2):
+        for j in range(2):
+            fw = (W - 0.26) / 2                       # floor sits inside the cornice ring (no coplanar overlap)
+            bm = C.bm_box((fw - 0.02, fw - 0.02, 0.14), bevel=0.02, segs=1)
+            top_vs = [v for v in bm.verts if v.co.z > 0.069]
+            for v in bm.verts:
+                v.co.x += noise.noise(v.co * 3 + V((i, j, 0))) * 0.006
+            C.box_uv(bm, 2.0, (rnd.random(), rnd.random()))
+            C.transform(bm, loc=(-fw / 2 + fw * i, -fw / 2 + fw * j, H - 0.07))
+            for v in top_vs:
+                v.co.z = H
+            b.add(bm, "M_StoneFloor", uv="keep", smooth=30, tint=A.jitter_tint(0.06))
+    # quoins: alternating long/short corner stones, proud 4 cm
+    for cx in (-1, 1):
+        for cy in (-1, 1):
+            z = 0.15
+            k = 0
+            while z < H - 0.55:
+                hh = 0.5
+                long_x = (k + (cx * cy > 0)) % 2 == 0
+                sx, sy = (0.95, 0.55) if long_x else (0.55, 0.95)
+                if rnd.random() < 0.07 and z > 2.0:
+                    z += hh
+                    k += 1
+                    continue                   # a missing quoin
+                block(b, (cx * (h2 - sx / 2 + 0.04), cy * (h2 - sy / 2 + 0.04), z + hh / 2), (sx, sy, hh - 0.025),
+                      seed=rnd.randint(0, 9999), chip=0.03, moss=False)
+                z += hh
+                k += 1
+    # plinth course and a string course at mid-height (all four faces)
+    for z, hh, proud in ((0.0, 0.45, 0.12), (H * 0.52, 0.28, 0.07)):
+        for side in range(4):
+            a = side * math.pi / 2
+            n = V((math.sin(a), -math.cos(a), 0))
+            t = V((math.cos(a), math.sin(a), 0))
+            lim = h2 + proud if side % 2 == 0 else h2 - 0.1      # +-X courses butt into the +-Y ones at the corners
+            x = -lim
+            while x < lim - 0.05:
+                L = min(rnd.uniform(0.7, 1.2), lim - x)
+                c = n * (h2 + proud / 2 - 0.05) + t * (x + L / 2) + V((0, 0, z + hh / 2))
+                block(b, c, (L - 0.02, proud + 0.1, hh - 0.02), rot=(0, 0, a), seed=rnd.randint(0, 9999), chip=0.025,
+                      moss=z < 0.1)
+                x += L
+    # cornice course just under the top, on all four faces, top flush with H
+    for side in range(4):
+        a = side * math.pi / 2
+        n = V((math.sin(a), -math.cos(a), 0))
+        t = V((math.cos(a), math.sin(a), 0))
+        lim = h2 + 0.17 if side % 2 == 0 else h2 - 0.13
+        x = -lim
+        while x < lim - 0.05:
+            L = min(rnd.uniform(0.8, 1.2), lim - x)
+            c = n * (h2 + 0.02) + t * (x + L / 2) + V((0, 0, H - 0.2))
+            bm = C.bm_box((L - 0.02, 0.3, 0.4), bevel=0.04, segs=2)
+            top_vs = [v for v in bm.verts if v.co.z > 0.199]
+            off = V((rnd.random() * 9, rnd.random() * 9, 0))
+            for v in bm.verts:
+                v.co += noise.noise_vector(v.co * 2.2 + off) * 0.02
+            C.box_uv(bm, EM.metres("M_StoneWarm"), (rnd.random(), rnd.random()))
+            C.transform(bm, loc=c, rot=(0, 0, a))
+            for v in bm.verts:
+                v.co.z = min(v.co.z, H)
+            for v in top_vs:
+                v.co.z = H
+            b.add(bm, "M_StoneWarm", uv="keep", smooth=35, tint=A.jitter_tint(0.08))
+            x += L
+    # missing facing blocks (dark recesses) + arrow slits on the side and back faces
+    for side, (u, z, w_, h_) in ((1, (-0.6, 3.3, 0.18, 0.9)), (1, (0.7, 5.4, 0.18, 0.8)), (2, (0.3, 4.4, 0.18, 0.9)),
+                                 (3, (-0.4, 2.9, 0.18, 0.9)), (3, (0.5, 5.6, 0.18, 0.7))):
+        a = side * math.pi / 2
+        n = V((math.sin(a), -math.cos(a), 0))
+        t = V((math.cos(a), math.sin(a), 0))
+        slit = C.bm_box((w_, 0.06, h_), center=(0, 0, 0))
+        C.transform(slit, loc=n * (h2 + 0.002) + t * u + V((0, 0, z)), rot=(0, 0, a))
+        b.add(slit, "M_StoneBlocks", smooth=False, tint=(0.08, 0.07, 0.06), ao=False)
+        for sgn in (-1, 1):   # lintel + sill stones
+            block(b, n * (h2 + 0.03) + t * u + V((0, 0, z + sgn * (h_ / 2 + 0.1))), (0.6, 0.12, 0.2), rot=(0, 0, a),
+                  seed=rnd.randint(0, 999), chip=0.015, moss=False)
+    for side, u, z in ((1, 0.9, 1.6), (2, -1.1, 3.9), (3, 1.0, 4.6), (2, 0.8, 6.1)):
+        a = side * math.pi / 2
+        n = V((math.sin(a), -math.cos(a), 0))
+        t = V((math.cos(a), math.sin(a), 0))
+        hole = C.bm_box((0.7, 0.08, 0.38), center=(0, 0, 0))
+        C.transform(hole, loc=n * (h2 - 0.03) + t * u + V((0, 0, z)), rot=(0, 0, a))
+        b.add(hole, "M_StoneBlocks", smooth=False, tint=(0.25, 0.23, 0.2))
+        for sgn in (-1, 1):       # the neighbours of a missing block stand slightly proud
+            block(b, n * (h2 + 0.02) + t * (u + sgn * 0.75) + V((0, 0, z)), (0.75, 0.1, 0.38), rot=(0, 0, a),
+                  seed=rnd.randint(0, 999), chip=0.02, moss=False)
+    # blocked doorway at the back (+Y face): arched frame + rubble fill
+    n = V((0, 1, 0))
+    for sx in (-1, 1):
+        for k in range(4):
+            block(b, (sx * 0.75, h2 + 0.06, 0.45 + k * 0.45 + 0.22), (0.34, 0.16, 0.43), seed=rnd.randint(0, 999), chip=0.02, moss=False)
+    arch_blocks(b, rnd, 0, 1.2, 2.25, 0.16, 0.3, 7, y=h2 + 0.06)
+    for k in range(9):
+        block(b, (rnd.uniform(-0.5, 0.5), h2 + 0.02, 0.6 + k * 0.2), (rnd.uniform(0.3, 0.45), 0.08, 0.2),
+              rot=(0, rnd.uniform(-0.3, 0.3), 0), seed=rnd.randint(0, 999), chip=0.03, moss=False)
+    # broken parapet stubs on the +X, -X and +Y edges (never on the -Y climb edge)
+    stubs = [((h2 - 0.25, 1.2), (0.5, 1.1), 0.75), ((h2 - 0.25, -0.6), (0.5, 0.8), 0.45), ((-h2 + 0.25, 0.9), (0.5, 1.5), 0.9),
+             ((0.3, h2 - 0.25), (1.6, 0.5), 0.55), ((-1.4, h2 - 0.25), (1.0, 0.5), 0.35), ((h2 - 0.3, h2 - 0.3), (0.6, 0.6), 1.05)]
+    cols_extra = []
+    for i, ((x, y), (sx, sy), hh) in enumerate(stubs):
+        zc = H
+        while zc < H + hh - 0.05:
+            ch = min(0.32, H + hh - zc)
+            block(b, (x + rnd.uniform(-0.02, 0.02), y + rnd.uniform(-0.02, 0.02), zc + ch / 2), (sx, sy, ch - 0.02),
+                  rot=(0, 0, rnd.uniform(-0.04, 0.04)), seed=rnd.randint(0, 9999), chip=0.04)
+            zc += ch
+        cols_extra.append(C.collider_box((sx, sy, hh), (x, y, H + hh / 2), f"collider_parapet_{i}"))
+    # rubble: fallen blocks and a broken quoin at the foot (clear of the climb face's centre)
+    for k in range(7):
+        a = rnd.uniform(0, math.tau)
+        d = V((math.cos(a), math.sin(a), 0))
+        p = d * rnd.uniform(h2 + 0.5, h2 + 1.6)
+        if p.y < -h2 and abs(p.x) < 1.6:
+            continue
+        block(b, (p.x, p.y, 0.16), (rnd.uniform(0.4, 0.8), rnd.uniform(0.3, 0.5), 0.32),
+              rot=(rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), rnd.uniform(0, 3)), seed=rnd.randint(0, 999), chip=0.05)
+    # --- climbable vine face (-Y): vine mat + woody stems lattice, climb area x -1.6..1.6, z 0..H
+    fy = -h2 - 0.18             # clear of the plinth / string / cornice courses
+    mat_ = bmesh.new()
+    uvl = mat_.loops.layers.uv.verify()
+    nx, nz = 4, 12
+    rows = []
+    for j in range(nz + 1):
+        z = 0.05 + (H - 0.05) * j / nz
+        rows.append([mat_.verts.new((-1.75 + 3.5 * i / nx, fy - 0.04 * math.sin(i * 1.7 + j), z)) for i in range(nx + 1)])
+    for j in range(nz):
+        for i in range(nx):
+            f = mat_.faces.new((rows[j][i], rows[j][i + 1], rows[j + 1][i + 1], rows[j + 1][i]))
+            for loop in f.loops:
+                co = loop.vert.co
+                loop[uvl].uv = ((co.x + 1.75) / 1.75, co.z / 1.75)
+    b.add(mat_, "M_Vines", uv="keep", wind=lambda co: (0.08, 0.5, 0.15), normal_fn=lambda co: (0, -1, 0), normal_blend=0.8)
+    um = EM.metres("M_RootBark")
+    for k in range(5):
+        x = -1.6 + k * 0.8
+        pts = [V((x + math.sin(j * 0.8 + k) * 0.22, fy - 0.06, min(H - 0.06, 0.0 + j * 0.62))) for j in range(12)]
+        b.add(C.bm_tube(C.smooth_path(pts, sub=2), 0.075, segs=6, uv_metres=um, rough=0.12, seed=k, cap_start=False),
+              "M_RootBark", uv="keep", smooth=True)
+    for j in range(8):
+        z = 0.55 + j * 0.82
+        pts = [V((-1.8 + 3.6 * i / 6, fy - 0.1, z + math.sin(i + j) * 0.1)) for i in range(7)]
+        b.add(C.bm_tube(C.smooth_path(pts, sub=2), 0.05, segs=6, uv_metres=um, rough=0.1, seed=20 + j), "M_RootBark", uv="keep",
+              smooth=True)
+    # vines spilling over the climb edge onto the top floor's lip (so the top reads as part of the climb)
+    for k in range(4):
+        x = -1.4 + k * 0.95
+        pts = [V((x, fy - 0.06, H - 0.4)), V((x, -h2 - 0.04, H + 0.03)), V((x + 0.1, -h2 + 0.35, H + 0.02))]
+        b.add(C.bm_tube(pts, [0.06, 0.05, 0.02], segs=6, uv_metres=um, tip_point=True, cap_start=False), "M_RootBark", uv="keep",
+              smooth=True)
+    # trailing ivy down the other corners (cards)
+    for k, (x, y, nrm) in enumerate(((h2 + 0.05, 1.3, (1, 0, 0)), (-h2 - 0.05, -0.9, (-1, 0, 0)), (-0.8, h2 + 0.05, (0, 1, 0)))):
+        top = V((x, y, H - 0.1))
+        side = V(nrm).cross(V((0, 0, 1)))
+        strip = P.bm_strip([top, top - V((0, 0, 1.5)), top - V((0, 0, 3.2))], [0.9, 0.8, 0.5], (0, 0, 1, 1), side=side)
+        b.add(strip, "M_Vines", uv="keep", wind=lambda co: (0.12, 0.4, 0.2), normal_fn=lambda co, n_=nrm: n_, normal_blend=0.7)
+    ob = b.build(ao_dist=1.0, ao_samples=14)
+    C.socket("socket_climb_bottom", (0, -h2 - 0.5, 0.0), ob)
+    C.socket("socket_climb_top", (0, -h2 + 0.3, H), ob)
+    cols = [C.collider_box((W, W, H), (0, 0, H / 2), "collider")] + cols_extra
+    C.finish_asset([ob] + cols, CAT, asset_id,
+                   notes=f"crumbling square ruin tower {W} x {W} m (plinth course 0.12 m proud), flat walkable top at exactly z={H} "
+                         "(flagstones); CLIMBABLE vine lattice on the -Y face (climb area x -1.6..1.6, z 0..7, vine mat 0.18 m in front of the face): "
+                         "socket_climb_bottom (in front of the face at the ground) / socket_climb_top (on the top, 0.3 m in from "
+                         "the -Y edge); the -Y edge is open (no parapet). collider = 4 x 4 x 7 box; collider_parapet_0..5 = broken "
+                         "parapet stubs on the +X/-X/+Y edges (0.35-1.05 m tall)",
+                   render_kw=dict(pitch=12, yaw=-30), figure=(1.2, -h2 - 1.4))
+
+
 def standing_stone(asset_id, seed, h=3.2, glow=False):
     rnd = random.Random(seed)
     b = C.Builder(asset_id)
     bm = C.bm_rock(1.0, seed=seed, scale=(0.55 * h / 3, 0.35 * h / 3, h / 2), subd=4, facets=9, facet_depth=0.12, roughness=0.12,
                    sink=0.05)
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromBMesh(bm)
     b.add(bm, "M_Stone", smooth=40, moss=(0.35, 0.8, seed, "M_Moss", 0.4), tint=A.jitter_tint(0.06))
-    # carved spiral + rune marks on the -Y face (raised strips)
+    # carved spiral + rune marks on the -Y face (raised strips), projected onto the stone surface
     for k in range(5 if glow else 3):
         g = rune_strip(rnd, 0.22)
         C.transform(g, loc=(rnd.uniform(-0.2, 0.2), -0.35 * h / 3 * 0.95 - 0.02, h * (0.3 + 0.12 * k)), rot=(math.pi / 2, 0, 0))
+        for i, f in enumerate(g.faces):
+            for v in f.verts:
+                hit, nrm, _, _ = tree.ray_cast(V((v.co.x, -h * 2, v.co.z)), V((0, 1, 0)), h * 4)
+                if hit is not None:
+                    v.co = hit - V((0, 1, 0)) * (0.006 + 0.0015 * i)
         b.add(g, "M_SpiritGlow" if glow else "M_StoneWarm", smooth=False, ao=not glow)
     ob = b.build(ao_dist=0.8)
     col = C.collider_hull([ob], shrink=0.02)
@@ -366,6 +565,7 @@ ASSETS = {
     "Waystone": lambda: standing_stone("Waystone", 24, 2.8, glow=True),
     "Signpost_Field": lambda: field_signpost(),
     "Ruin_Paving": lambda: paving(),
+    "Ruin_Tower": lambda: ruin_tower(),
 }
 
 

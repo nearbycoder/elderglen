@@ -38,7 +38,7 @@ namespace Elderglen
             go.transform.SetParent(parent, false);
             var g = go.AddComponent<GrassField>();
             g.mat = material;
-            g.tuft = MeshBuilder.GrassTuft(7, 4, seed);
+            g.tuft = MeshBuilder.GrassTuft(11, 4, seed);
             g.Generate(hf, area, tuftsPerM2 * Settings.GrassDensity, density, heightMul, dryness, seed);
             return g;
         }
@@ -50,6 +50,15 @@ namespace Elderglen
             float R() => (float)rnd.NextDouble();
             int nx = Mathf.CeilToInt(area.width / cellSize), nz = Mathf.CeilToInt(area.height / cellSize);
             var list = new List<Inst>(4096);
+            // nothing grows through rocks, walls, bridges, logs or floors placed before the grass
+            Physics.SyncTransforms();
+            var hits = new Collider[8];
+            bool Blocked(float x, float y, float z)
+            {
+                int n = Physics.OverlapSphereNonAlloc(new Vector3(x, y + 0.45f, z), 0.32f, hits, Layers.WorldMask, QueryTriggerInteraction.Ignore);
+                for (int k = 0; k < n; k++) if (!hits[k].name.StartsWith("Chunk_")) return true;
+                return false;
+            }
             for (int cx = 0; cx < nx; cx++)
                 for (int cz = 0; cz < nz; cz++)
                 {
@@ -67,6 +76,7 @@ namespace Elderglen
                         float y = hf.H(x, z);
                         float hm = heightMul(x, z) * (0.7f + R() * 0.6f);
                         if (hm < 0.05f) continue;
+                        if (Blocked(x, y, z)) continue;
                         list.Add(new Inst
                         {
                             posScale = new Vector4(x, y - 0.03f, z, hm),

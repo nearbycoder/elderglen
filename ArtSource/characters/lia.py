@@ -26,7 +26,7 @@ MATS.update({
     "bread": dict(base="#c88a40", var="#8a5420", var_amt=0.5, noise=20, rough=0.7),
     "cloth_blue": NC.cloth("#4a6a9a", "#2e4a6a", pscale=200, pattern="plaid", stripe="#e8e0d0"),
 })
-SPEC = dict(sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.09, lid_up=28, lid_lo=-46)
+SPEC = dict(sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.09, lid_up=24, lid_lo=-46)
 UV_DENSITY = {0: 1.0, 1: 2.3, 2: 1.4, 3: 1.5, 4: 2.6}
 PREVIEW_PROPS = {}
 
@@ -75,4 +75,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.sweep, {"stride": 0.95})
+    return A.npc_clips(body, A.sweep, {"stride": 0.95, "arm_out": 7, "arm_out_L": 9})

@@ -26,7 +26,7 @@ MATS.update({
     "bead": dict(base="#3a7a9a", var="#c8a040", var_amt=0.5, noise=80, rough=0.25),
     "cord": dict(base="#5a3a20", rough=0.7),
 })
-SPEC = dict(sleeves="long", shirt="robe", legs="trousers", shoe="shoe", shoe_top=0.1, sleeve_bulk=0.01, lid_up=24, lid_lo=-44, brow_thick=1.2)
+SPEC = dict(sleeves="long", shirt="robe", legs="trousers", shoe="shoe", shoe_top=0.1, sleeve_bulk=0.01, lid_up=21, lid_lo=-44, brow_thick=1.2)
 UV_DENSITY = {0: 1.0, 1: 2.2, 2: 1.4, 3: 1.4, 4: 2.4}
 PREVIEW_PROPS = {"socket_weapon": "YsoldeStaff"}
 
@@ -77,4 +77,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.staff_idle, {"stoop": 6, "stride": 0.6, "hold_R": A.STAFF_HOLD})
+    return A.npc_clips(body, A.staff_idle, {"stoop": 6, "stride": 0.8, "hold_R": A.STAFF_HOLD, "arm_out": 5})

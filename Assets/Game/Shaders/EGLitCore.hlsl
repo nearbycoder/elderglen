@@ -29,6 +29,7 @@ CBUFFER_START(UnityPerMaterial)
     half _Dissolve;
     half4 _DissolveEdge;
     half _WorldUV;
+    half _CamFade;
 CBUFFER_END
 
 struct Attributes
@@ -82,6 +83,17 @@ Varyings EGVert(Attributes input)
 half EGDissolveClip(Varyings i)
 {
     half edge = 0;
+#if !defined(EG_SHADOW_PASS)
+    // dither away surfaces right in front of the lens (big creatures, foliage) instead of filling the screen
+    if (_CamFade > 0.001)
+    {
+        float d = distance(i.positionWS, _WorldSpaceCameraPos);
+        half a = saturate((d - 0.35) / _CamFade);
+        float2 sp = i.positionCS.xy;
+        half dither = frac(52.9829189 * frac(dot(sp, float2(0.06711056, 0.00583715))));
+        clip(a - dither * 0.999 - 0.0005);
+    }
+#endif
     if (_Dissolve > 0.001)
     {
         half n = EGNoise(i.positionWS.xz * 3.1 + i.positionWS.y * 2.3) * 0.6 + EGNoise(i.positionWS.xy * 7.7) * 0.4;

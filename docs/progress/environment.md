@@ -33,7 +33,7 @@ the export logs.
 | Set | Path | Notes |
 |---|---|---|
 | Terrain layers (7) | `Assets/Game/Art/Textures/terrain/T_Terrain{Grass,FieldFlowers,ForestFloor,DirtPath,Cobble,Rock,RiverbedSand}_{albedo,normal,mask}.png` | 1024^2, seamless. TerrainLayer tileSize: Grass/FieldFlowers/ForestFloor/DirtPath/Cobble **3 m**, Rock **6 m**, RiverbedSand **2.5 m**. The mask B channel holds height, useful for height-blended terrain layers. |
-| Surfaces (20) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment}_*` | 1024^2, seamless (EndGrain is a single disc). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
+| Surfaces (21) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkAncient,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment}_*` | 1024^2, seamless (EndGrain is a single disc), except **BarkAncient and StoneCarved at 2048^2** (seen close up: giant trees / stump houses / Stump_Island, and the Warden + all worked stone). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
 | Foliage atlases (11) | `Assets/Game/Art/Textures/env/T_{LeafOak,LeafBroad,LeafBirch,PineNeedles,Fern,GrassCards,Flowers,Reeds,HangingRoots,Vines,Cobweb}_*` | RGBA albedo (alpha clip 0.5), colour dilated into transparent texels. 2x2 or 2x1 atlases. |
 
 Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/gen_terrain.py`,
@@ -60,30 +60,31 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Grass_C` | 0.87 x 0.77 x 0.77 | 12 | Grass_C | grass clump (3 crossed cards, atlas cell 2), ~0.8 m wide |
 | `Grass_D` | 0.91 x 0.78 x 0.76 | 12 | Grass_D | grass clump (3 crossed cards, atlas cell 3), ~0.8 m wide |
 | `LilyPads_A` | 1.02 x 1.39 x 0.07 | 3312 | LilyPads_A | lily pads floating at Z=0 (place on the water surface) |
-| `Mushroom_Brown` | 0.38 x 0.51 x 0.30 | 1644 | Mushroom_Brown | mushroom cluster (brown), 6 caps |
-| `Mushroom_Glow` | 0.50 x 0.36 x 0.48 | 1370 | Mushroom_Glow | mushroom cluster (glow), 5 caps |
-| `Mushroom_Pale` | 0.62 x 0.38 x 0.59 | 1096 | Mushroom_Pale | mushroom cluster (pale), 4 caps |
-| `Mushroom_Red` | 0.63 x 0.37 x 0.38 | 2342 | Mushroom_Red | mushroom cluster (red), 3 caps |
+| `Mushroom_Brown` | 0.38 x 0.51 x 0.29 | 3612 | Mushroom_Brown | mushroom cluster (brown), 6 caps |
+| `Mushroom_Glow` | 0.50 x 0.36 x 0.48 | 3010 | Mushroom_Glow | mushroom cluster (glow), 5 caps |
+| `Mushroom_Pale` | 0.62 x 0.38 x 0.59 | 2408 | Mushroom_Pale | mushroom cluster (pale), 4 caps |
+| `Mushroom_Red` | 0.63 x 0.37 x 0.38 | 3806 | Mushroom_Red | mushroom cluster (red), 3 caps |
 | `Reeds_A` | 1.01 x 1.10 x 1.78 | 16 | Reeds_A | reeds/cattails 1.8 m tall (waterside) |
 | `Reeds_B` | 0.75 x 0.91 x 1.53 | 12 | Reeds_B | reeds/cattails 1.4 m tall (waterside) |
 
-## Trees (13 assets): `Assets/Game/Art/Environment/Trees/`
+## Trees (14 assets): `Assets/Game/Art/Environment/Trees/`
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
-| `Log_A` | 5.57 x 1.31 x 1.20 | 352 | Log_A, collider | fallen log 5.5 m long, lies along X |
-| `Log_B` | 3.65 x 1.50 x 1.33 | 352 | Log_B, collider | fallen log 3.5 m long, lies along X |
+| `Log_A` | 5.57 x 1.20 x 1.16 | 424 | Log_A, collider | fallen log 5.5 m long, lies along X |
+| `Log_B` | 3.65 x 1.42 x 1.28 | 424 | Log_B, collider | fallen log 3.5 m long, lies along X |
 | `Stump_A` | 2.07 x 1.96 x 0.89 | 476 | Stump_A, collider | tree stump r 0.45 m, h 0.55 m |
 | `Stump_B` | 3.67 x 3.43 x 1.32 | 530 | Stump_B, collider | tree stump r 0.8 m, h 0.9 m |
-| `Tree_Birch_A` | 8.26 x 8.10 x 12.23 | 3732 | Tree_Birch_A_LOD0, Tree_Birch_A_LOD1, collider | birch tree, 397 leaf cards, LOD0 3732 tris, LOD1 1241 tris |
-| `Tree_Field_A` | 7.86 x 8.00 x 7.51 | 4909 | Tree_Field_A_LOD0, Tree_Field_A_LOD1, collider | lone field tree: wide spreading crown |
-| `Tree_Giant_A` | 41.54 x 47.78 x 36.42 | 11598 | Tree_Giant_A_LOD0, Tree_Giant_A_LOD1, collider | giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 31 m tall), LOD0 11598 tris, LOD1 6016 tris; buttress roots reach ~9 m; collider = trunk only |
-| `Tree_Giant_B` | 41.05 x 37.73 x 39.08 | 12219 | Tree_Giant_B_LOD0, Tree_Giant_B_LOD1, collider | giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 35 m tall), LOD0 12219 tris, LOD1 6426 tris; buttress roots reach ~9 m; collider = trunk only |
-| `Tree_Oak_A` | 6.41 x 6.59 x 7.46 | 3970 | Tree_Oak_A_LOD0, Tree_Oak_A_LOD1, collider | oak tree, 362 leaf cards, LOD0 3970 tris, LOD1 1507 tris |
-| `Tree_Oak_B` | 7.36 x 7.43 x 9.95 | 3565 | Tree_Oak_B_LOD0, Tree_Oak_B_LOD1, collider | oak tree, 320 leaf cards, LOD0 3565 tris, LOD1 1365 tris |
-| `Tree_Oak_C` | 7.87 x 8.39 x 10.05 | 5487 | Tree_Oak_C_LOD0, Tree_Oak_C_LOD1, collider | oak tree, 547 leaf cards, LOD0 5487 tris, LOD1 2108 tris |
-| `Tree_Pine_A` | 9.44 x 9.79 x 12.13 | 3392 | Tree_Pine_A_LOD0, Tree_Pine_A_LOD1, collider | pine, 607 needle cards, LOD0 3392 tris, LOD1 816 tris |
-| `Tree_Pine_B` | 11.87 x 12.39 x 18.12 | 5836 | Tree_Pine_B_LOD0, Tree_Pine_B_LOD1, collider | pine, 1353 needle cards, LOD0 5836 tris, LOD1 1562 tris |
+| `Stump_Island` | 6.96 x 6.85 x 2.94 | 6888 | Stump_Island, collider, socket_chest | Training Grove stump island: flat sawn top at exactly z=2.5 (top ~2.9 m across), foot ~3.6 m wide, buttress roots reach ~4.0 m from the centre; pivot = base centre. collider = flat-topped cylinder r 1.41 m, top at 2.5 (land on it / place the chest); socket_chest at (0, 0.2, 2.5) (chest base, chest front facing -Y) |
+| `Tree_Birch_A` | 7.85 x 7.21 x 11.99 | 4534 | Tree_Birch_A_LOD0, Tree_Birch_A_LOD1, collider | birch tree, 798 leaf cards, LOD0 4534 tris, LOD1 1535 tris |
+| `Tree_Field_A` | 8.03 x 9.26 x 7.43 | 5779 | Tree_Field_A_LOD0, Tree_Field_A_LOD1, collider | lone field tree: wide spreading crown |
+| `Tree_Giant_A` | 37.54 x 39.53 x 37.65 | 20794 | Tree_Giant_A_LOD0, Tree_Giant_A_LOD1, collider | giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 32 m tall), LOD0 20794 tris, LOD1 6558 tris; buttress roots reach ~9 m; collider = trunk only |
+| `Tree_Giant_B` | 42.34 x 36.69 x 40.03 | 21213 | Tree_Giant_B_LOD0, Tree_Giant_B_LOD1, collider | giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 36 m tall), LOD0 21213 tris, LOD1 7016 tris; buttress roots reach ~9 m; collider = trunk only |
+| `Tree_Oak_A` | 7.37 x 7.20 x 6.95 | 4650 | Tree_Oak_A_LOD0, Tree_Oak_A_LOD1, collider | oak tree, 702 leaf cards, LOD0 4650 tris, LOD1 1621 tris |
+| `Tree_Oak_B` | 8.20 x 7.38 x 8.59 | 4149 | Tree_Oak_B_LOD0, Tree_Oak_B_LOD1, collider | oak tree, 612 leaf cards, LOD0 4149 tris, LOD1 1453 tris |
+| `Tree_Oak_C` | 7.99 x 9.12 x 11.21 | 6469 | Tree_Oak_C_LOD0, Tree_Oak_C_LOD1, collider | oak tree, 1038 leaf cards, LOD0 6469 tris, LOD1 2252 tris |
+| `Tree_Pine_A` | 9.51 x 9.50 x 12.13 | 3994 | Tree_Pine_A_LOD0, Tree_Pine_A_LOD1, collider | pine, 908 needle cards, LOD0 3994 tris, LOD1 1116 tris |
+| `Tree_Pine_B` | 11.76 x 12.44 x 18.12 | 7184 | Tree_Pine_B_LOD0, Tree_Pine_B_LOD1, collider | pine, 2027 needle cards, LOD0 7184 tris, LOD1 2236 tris |
 
 ## Rocks (17 assets): `Assets/Game/Art/Environment/Rocks/`
 
@@ -107,73 +108,75 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Rock_Small_B` | 0.59 x 0.50 x 0.47 | 320 | Rock_Small_B | rock ~0.6 m |
 | `Rock_Small_C` | 0.43 x 0.27 x 0.14 | 320 | Rock_Small_C | rock ~0.3 m |
 
-## Village (36 assets): `Assets/Game/Art/Environment/Village/`
+## Village (37 assets): `Assets/Game/Art/Environment/Village/`
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
 | `BannerPole` | 0.97 x 0.14 x 4.45 | 219 | BannerPole, collider | banner pole 4.2 m with a green leaf banner hanging on +X |
 | `Barrel` | 0.65 x 0.65 x 0.85 | 1276 | Barrel, collider | barrel r 0.3 m, h 0.85 m (liftable/breakable prop) |
 | `Barrel_Small` | 0.49 x 0.49 x 0.60 | 1276 | Barrel_Small, collider | barrel r 0.22 m, h 0.6 m (liftable/breakable prop) |
-| `Bench` | 1.80 x 0.41 x 0.59 | 180 | Bench, collider | log bench 1.8 m, seat height 0.54 m (sit point at z=0.54) |
+| `Bench` | 1.80 x 0.40 x 0.60 | 180 | Bench, collider | log bench 1.8 m, seat height 0.54 m (sit point at z=0.54) |
 | `Bunting_6m` | 6.01 x 0.04 x 0.74 | 310 | Bunting_6m | bunting 6.0 m: pivot at the middle of the line, end points at x=+-3.0 z=0 (attach to posts/houses); flags carry wind vertex colours if Unity uses a cloth/foliage shader |
-| `Crate` | 0.61 x 0.61 x 0.60 | 880 | Crate, collider | crate 0.6 m cube (breakable/liftable) |
+| `Crate` | 0.61 x 0.61 x 0.61 | 880 | Crate, collider | crate 0.6 m cube (breakable/liftable) |
 | `Crate_Large` | 0.91 x 0.91 x 0.91 | 1008 | Crate_Large, collider | crate 0.9 m cube (breakable/liftable) |
 | `Deck_Platform` | 4.18 x 4.66 x 3.75 | 2956 | Deck_Platform, collider, collider_rail_E, collider_rail_N, collider_rail_W | raised deck 4.0 x 4.0 m at 2.6 m on posts, railing on 3 sides, open front (-Y) with a ladder at y=-2.55; attach rope bridges to the open sides by removing rails in Unity if needed |
-| `Deck_Walkway_4m` | 4.00 x 1.59 x 0.21 | 1320 | Deck_Walkway_4m, collider | plank walkway 4.0 m (X) x 1.5 m, top at z=0 (pivot), joists below |
-| `Fence_2m` | 2.16 x 0.15 x 1.30 | 208 | Fence_2m, collider | fence segment 2.0 m along X (posts at x=+-1.0) |
+| `Deck_Walkway_4m` | 4.00 x 1.60 x 0.21 | 1320 | Deck_Walkway_4m, collider | plank walkway 4.0 m (X) x 1.5 m, top at z=0 (pivot), joists below |
+| `Fence_2m` | 2.15 x 0.15 x 1.30 | 208 | Fence_2m, collider | fence segment 2.0 m along X (posts at x=+-1.0) |
 | `Fence_Picket_2m` | 2.14 x 0.18 x 1.30 | 1056 | Fence_Picket_2m, collider | fence segment 2.0 m along X (posts at x=+-1.0) |
-| `Footbridge` | 5.10 x 1.57 x 1.64 | 2660 | Footbridge, collider, collider_rail_L, collider_rail_R | arched footbridge 5.0 m along X x 1.5 m; deck rises 0.55 m; collider = walkable deck surface |
-| `House_Stilt_A` | 5.20 x 6.30 x 7.87 | 16866 | House_Stilt_A, collider, collider_house, collider_post0, collider_post1, collider_post2, collider_post3, collider_post4, socket_light, socket_smoke | stilt house: deck 4.8 x 5.1 m at 2.7 m (porch on -Y), house 4.2 x 3.6 m, door at y=-1.80; ladder at x=1.9, y=-3.9 (climbable, lean 0.3) |
-| `House_Stilt_B` | 5.60 x 6.50 x 8.37 | 17158 | House_Stilt_B, collider, collider_house, collider_post0, collider_post1, collider_post2, collider_post3, collider_post4, socket_light, socket_smoke | stilt house: deck 5.2 x 5.3 m at 3.2 m (porch on -Y), house 4.6 x 3.8 m, door at y=-1.90; ladder at x=2.1, y=-4.0 (climbable, lean 0.3) |
-| `House_Stump_A` | 9.86 x 8.91 x 8.47 | 12996 | House_Stump_A, collider, socket_light, socket_smoke | stump home: stump r 2.8 m (base 7.4 m wide), roof eave r 3.7 m, ridge 7.6 m; door 1.15 x 2.15 m facing -Y at y=-2.72 |
-| `House_Stump_B` | 11.90 x 9.96 x 10.62 | 14616 | House_Stump_B, collider, socket_light, socket_smoke | stump home: stump r 3.1 m (base 8.2 m wide), roof eave r 4.1 m, ridge 9.8 m; door 1.15 x 2.15 m facing -Y at y=-3.01 |
-| `House_Stump_C` | 11.76 x 10.51 x 9.57 | 13894 | House_Stump_C, collider, socket_light, socket_smoke | stump home: stump r 3.4 m (base 9.0 m wide), roof eave r 4.5 m, ridge 8.7 m; door 1.15 x 2.15 m facing -Y at y=-3.30 |
-| `House_Ysolde` | 13.12 x 11.70 x 10.78 | 17006 | House_Ysolde, collider, socket_light, socket_light_1, socket_light_2, socket_light_3, socket_smoke | Ysolde's house: tallest stump (r 3.8 m), balcony ring at 3.4 m with a ladder, glowing seed-pod lanterns (socket_light_*), antler emblem over the door |
+| `Footbridge` | 5.20 x 1.63 x 1.73 | 3200 | Footbridge, collider, collider_rail_L, collider_rail_R | arched footbridge 5.0 m along X x 1.5 m; deck top z=0 at the ends (x=+-2.5), rises 0.55 m at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R |
+| `Footbridge_Long` | 7.20 x 1.73 x 1.79 | 4520 | Footbridge_Long, collider, collider_rail_L, collider_rail_R | arched footbridge 7.0 m along X x 1.6 m; deck top z=0 at the ends (x=+-3.5), rises 0.6 m at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R |
+| `House_Stilt_A` | 5.30 x 6.30 x 7.98 | 18036 | House_Stilt_A, collider, collider_house, collider_post0, collider_post1, collider_post2, collider_post3, collider_post4, socket_light, socket_smoke | stilt house: deck 4.8 x 5.1 m at 2.7 m (porch on -Y), house 4.2 x 3.6 m, door at y=-1.80; ladder at x=1.9, y=-3.9 (climbable, lean 0.3) |
+| `House_Stilt_B` | 5.70 x 6.50 x 8.51 | 18848 | House_Stilt_B, collider, collider_house, collider_post0, collider_post1, collider_post2, collider_post3, collider_post4, socket_light, socket_smoke | stilt house: deck 5.2 x 5.3 m at 3.2 m (porch on -Y), house 4.6 x 3.8 m, door at y=-1.90; ladder at x=2.1, y=-4.0 (climbable, lean 0.3) |
+| `House_Stump_A` | 9.64 x 9.29 x 8.47 | 13756 | House_Stump_A, collider, socket_light, socket_smoke | stump home: stump r 2.8 m (base 7.4 m wide), roof eave r 3.7 m, ridge 7.6 m; door 1.15 x 2.15 m facing -Y at y=-2.72 |
+| `House_Stump_B` | 9.80 x 10.16 x 10.62 | 15442 | House_Stump_B, collider, socket_light, socket_smoke | stump home: stump r 3.1 m (base 8.2 m wide), roof eave r 4.1 m, ridge 9.8 m; door 1.15 x 2.15 m facing -Y at y=-3.01 |
+| `House_Stump_C` | 10.32 x 10.94 x 9.56 | 14724 | House_Stump_C, collider, socket_light, socket_smoke | stump home: stump r 3.4 m (base 9.0 m wide), roof eave r 4.5 m, ridge 8.7 m; door 1.15 x 2.15 m facing -Y at y=-3.30 |
+| `House_Ysolde` | 11.64 x 11.40 x 10.70 | 17610 | House_Ysolde, collider, socket_light, socket_light_1, socket_light_2, socket_light_3, socket_smoke | Ysolde's house: tallest stump (r 3.8 m), balcony ring at 3.4 m with a ladder, glowing seed-pod lanterns (socket_light_*), antler emblem over the door |
 | `Ladder_3m` | 0.63 x 0.07 x 3.00 | 528 | Ladder_3m, collider | vertical ladder 3.0 m (0.55 m wide); stand it against a wall on its +Y side; climb surface = -Y face |
 | `Ladder_5m` | 0.63 x 0.07 x 5.00 | 792 | Ladder_5m, collider | vertical ladder 5.0 m (0.55 m wide); stand it against a wall on its +Y side; climb surface = -Y face |
 | `LanternPost` | 0.60 x 0.98 x 2.65 | 508 | LanternPost, collider, socket_light | lantern post 2.6 m; lantern hangs on the -Y arm; socket_light at the flame |
 | `Lantern_Hanging` | 0.24 x 0.24 x 0.71 | 376 | Lantern_Hanging, socket_light | hanging lantern: pivot at the floor below it; hook ring at z=0.8 (hang from beams/bridges); socket_light |
 | `LaundryLine` | 5.13 x 0.70 x 2.25 | 656 | LaundryLine | laundry line 5.0 m along X with hanging cloths (cloth materials are double-sided) |
 | `Palisade_4m` | 4.01 x 0.43 x 4.27 | 768 | Palisade_4m, collider | sharpened log palisade 4.0 m along X, 3.4 m tall (village wall infill) |
-| `Pot_A` | 0.42 x 0.42 x 0.45 | 654 | Pot_A, collider | breakable clay pot r 0.2 m, h 0.45 m (liftable; shatter VFX in Unity) |
-| `Pot_B` | 0.54 x 0.54 x 0.38 | 654 | Pot_B, collider | breakable clay pot r 0.26 m, h 0.38 m (liftable; shatter VFX in Unity) |
-| `Pot_C` | 0.32 x 0.32 x 0.55 | 270 | Pot_C, collider | breakable clay pot r 0.16 m, h 0.55 m (liftable; shatter VFX in Unity) |
+| `Pot_A` | 0.42 x 0.42 x 0.45 | 790 | Pot_A, collider | breakable clay pot r 0.2 m, h 0.45 m (liftable; shatter VFX in Unity) |
+| `Pot_B` | 0.54 x 0.54 x 0.38 | 790 | Pot_B, collider | breakable clay pot r 0.26 m, h 0.38 m (liftable; shatter VFX in Unity) |
+| `Pot_C` | 0.32 x 0.32 x 0.55 | 406 | Pot_C, collider | breakable clay pot r 0.16 m, h 0.55 m (liftable; shatter VFX in Unity) |
 | `RopeBridge_6m` | 6.16 x 1.47 x 1.75 | 3480 | RopeBridge_6m, collider | rope bridge segment 6.0 m along X, 1.2 m wide, sags 0.45 m; deck ends at z=0 (attach to platforms); collider = deck surface; chain segments end to end |
-| `Shop_Pell` | 6.85 x 6.16 x 5.77 | 18401 | Shop_Pell, collider, collider_counter, socket_light, socket_npc_shopkeeper, socket_smoke | Pell's shop 5.2 x 4.2 m on a stone plinth; counter faces -Y (counter top z=1.36); socket_npc_shopkeeper = Pell's stand point behind the counter; door at x=1.58 |
+| `Shop_Pell` | 7.15 x 6.16 x 5.73 | 25821 | Shop_Pell, collider, collider_counter, socket_light, socket_npc_shopkeeper, socket_smoke | Pell's shop 5.2 x 4.2 m on a stone plinth; counter faces -Y (counter top z=1.36); socket_npc_shopkeeper = Pell's stand point behind the counter; door at x=1.58 |
 | `Signpost` | 1.57 x 0.98 x 2.35 | 294 | Signpost, collider | signpost 2.3 m with 3 arrow boards (text/icons are a decal in Unity if needed) |
-| `Table` | 1.80 x 0.80 x 0.97 | 686 | Table, collider | plank table 1.8 x 0.8 m, top at 0.78 m |
-| `TrainingDummy` | 1.10 x 0.50 x 1.96 | 1308 | TrainingDummy, collider | training dummy (1.8 m): straw body on a post with a target; Kit's swing_practice prop |
-| `VillageGate` | 6.30 x 1.70 x 6.47 | 4496 | VillageGate, collider_doors, collider_post_L, collider_post_R, door_L, door_R, socket_light, socket_light_1 | village gate: opening 3.6 m wide, 4.6 m to the lintel; children door_L/door_R pivot at their hinge (x=+-1.74, y=0.05), rotate around Z (open towards +Y = into the village? flip in Unity as needed); collider_doors = remove when open; lanterns socket_light/_1 |
-| `WaterWheel` | 1.90 x 4.97 x 4.54 | 3256 | WaterWheel, collider, wheel | water-wheel: child `wheel` pivots on the axle at z=1.90 and turns around X; wheel radius 1.7 m, 0.9 m wide; flume runs back along +Y at z~3.9; base sits in the brook (water surface ~0.3 m) |
-| `Well` | 2.70 x 2.05 x 3.09 | 5804 | Well, collider | stone well (r 1 m, rim 0.9 m) with roof, crank and bucket |
-| `Woodpile` | 1.29 x 0.90 x 0.78 | 504 | Woodpile, collider | firewood stack 1.4 x 0.9 x 0.8 m |
+| `Table` | 1.81 x 0.80 x 0.97 | 822 | Table, collider | plank table 1.8 x 0.8 m, top at 0.78 m |
+| `TrainingDummy` | 1.10 x 0.49 x 1.96 | 1308 | TrainingDummy, collider | training dummy (1.8 m): straw body on a post with a target; Kit's swing_practice prop |
+| `VillageGate` | 6.40 x 1.70 x 6.47 | 4496 | VillageGate, collider_doors, collider_post_L, collider_post_R, door_L, door_R, socket_light, socket_light_1 | village gate: opening 3.6 m wide, 4.6 m to the lintel; children door_L/door_R pivot at their hinge (x=+-1.74, y=0.05), rotate around Z (open towards +Y = into the village? flip in Unity as needed); collider_doors = remove when open; lanterns socket_light/_1 |
+| `WaterWheel` | 1.90 x 4.97 x 4.53 | 3256 | WaterWheel, collider, wheel | water-wheel: child `wheel` pivots on the axle at z=1.90 and turns around X; wheel radius 1.7 m, 0.9 m wide; flume runs back along +Y at z~3.9; base sits in the brook (water surface ~0.3 m) |
+| `Well` | 2.80 x 2.05 x 3.09 | 5804 | Well, collider | stone well (r 1 m, rim 0.9 m) with roof, crank and bucket |
+| `Woodpile` | 1.29 x 0.90 x 0.78 | 792 | Woodpile, collider | firewood stack 1.4 x 0.9 x 0.8 m |
 
 ## Warden (3 assets): `Assets/Game/Art/Environment/Warden/`
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
 | `Warden_Rubble_A` | 3.58 x 0.80 x 1.50 | 114 | Warden_Rubble_A, collider | fallen antler tine (stone) ~3.5 m |
-| `Warden_Rubble_B` | 2.92 x 3.38 x 1.13 | 440 | Warden_Rubble_B, collider | tumbled plinth blocks ~3 m cluster |
-| `Warden_Statue` | 15.96 x 19.26 x 21.80 | 18352 | Warden_Statue_LOD0, Warden_Statue_LOD1, collider, collider_plinth_L, collider_plinth_R, collider_plinth_lintel, collider_stag_body, collider_stag_neck, socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit | Antlered Warden statue: plinth ~13.6 x 13.6 m, top at z=4.0; stag faces -Y; head top ~12.9 m, antler tips ~14.5 m. Dungeon doorway 3.2 x 3.6 m in the plinth's -Y face (centre x=0, y~-6.8), steps descend inside; sockets: socket_entrance (door threshold, trigger/teleport), socket_eye_L/R (glow FX), socket_spirit (Warden voice/spirit FX), socket_light (warm light over the door). LOD0 18352 tris, LOD1 10800 tris. |
+| `Warden_Rubble_B` | 2.93 x 3.37 x 1.11 | 440 | Warden_Rubble_B, collider | tumbled plinth blocks ~3 m cluster |
+| `Warden_Statue` | 15.73 x 18.66 x 21.79 | 42232 | Warden_Statue_LOD0, Warden_Statue_LOD1, collider, collider_plinth_L, collider_plinth_R, collider_plinth_lintel, collider_stag_body, collider_stag_neck, socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit | Antlered Warden statue: plinth ~13.6 x 13.6 m, top at z=4.0; stag faces -Y; head top ~12.9 m, antler tips ~14.5 m. Dungeon doorway 3.2 x 3.6 m in the plinth's -Y face (centre x=0, y~-6.8), steps descend inside; sockets: socket_entrance (door threshold, trigger/teleport), socket_eye_L/R (glow FX), socket_spirit (Warden voice/spirit FX), socket_light (warm light over the door). LOD0 42232 tris, LOD1 11400 tris. |
 
-## Field (15 assets): `Assets/Game/Art/Environment/Field/`
+## Field (16 assets): `Assets/Game/Art/Environment/Field/`
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
-| `Pillar_A` | 1.28 x 1.26 x 4.83 | 838 | Pillar_A, collider | stone column r 0.42 m, intact 4.2 m |
+| `Pillar_A` | 1.28 x 1.26 x 4.82 | 838 | Pillar_A, collider | stone column r 0.42 m, intact 4.2 m |
 | `Pillar_Broken_A` | 3.60 x 2.52 x 2.43 | 582 | Pillar_Broken_A, collider | stone column r 0.42 m, broken at 2.4 2.4 m with fallen drums |
 | `Pillar_Broken_B` | 2.95 x 3.08 x 1.29 | 490 | Pillar_Broken_B, collider | stone column r 0.42 m, broken at 1.3 1.3 m with fallen drums |
-| `Ruin_Arch_A` | 5.30 x 1.30 x 5.55 | 3900 | Ruin_Arch_A, collider, collider_pier_R | ruined stone arch, opening 3.0 m wide, spring at 3.2 m |
-| `Ruin_Arch_B` | 6.03 x 2.98 x 5.55 | 3032 | Ruin_Arch_B, collider, collider_pier_R | ruined stone arch, opening 3.0 m wide, spring at 3.2 m; collapsed right side + fallen voussoirs |
-| `Ruin_Paving` | 6.05 x 6.03 x 0.31 | 3456 | Ruin_Paving, collider | ruined flagstone paving ~6.0 m square, top ~z=0.04 (lay over terrain) |
-| `Ruin_Wall_A` | 5.20 x 2.17 x 2.57 | 2916 | Ruin_Wall_A, collider | ruined dry-stone wall 5.0 m along X, up to 2.6 m tall, 0.7 m thick |
+| `Ruin_Arch_A` | 5.27 x 1.28 x 5.55 | 3896 | Ruin_Arch_A, collider, collider_pier_R | ruined stone arch, opening 3.0 m wide, spring at 3.2 m |
+| `Ruin_Arch_B` | 6.04 x 2.94 x 5.58 | 3032 | Ruin_Arch_B, collider, collider_pier_R | ruined stone arch, opening 3.0 m wide, spring at 3.2 m; collapsed right side + fallen voussoirs |
+| `Ruin_Paving` | 6.04 x 6.05 x 0.32 | 3456 | Ruin_Paving, collider | ruined flagstone paving ~6.0 m square, top ~z=0.04 (lay over terrain) |
+| `Ruin_Tower` | 7.21 x 4.65 x 8.14 | 22276 | Ruin_Tower, collider, collider_parapet_0, collider_parapet_1, collider_parapet_2, collider_parapet_3, collider_parapet_4, collider_parapet_5, socket_climb_bottom, socket_climb_top | crumbling square ruin tower 4.0 x 4.0 m (plinth course 0.12 m proud), flat walkable top at exactly z=7.0 (flagstones); CLIMBABLE vine lattice on the -Y face (climb area x -1.6..1.6, z 0..7, vine mat 0.18 m in front of the face): socket_climb_bottom (in front of the face at the ground) / socket_climb_top (on the top, 0.3 m in from the -Y edge); the -Y edge is open (no parapet). collider = 4 x 4 x 7 box; collider_parapet_0..5 = broken parapet stubs on the +X/-X/+Y edges (0.35-1.05 m tall) |
+| `Ruin_Wall_A` | 5.02 x 2.25 x 2.20 | 2700 | Ruin_Wall_A, collider | ruined dry-stone wall 5.0 m along X, up to 2.6 m tall, 0.7 m thick |
 | `Ruin_Wall_B` | 3.52 x 1.85 x 1.37 | 1728 | Ruin_Wall_B, collider | ruined dry-stone wall 3.5 m along X, up to 1.8 m tall, 0.7 m thick |
-| `Ruin_Wall_C` | 6.01 x 2.38 x 3.44 | 4212 | Ruin_Wall_C, collider | ruined dry-stone wall 6.0 m along X, up to 3.2 m tall, 0.8 m thick |
+| `Ruin_Wall_C` | 6.00 x 2.38 x 3.49 | 4212 | Ruin_Wall_C, collider | ruined dry-stone wall 6.0 m along X, up to 3.2 m tall, 0.8 m thick |
 | `Signpost_Field` | 2.00 x 1.32 x 2.96 | 932 | Signpost_Field, collider | field signpost 2.8 m with three arrow boards and a little shingle cap |
-| `StandingStone_A` | 1.19 x 0.76 x 3.13 | 1294 | StandingStone_A, collider | standing stone 3.2 m |
+| `StandingStone_A` | 1.19 x 0.75 x 3.13 | 1294 | StandingStone_A, collider | standing stone 3.2 m |
 | `StandingStone_B` | 1.55 x 1.02 x 4.14 | 1294 | StandingStone_B, collider | standing stone 4.2 m |
 | `StandingStone_C` | 0.93 x 0.57 x 2.24 | 1298 | StandingStone_C, collider | standing stone 2.4 m |
-| `StoneBridge` | 17.84 x 3.73 x 5.01 | 13268 | StoneBridge, collider, collider_body, collider_parapet_L, collider_parapet_R | single-arch stone bridge along X: 17 m long, 3.6 m wide, clear span 12.0 m (river), deck ends at z=0 (x=+-8.5), deck crown +0.9 m; arch springs at z=-2.6; collider = walkable deck + parapets |
+| `StoneBridge` | 17.83 x 3.75 x 4.83 | 12346 | StoneBridge, collider, collider_body, collider_parapet_L, collider_parapet_R | single-arch stone bridge along X: 17 m long, 3.6 m wide, clear span 12.0 m (river), deck ends at z=0 (x=+-8.5), deck crown +0.9 m; arch springs at z=-2.6; collider = walkable deck + parapets |
 | `Waystone` | 0.99 x 0.69 x 2.72 | 1306 | Waystone, collider | standing stone 2.8 m; glowing runes on the -Y face (waystone) |
 
 ## Dungeon (40 assets): `Assets/Game/Art/Environment/Dungeon/`
@@ -186,51 +189,57 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
   room edge, put the pivot on the edge line and rotate the wall so its inner face points into the room.
 - Door openings: 2.4 m wide x 3.2 m tall, centred in a 4 m wall (`Dng_Wall_Door`). Door leaves are separate assets with their
   pivot at the bottom centre of the opening on the wall's inner face (matching the wall pivot).
-- Corners: `Dng_Corner_Outer`/`Inner` pillar pieces cover wall-end seams. Pivot at the grid corner point.
+- Every wall-type piece (`Dng_Wall_*` except `_Low`, `Dng_Arch`, `Dng_Corner_Pillar`, `Dng_Pillar*`) has its top at
+  **exactly z = 6.0** with a flat cap (wall slab + cornice tops, ~3.0 m^2 per wall), so a flat ceiling slab at 6.0 sits on it
+  without gaps. Wall pieces stay inside **x = -2.0..+2.0** (roots and buttresses included) and never go behind **y = 0.6**
+  (the hidden back face); front protrusions: cornice 0.24 m, `Dng_Wall_Roots` roots up to 0.54 m, door/vine dressing ~0.25 m.
+- `Dng_Ceiling`: lay one tile per 4 x 4 cell at z = 6.0 (pivot = underside centre). Thin 0.25 m soffit, rib along X and
+  joists along Y hang <= 0.32 m below it; everything crossing a tile edge is periodic, so tiles join seamlessly.
+- Corners: `Dng_Corner_Pillar` (1.3 m square, pivot at the grid corner point) covers wall-end seams.
 - Stairs/ramps rise 2 m over 4 m along +Y (towards the wall direction); pivot at the bottom-front centre.
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
-| `Dng_Arch` | 4.11 x 0.63 x 6.01 | 3536 | Dng_Arch, collider, collider_R, collider_top | arch wall piece 4 x 6 x 0.6 m with a 3.0 m wide round-arched opening (spring 3.4 m); same pivot as walls (fits the wall grid) |
+| `Dng_Arch` | 4.00 x 0.63 x 6.00 | 3528 | Dng_Arch, collider, collider_R, collider_top | arch wall piece 4 x 6 x 0.6 m with a 3.0 m wide round-arched opening (spring 3.4 m); same pivot as walls (fits the wall grid) |
 | `Dng_BossArena` | 26.00 x 26.11 x 16.50 | 16921 | Dng_BossArena, ceiling_web, collider, collider_wall_0, collider_wall_1, collider_wall_10, collider_wall_11, collider_wall_12, collider_wall_13, collider_wall_14, collider_wall_15, collider_wall_16, collider_wall_19, collider_wall_2, collider_wall_20, collider_wall_21, collider_wall_22, collider_wall_23, collider_wall_3, collider_wall_4, collider_wall_5, collider_wall_6, collider_wall_7, collider_wall_8, collider_wall_9, socket_boss_ceiling, socket_boss_floor, socket_entrance, walls | BOSS ARENA (Gorrath's lair): round chamber 24 m across, walls 12 m, webbed dome to ~15.5 m. Objects: Dng_BossArena (floor with amber rune seal + thorny roots), children `walls` (ring with the -Y entrance, 2.4 x 3.2 m at y=-12) and `ceiling_web` (root ribs + M_Cobweb sheets, hide for top-down cameras). Sockets: socket_boss_ceiling (Gorrath's ceiling perch), socket_boss_floor (drop point), socket_entrance. |
 | `Dng_Brazier` | 1.10 x 1.10 x 1.13 | 1284 | Dng_Brazier, collider, embers, socket_light | standing iron brazier 1.12 m (lightable with the Ember Branch): socket_light above the bowl; child `embers` (glowing coals) - hide when unlit |
 | `Dng_Bridge_Wood` | 4.60 x 2.17 x 1.35 | 1824 | Dng_Bridge_Wood, collider | wooden plank bridge 4.0 m (X) x 2.0 m over a pit; deck top z=0, pivot centre; rope rails |
-| `Dng_Ceiling` | 4.66 x 4.00 x 2.76 | 322 | Dng_Ceiling | ceiling tile 4 x 4 m: underside at z=0 (pivot), slab above; roots + hanging root cards below. Place at room height (6 m) |
+| `Dng_Ceiling` | 4.04 x 4.00 x 2.26 | 2144 | Dng_Ceiling | ceiling tile 4 x 4 m for laying edge to edge over a room: underside at z=0 (pivot) -> place at the wall top (6.0 m); thin 0.25 m soffit, a stone rib along X at y=0 and joists along Y hang up to 0.32 m below, periodic roots cross the tile edges seamlessly, root curtains hang to ~-2 m. No collider (ceilings are out of reach) |
 | `Dng_Chest_Big` | 1.65 x 1.06 x 1.11 | 3154 | Dng_Chest_Big, collider, lid, socket_item | BIG ornate treasure chest 1.5 x 0.95 x 1.05 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.475, z=0.75); open = rotate about X by -100 deg. socket_item = where the item appears |
 | `Dng_Chest_Small` | 1.05 x 0.70 x 0.75 | 2402 | Dng_Chest_Small, collider, lid, socket_item | small treasure chest 0.95 x 0.6 x 0.70 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.3, z=0.5); open = rotate about X by -100 deg. socket_item = where the item appears |
-| `Dng_Corner_Pillar` | 1.31 x 1.30 x 6.01 | 1856 | Dng_Corner_Pillar, collider | corner pillar 1 x 1 x 6 m: pivot at the grid corner (covers wall-end seams for inner and outer corners) |
+| `Dng_Corner_Pillar` | 1.31 x 1.31 x 6.01 | 1856 | Dng_Corner_Pillar, collider | corner pillar 1 x 1 x 6 m: pivot at the grid corner (covers wall-end seams for inner and outer corners) |
 | `Dng_Door_Bars` | 2.30 x 0.06 x 3.15 | 576 | Dng_Door_Bars, collider | barred iron gate 2.4 x 3.2 m (rises into the wall: animate +Z); same pivot as doors |
 | `Dng_Door_Boss` | 2.40 x 0.52 x 3.72 | 2900 | Dng_Door_Boss, collider, lock | BOSS door 2.4 x 3.2 m: gold filigree, antler crest; child `lock` (big ornate lock with a glowing amber gem, pivot at its centre) - animate/hide on boss-key use, then slide the door up |
-| `Dng_Door_Locked` | 2.40 x 0.50 x 3.19 | 3736 | Dng_Door_Locked, collider, lock | LOCKED door: same as Dng_Door_Wood plus crossing chains; child `lock` (padlock, pivot at its centre) - play the unlock animation on `lock`, hide chains+lock, then slide the door up |
-| `Dng_Door_Wood` | 2.40 x 0.21 x 3.18 | 1680 | Dng_Door_Wood, collider | wooden dungeon door 2.4 x 3.2 m, slides UP into the wall to open (animate +Z by 3.2 m); pivot = bottom centre of the opening on the wall's inner face |
+| `Dng_Door_Locked` | 2.41 x 0.50 x 3.18 | 8776 | Dng_Door_Locked, collider, lock | LOCKED door: same as Dng_Door_Wood plus crossing chains; child `lock` (padlock, pivot at its centre) - play the unlock animation on `lock`, hide chains+lock, then slide the door up |
+| `Dng_Door_Wood` | 2.39 x 0.21 x 3.18 | 1680 | Dng_Door_Wood, collider | wooden dungeon door 2.4 x 3.2 m, slides UP into the wall to open (animate +Z by 3.2 m); pivot = bottom centre of the opening on the wall's inner face |
 | `Dng_EyeSwitch` | 2.01 x 0.38 x 1.92 | 1704 | Dng_EyeSwitch, collider, iris, lids | EYE SWITCH (sling target): mount on a wall at ~3 m, pivot = back centre on the wall surface, looks -Y. Children: `iris` (amber glow; hit target) and `lids` (stored at scale Z 0.08 = open; scale Z to 1 to close after a hit) |
-| `Dng_FloorSwitch` | 2.00 x 2.00 x 0.19 | 360 | Dng_FloorSwitch, collider, plate | floor pressure plate (octagonal, 2 m): child `plate` (pivot at its top centre, z=0.08) moves down 0.07 m when pressed; glow ring lights when active |
+| `Dng_FloorSwitch` | 2.00 x 2.00 x 0.20 | 360 | Dng_FloorSwitch, collider, plate | floor pressure plate (octagonal, 2 m): child `plate` (pivot at its top centre, z=0.08) moves down 0.07 m when pressed; glow ring lights when active |
 | `Dng_Floor_Roots` | 5.27 x 5.40 x 0.94 | 912 | Dng_Floor_Roots, collider | floor tile 4 x 4 m, top at z=0, pivot at the tile centre (roots + tufts) |
 | `Dng_Floor_Stone` | 4.00 x 4.00 x 0.56 | 608 | Dng_Floor_Stone, collider | floor tile 4 x 4 m, top at z=0, pivot at the tile centre |
 | `Dng_HangingRoots_A` | 2.05 x 2.00 x 4.03 | 270 | Dng_HangingRoots_A | hanging roots cluster: pivot at the top (attach to the ceiling), hangs down to -4 m; root cards sway |
 | `Dng_HangingRoots_B` | 2.06 x 2.16 x 2.94 | 282 | Dng_HangingRoots_B | hanging roots cluster: pivot at the top (attach to the ceiling), hangs down to -3 m; root cards sway |
 | `Dng_Ledge` | 4.00 x 1.40 x 1.39 | 292 | Dng_Ledge, collider | wall ledge 4 m wide x 1.4 m deep, walkable top at z=0; pivot on the wall's inner face line (y=0) - place at the wall pivot plus the desired height; corbels underneath |
 | `Dng_Pillar` | 1.51 x 1.52 x 6.01 | 572 | Dng_Pillar, collider | free-standing octagonal pillar 6.0 m |
-| `Dng_Pillar_Roots` | 1.51 x 1.52 x 6.07 | 986 | Dng_Pillar_Roots, collider | free-standing octagonal pillar 6.0 m wrapped in roots |
-| `Dng_Platform_2m` | 4.00 x 4.13 x 2.00 | 1072 | Dng_Platform_2m, collider | solid platform block 4 x 4 m, top at z=2.0 (pivot bottom centre); stack or sink into floors |
+| `Dng_Pillar_Roots` | 1.52 x 1.52 x 6.01 | 986 | Dng_Pillar_Roots, collider | free-standing octagonal pillar 6.0 m wrapped in roots |
+| `Dng_Platform_2m` | 4.00 x 4.13 x 2.01 | 1072 | Dng_Platform_2m, collider | solid platform block 4 x 4 m, top at z=2.0 (pivot bottom centre); stack or sink into floors |
 | `Dng_Platform_4m` | 4.00 x 4.13 x 4.01 | 1136 | Dng_Platform_4m, collider | solid platform block 4 x 4 m, top at z=4.0 (pivot bottom centre); stack or sink into floors |
-| `Dng_Pot_A` | 0.46 x 0.46 x 0.48 | 654 | Dng_Pot_A, collider | breakable dungeon pot r 0.22 m, h 0.48 m (liftable/throwable) |
-| `Dng_Pot_B` | 0.58 x 0.58 x 0.40 | 654 | Dng_Pot_B, collider | breakable dungeon pot r 0.28 m, h 0.4 m (liftable/throwable) |
+| `Dng_Pot_A` | 0.46 x 0.46 x 0.48 | 790 | Dng_Pot_A, collider | breakable dungeon pot r 0.22 m, h 0.48 m (liftable/throwable) |
+| `Dng_Pot_B` | 0.58 x 0.58 x 0.40 | 790 | Dng_Pot_B, collider | breakable dungeon pot r 0.28 m, h 0.4 m (liftable/throwable) |
 | `Dng_PushBlock` | 2.05 x 2.05 x 2.01 | 786 | Dng_PushBlock, collider | push block 2 m cube with carved glowing runes (M_RuneGlow) on all sides; pivot bottom centre; slides on the 2 m half-grid |
-| `Dng_Ramp` | 4.00 x 4.00 x 2.00 | 344 | Dng_Ramp, collider | ramp 4 x 4 m rising 2 m along +Y (same footprint/pivot as stairs) |
-| `Dng_RootColumn_A` | 4.61 x 4.68 x 11.69 | 1896 | Dng_RootColumn_A, collider | giant root column 10.0 m tall, ~2.8 m thick, flared base/top (floor-to-ceiling); pivot at the floor |
-| `Dng_RootColumn_B` | 3.37 x 3.43 x 7.42 | 1816 | Dng_RootColumn_B, collider | giant root column 6.0 m tall, ~2.0 m thick, flared base/top (floor-to-ceiling); pivot at the floor |
+| `Dng_Ramp` | 4.00 x 4.05 x 2.13 | 232 | Dng_Ramp, collider | ramp 4 x 4 m rising 2 m along +Y (same footprint/pivot as stairs) |
+| `Dng_RootColumn_A` | 4.61 x 4.68 x 11.69 | 2748 | Dng_RootColumn_A, collider | giant root column 10.0 m tall, ~2.8 m thick, flared base/top (floor-to-ceiling); pivot at the floor |
+| `Dng_RootColumn_B` | 3.37 x 3.43 x 7.42 | 2836 | Dng_RootColumn_B, collider | giant root column 6.0 m tall, ~2.0 m thick, flared base/top (floor-to-ceiling); pivot at the floor |
 | `Dng_SpikeTrap` | 2.00 x 2.00 x 0.73 | 1528 | Dng_SpikeTrap, collider, spikes | spike trap 2 x 2 m floor plate (top z=0). Child `spikes` (pivot z=0) is stored RETRACTED (tips at z=-0.08, under the plate): animate local +Z 0.68 m to thrust (tips 0.6 m above the floor), back to 0 to retract |
-| `Dng_Stairs` | 4.00 x 4.06 x 2.03 | 1272 | Dng_Stairs, collider | stairs 4 m wide, rise 2 m over 4 m along +Y (10 steps); pivot at the bottom centre of the footprint (footprint y -2..2); collider = smooth ramp surface |
+| `Dng_Stairs` | 4.00 x 4.07 x 2.03 | 1272 | Dng_Stairs, collider | stairs 4 m wide, rise 2 m over 4 m along +Y (10 steps); pivot at the bottom centre of the footprint (footprint y -2..2); collider = smooth ramp surface |
 | `Dng_Torch_Wall` | 0.22 x 0.42 x 0.83 | 350 | Dng_Torch_Wall, embers, socket_light | wall torch: pivot = mounting point on the wall face (looks -Y); mount ~2.2 m up. socket_light = flame origin; child `embers` (glowing cap) - hide when unlit (Ember Branch puzzles) |
-| `Dng_Wall_Cracked` | 4.01 x 0.83 x 6.01 | 5144 | Dng_Wall_Cracked, collider, socket_bomb | BOMBABLE cracked wall: the 2.6 x 3.4 m centre is loose blocks + crack lines; swap for Dng_Wall_Cracked_Open (same pivot) when blown up |
-| `Dng_Wall_Cracked_Open` | 4.00 x 2.63 x 6.10 | 3372 | Dng_Wall_Cracked_Open, collider, collider_R, collider_top | blown-open cracked wall: ragged 2.4 x 3.0 m hole + rubble (replace Dng_Wall_Cracked after the bomb) |
-| `Dng_Wall_Door` | 4.00 x 0.84 x 6.02 | 3060 | Dng_Wall_Door, collider, collider_R, collider_top | wall with a 2.4 x 3.2 m door opening (place Dng_Door_* at the same pivot) |
-| `Dng_Wall_Low` | 4.00 x 0.66 x 1.45 | 696 | Dng_Wall_Low, collider | low parapet wall 4 m x 1.36 m (railing for ledges/balconies), same pivot convention, 0.5 m thick |
-| `Dng_Wall_Plain` | 4.00 x 0.84 x 6.02 | 1688 | Dng_Wall_Plain, collider | plain masonry wall 4 x 6 x 0.6 m |
-| `Dng_Wall_Plain_B` | 4.00 x 0.84 x 6.02 | 1472 | Dng_Wall_Plain_B, collider | plain masonry wall 4 x 6 x 0.6 m |
-| `Dng_Wall_Roots` | 4.07 x 1.10 x 6.41 | 2328 | Dng_Wall_Roots, collider | root-covered masonry wall 4 x 6 m (roots on the inner face + hanging root cards) |
-| `Dng_Wall_Vines` | 4.00 x 0.85 x 6.03 | 2560 | Dng_Wall_Vines, collider, socket_climb_bottom, socket_climb_top | CLIMBABLE root-vine wall: vine mat + root lattice on the inner face, climb area x -1.6..1.6, z 0..5.7 |
+| `Dng_Wall_Cracked` | 4.00 x 0.84 x 6.00 | 5360 | Dng_Wall_Cracked, collider, socket_bomb | BOMBABLE cracked wall: the 2.6 x 3.4 m centre is loose blocks + crack lines; swap for Dng_Wall_Cracked_Open (same pivot) when blown up |
+| `Dng_Wall_Cracked_Open` | 4.00 x 2.46 x 6.10 | 3156 | Dng_Wall_Cracked_Open, collider, collider_R, collider_top | blown-open cracked wall: ragged 2.4 x 3.0 m hole + rubble (replace Dng_Wall_Cracked after the bomb) |
+| `Dng_Wall_Door` | 4.00 x 0.85 x 6.00 | 2948 | Dng_Wall_Door, collider, collider_R, collider_top | wall with a 2.4 x 3.2 m door opening (place Dng_Door_* at the same pivot) |
+| `Dng_Wall_Low` | 4.00 x 0.66 x 1.44 | 696 | Dng_Wall_Low, collider | low parapet wall 4 m x 1.36 m (railing for ledges/balconies), same pivot convention, 0.5 m thick |
+| `Dng_Wall_Plain` | 4.00 x 0.85 x 6.01 | 1472 | Dng_Wall_Plain, collider | plain masonry wall 4 x 6 x 0.6 m |
+| `Dng_Wall_Plain_B` | 4.00 x 0.85 x 6.00 | 1364 | Dng_Wall_Plain_B, collider | plain masonry wall 4 x 6 x 0.6 m |
+| `Dng_Wall_Roots` | 4.00 x 1.14 x 6.12 | 3832 | Dng_Wall_Roots, collider | root-covered masonry wall 4 x 6 m (roots on the inner face + hanging root cards) |
+| `Dng_Wall_Vines` | 4.00 x 0.85 x 6.03 | 2236 | Dng_Wall_Vines, collider, socket_climb_bottom, socket_climb_top | CLIMBABLE root-vine wall: vine mat + root lattice on the inner face, climb area x -1.6..1.6, z 0..5.7 |
 
 ## Pickups (9 assets): `Assets/Game/Art/Environment/Pickups/`
 
@@ -282,13 +291,85 @@ import at their default (Regular) instance in TextMeshPro. Create Bold font asse
   The boss arena has `socket_boss_ceiling`, `socket_boss_floor` and `socket_entrance`. Chests have `socket_item`.
 - **Cuttable bushes** (`Bush_Cuttable_A/B`) and **breakable pots/crates/barrels** are single meshes. Swap them for VFX + loot on hit.
 - **Bombable wall:** `Dng_Wall_Cracked` (with `socket_bomb`) becomes `Dng_Wall_Cracked_Open` (same pivot) after the blast.
-- **Climbable:** `Dng_Wall_Vines` (`socket_climb_bottom` / `socket_climb_top`), ladders `Ladder_3m/5m` (climb face -Y),
+- **Climbable:** `Dng_Wall_Vines` and `Ruin_Tower` (-Y face) (`socket_climb_bottom` / `socket_climb_top`), ladders `Ladder_3m/5m` (climb face -Y),
   plus the ladders built into the stilt houses, `Deck_Platform` and `House_Ysolde`. Their positions are in the notes.
 - **Glimmer** is one mesh. Swap the material for the value: `M_GlimmerGreen` 1, `M_GlimmerBlue` 5, `M_GlimmerRed` 20, `M_GlimmerViolet` 50.
 - **Emissive materials** (`M_WindowGlow`, `M_Flame`, `M_RuneGlow`, `M_EyeAmber`, `M_SpiritGlow`, `M_MushroomGlow`) are good bloom
   sources. `M_WindowGlow` makes the round windows glow warmly, day and night.
 - Foliage vertex colour R is 0 at the root and 1 at the tips, scaled per asset (grass: by height; trees: by height in the crown plus
   distance from the trunk). Bark is `lit` and does not sway.
+
+## Polish pass (2026-11-03)
+
+Model-by-model audit of every FBX from six angles (front 3/4, back 3/4, side, top-down, from below without ground, close-up)
+plus an automated geometry lint, then fixes in the generators. QA tools (all read the EXPORTED FBX):
+
+- `blender -b -P ArtSource/environment/audit_views.py -- [Category|Id ...]` -> `ArtSource/_renders/environment/_audit/<Cat>/<Id>.png`
+- `blender -b -P ArtSource/environment/lint_geometry.py -- [Category|Id ...]` -> `_logs/lint.md`: inverted closed parts,
+  floating solid parts (nothing within 3 cm and no intersection), coplanar same-facing faces of different parts (z-fighting),
+  dungeon grid limits (x +-2.0, top 6.0, flat cap area). Remaining findings are hidden or same-material overlaps (see below).
+- `blender -b -P ArtSource/environment/closeups.py -- <Cat>/<Id> name:x,y,z:tx,ty,tz[:fov] ...` -> `_audit/_close/`
+- `dioramas.py -- dungeon_ceiling`: 12 x 12 m room with ceiling tiles at 6.0 + a neighbouring room's walls back to back
+  (`_dioramas/dungeon_ceiling_inside.png`, `dungeon_wall_tops.png`).
+
+What was wrong and what changed:
+
+- **Half-timbered walls were inside out** (`env_arch.timber_wall`): the timber frame and the round windows were built on the
+  INSIDE face of every wall of `House_Stilt_A/B` and `Shop_Pell`, so their outsides were blank plaster from all sides. The frame,
+  windows (with sills) now sit on the outside, studs/braces never cross a window or door, corners get one stud (no doubles).
+- **Gables / roofs:** the gable ends were single-sided triangles recessed behind the wall face, and the roof floated ~0.28 m
+  above the eave walls (a slot into the attic). Roofs now sit on the walls (`gable_eave_for_wall`), gables are solid
+  infill up to the roof underside with a king post, braces and a vent window (`gable_end`); roof slopes no longer share
+  end planes at the ridge (z-fight) and the ridge cap overhangs. Chimney cap stones sit on the stack.
+- `Shop_Pell`: back/side windows (were inside), interior seen through the counter (plank floor, shelves of pots/bundles),
+  open apple crate with a false bottom (apples used to poke through a crate stacked on top), wares sit on the counter,
+  barrels no longer clip the plinth, door fills its frame.
+- Stump houses (`House_Stump_A/B/C`, `House_Ysolde`): buttress roots are rounded, tapered and more numerous (were thin
+  blades) and never run up across a window; two back windows each; the woodpile no longer pushes into the trunk.
+- `Footbridge`: planks sat 6 cm above the stringers; now on them; rail posts stand on the stringers; collider = deck surface.
+- Props: `TrainingDummy` rope rings hugged nothing at the top (now follow the body), `BannerPole` emblem follows the banner,
+  `Bench` seat sits on its legs, `Palisade_4m` rails touch the logs, `Fence_2m` rails end inside the posts, pots/woodpile/
+  mushrooms rounder (more segments), mushrooms got bulbous feet and a skirt.
+- **Dungeon walls**: tops are exactly 6.0 m (chipped cornice blocks used to poke up to 6.01-6.32, roots to 6.41), widths
+  exactly +-2.0 (roots reached 2.07, arch piers 2.06), nothing behind y=0.6. `Dng_Wall_Roots` roots are smooth curves
+  (were zig-zag polylines) capped flat under the cornice. Proud blocks never overlap; door voussoirs/lintel and arch
+  end blocks no longer share a front plane. `Dng_Corner_Pillar`/`Dng_Pillar*` caps flat at 6.0.
+- **`Dng_Ceiling` rebuilt** as a real tiling ceiling (thin soffit, rib, joists, periodic roots, root curtains); the old
+  0.6 m block slab read as floating bricks.
+- `Dng_Door_Locked`: the chains were loose rings 10-17 cm apart; now interlocking links hung from wall staples.
+  `Dng_Ramp` curbs follow the slope (were a z-fighting strip at the base). `Dng_RootColumn_A/B`: strands capped (open tubes
+  were visible from above), glowing mushrooms grow ON the strands (were floating spheres). Boss arena thorns rooted.
+  Rune glyph strokes never share a plane.
+- **Trees**: canopies are built from 3-card clumps (a cap facing out of the crown + an X pair containing the outward
+  axis), so no clump is ever seen edge-on; extra clumps on the underside of the crown near existing ones thicken the
+  canopy seen from below. Pines got a third, near-vertical card per spray. Giant trees: denser, lower dome whose clumps
+  stay near their twigs (bare twigs used to hang below the leaves), smoother trunk/buttress geometry and the new 2048^2
+  `T_BarkAncient` bark (deep mossy furrows, 2.4 m tile) on `M_BarkAncient` (also used by the stump houses). Logs: broken
+  branch stubs instead of pegs.
+- **Antlered Warden**: carved fur (mane locks, flank/leg strands), weathering cracks, darkened grooves, rain streaks and
+  warm patches baked into vertex colour; moss decided on the smooth (uncarved) form, so it lies in clean patches instead of
+  per-triangle confetti; finer, tapering stag head (cheeks, brow, nostrils, swept ears) and coronets at the antler bases;
+  eyes ray-cast onto the face with a carved rim (they were buried 0.3 m inside the head; `socket_eye_L/R` moved with them);
+  `M_Stone` texture now 2048^2. Doorway: the frame stones floated 0.4-1.8 m in front of the plinth; a gatehouse front now
+  bridges both tiers, the frame/keystone sit flush on it, the oath runes lie in the stones' plane (they were rotated
+  edge-on), the tunnel linings no longer z-fight, the arch roots hug the gatehouse and the spill-over roots hug the tier
+  faces (projected onto the plinth) and keep clear of the doorway (the old exclusion test never fired).
+- `StoneBridge`: the arch ring rose ABOVE the deck and parapets and the spandrel walls were self-intersecting (inverted);
+  rise is now 2.4 m (ring and vault below the deck), vault reaches the spandrel walls.
+- `Ruin_Wall_A/B/C`: no block without support below. Standing stones / waystone: runes projected onto the stone surface
+  (they floated or sank).
+
+New assets:
+
+| Id | Size | Pivot | Objects / sockets | Notes |
+|---|---|---|---|---|
+| `Village/Footbridge_Long` | 7.0 m span (X) x 1.6 m, deck top z=0 at x=+-3.5, +0.6 m at the middle | deck centre line at the ends' height (z=0), centre of span | `collider` (walkable deck surface, faces up), `collider_rail_L/R` | same style as `Footbridge`, heavier stringers, cross-bracing under the crown; for the ~4.5 m village brook |
+| `Trees/Stump_Island` | ~3.6 m wide foot, ~2.9 m top, roots to ~4 m from the centre; **top at exactly z=2.5** | base centre | `collider` (flat-topped cylinder r 1.41, top 2.5), `socket_chest` (0, 0.2, 2.5) | Training Grove centrepiece: sawn end-grain top with moss patches, buttress roots, bracket fungi, grass at the foot |
+| `Field/Ruin_Tower` | 4.0 x 4.0 m (plinth course 0.12 proud), **walkable top at exactly z=7.0**, parapet stubs to 8.05 | base centre | `collider` (4 x 4 x 7 box), `collider_parapet_0..5`, `socket_climb_bottom` (0, -2.5, 0), `socket_climb_top` (0, -1.7, 7.0) | climbable vine lattice on the -Y face (x -1.6..1.6, z 0..7, 0.18 m proud); -Y top edge open; blocked doorway at the back, arrow slits, missing blocks, rubble |
+
+Changed materials: `M_BarkAncient` now uses `T_BarkAncient_*` at 2.4 m per tile (was `T_BarkOak_*` at 3.2 m). No material
+was renamed. Footprints, pivots and sockets of existing assets are unchanged except `Warden_Statue` (eye sockets on the
+visible eyes) and `StoneBridge` (lower arch: same deck, same ends).
 
 ## Verification
 
@@ -301,9 +382,13 @@ import at their default (Regular) instance in TextMeshPro. Create Bold font asse
 
 ## Known issues / next steps
 
-- The tree canopies are hand-placed cluster cards with spherical normals. They read well at mid and long range, but cards can
-  still show edge-on near silhouettes up close. A billboard/impostor LOD2 for distant trees is not done yet.
+- Tree canopies are 3-card clumps with spherical normals: no edge-on slivers, but up close they still read as cards
+  (alpha-clipped leaves). A billboard/impostor LOD2 for distant trees is not done yet. Giant tree LOD0 is ~20k tris.
 - Cliff modules have flat end caps. Overlap neighbouring modules by about 0.6 m, or tuck the ends into terrain or another cliff.
-- The Warden's body is metaball-sculpted. It reads at gameplay distance but is soft up close: no carved fur or muscle detail yet.
+- The Warden is still metaball-sculpted under the carving: from the ground it reads as a carved stag, but from straight in
+  front at head height the muzzle is a little long/soft. LOD0 is ~45k tris (the landmark of the slice); LOD1 ~11k.
+- Lint leftovers (all invisible or same-material): coplanar bottom faces of chest bodies/trims at z=0, crossing bars of
+  `Dng_Door_Bars`, two flagstones of the boss-arena floor, sliver triangles at the gable/wall joints of the timber houses,
+  `Cliff_Corner_A` faces below ground, `Dng_Brazier` embers (a separate child object, lint checks objects one by one).
 - Terrain textures are 1024^2. 2048 would sharpen close-ups of paths. The generators take `N` at the top of the file.
 - No water meshes. Water (river, brook, well surface) belongs to the shader/level workstream. The well and the river banks leave room for it.

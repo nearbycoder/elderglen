@@ -78,6 +78,14 @@ namespace Elderglen
         {
             var g = Game.Instance;
             float fps = 0; int frames = 0;
+            if (tours.Contains("probe"))
+            {
+                yield return ProbeTour();
+                Debug.Log("[EG] capture tour done");
+                yield return Wait(0.5f);
+                Application.Quit();
+                yield break;
+            }
             if (tours.Contains("extras"))
             {
                 yield return Extras();
@@ -96,6 +104,7 @@ namespace Elderglen
             }
             if (tours.Contains("trailer"))
             {
+                trailerDry = tours.Contains("trailercheck");
                 yield return Trailer();
                 Debug.Log("[EG] capture tour done");
                 yield return Wait(0.5f);

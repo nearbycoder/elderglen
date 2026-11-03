@@ -13,7 +13,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=path)
 HUMANOID = ["root", "hips", "spine", "chest", "neck", "head"] + [f"{b}.{s}" for s in "LR" for b in (
     "shoulder", "upper_arm", "forearm", "hand", "fingers", "thumb", "thigh", "shin", "foot", "toe")] + [
-    "socket_weapon", "socket_shield", "socket_back", "socket_head_top"]
+    "socket_weapon", "socket_shield", "socket_back", "socket_head_top", "socket_sheath"]
 ok = True
 arms = [o for o in bpy.data.objects if o.type == "ARMATURE"]
 meshes = [o for o in bpy.data.objects if o.type == "MESH"]

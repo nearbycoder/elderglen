@@ -26,21 +26,22 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 0d912b2a89df64da2a71749f5037b3ed, type: 3}
+        m_Texture: {fileID: 2800000, guid: e41490bbb56240605874e3a6892a7fb3, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 932c382fec3a5aca980ed3cfa0c144e9, type: 3}
+        m_Texture: {fileID: 2800000, guid: 40742b51864cada579051ee637a0f60f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskMap:
-        m_Texture: {fileID: 2800000, guid: b8d857ce0a705467d86fc77bc381ad2b, type: 3}
+        m_Texture: {fileID: 2800000, guid: 997950acc76441de4b038857fbfbde3f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _AlphaToMask: 0
     - _BumpScale: 1
+    - _CamFade: 0
     - _Cull: 2
     - _Cutoff: 0.5
     - _Dissolve: 0

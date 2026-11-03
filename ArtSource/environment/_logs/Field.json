@@ -5,7 +5,7 @@
   "size": [
    1.28,
    1.26,
-   4.83
+   4.82
   ],
   "tris": 838,
   "objects": [
@@ -48,11 +48,11 @@
   "category": "Field",
   "id": "Ruin_Arch_A",
   "size": [
-   5.3,
-   1.3,
+   5.27,
+   1.28,
    5.55
   ],
-  "tris": 3900,
+  "tris": 3896,
   "objects": [
    "Ruin_Arch_A",
    "collider",
@@ -64,9 +64,9 @@
   "category": "Field",
   "id": "Ruin_Arch_B",
   "size": [
-   6.03,
-   2.98,
-   5.55
+   6.04,
+   2.94,
+   5.58
   ],
   "tris": 3032,
   "objects": [
@@ -80,9 +80,9 @@
   "category": "Field",
   "id": "Ruin_Paving",
   "size": [
+   6.04,
    6.05,
-   6.03,
-   0.31
+   0.32
   ],
   "tris": 3456,
   "objects": [
@@ -93,13 +93,36 @@
  },
  {
   "category": "Field",
+  "id": "Ruin_Tower",
+  "size": [
+   7.21,
+   4.65,
+   8.14
+  ],
+  "tris": 22276,
+  "objects": [
+   "Ruin_Tower",
+   "collider",
+   "collider_parapet_0",
+   "collider_parapet_1",
+   "collider_parapet_2",
+   "collider_parapet_3",
+   "collider_parapet_4",
+   "collider_parapet_5",
+   "socket_climb_bottom",
+   "socket_climb_top"
+  ],
+  "notes": "crumbling square ruin tower 4.0 x 4.0 m (plinth course 0.12 m proud), flat walkable top at exactly z=7.0 (flagstones); CLIMBABLE vine lattice on the -Y face (climb area x -1.6..1.6, z 0..7, vine mat 0.18 m in front of the face): socket_climb_bottom (in front of the face at the ground) / socket_climb_top (on the top, 0.3 m in from the -Y edge); the -Y edge is open (no parapet). collider = 4 x 4 x 7 box; collider_parapet_0..5 = broken parapet stubs on the +X/-X/+Y edges (0.35-1.05 m tall)"
+ },
+ {
+  "category": "Field",
   "id": "Ruin_Wall_A",
   "size": [
-   5.2,
-   2.17,
-   2.57
+   5.02,
+   2.25,
+   2.2
   ],
-  "tris": 2916,
+  "tris": 2700,
   "objects": [
    "Ruin_Wall_A",
    "collider"
@@ -125,9 +148,9 @@
   "category": "Field",
   "id": "Ruin_Wall_C",
   "size": [
-   6.01,
+   6.0,
    2.38,
-   3.44
+   3.49
   ],
   "tris": 4212,
   "objects": [
@@ -156,7 +179,7 @@
   "id": "StandingStone_A",
   "size": [
    1.19,
-   0.76,
+   0.75,
    3.13
   ],
   "tris": 1294,
@@ -200,11 +223,11 @@
   "category": "Field",
   "id": "StoneBridge",
   "size": [
-   17.84,
-   3.73,
-   5.01
+   17.83,
+   3.75,
+   4.83
   ],
-  "tris": 13268,
+  "tris": 12346,
   "objects": [
    "StoneBridge",
    "collider",

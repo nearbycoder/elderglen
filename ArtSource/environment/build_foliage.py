@@ -139,15 +139,21 @@ def mushrooms(asset_id, seed, kind="red", count=3):
         cr = 0.14 * s * (0.8 if kind in ("pale", "glow") else 1.0)
         lean = V((rnd.uniform(-0.15, 0.15), rnd.uniform(-0.15, 0.15), 1)).normalized()
         stem_top = base + lean * h
-        b.add(C.bm_tube([base - V((0, 0, 0.02)), base + lean * h * 0.5, stem_top],
-                        [cr * 0.32, cr * 0.25, cr * 0.22], segs=8, cap_start=False, uv_metres=0.3), "M_Mushroom", uv="keep")
+        sp_, sr_ = C.smooth_path([base - V((0, 0, 0.02)), base + lean * h * 0.08, base + lean * h * 0.5, stem_top],
+                                 [cr * 0.42, cr * 0.36, cr * 0.24, cr * 0.21], sub=3)       # bulbous foot, slender stem
+        b.add(C.bm_tube(sp_, sr_, segs=14, cap_start=False, uv_metres=0.3), "M_Mushroom", uv="keep", smooth=True)
+        if kind == "red":   # skirt (annulus) under the cap
+            ring = [stem_top - lean * h * 0.22 + V((math.cos(t) * cr * 0.3, math.sin(t) * cr * 0.3, 0)) for t in
+                    [i * math.tau / 16 for i in range(17)]]
+            b.add(C.bm_tube(ring, [cr * 0.06] * 17, segs=5, cap_start=False, cap_end=False, flat=0.5), "M_Mushroom", uv="box",
+                  smooth=True)
         dome = 0.55 if kind == "red" else (0.85 if kind in ("pale", "glow") else 0.45)
         prof = [(cr * 0.2, -0.01), (cr * 0.85, -0.02), (cr, 0.0)]
         for i in range(1, 6):
             t = i / 6
             prof.append((cr * math.cos(t * math.pi / 2) ** 0.8, cr * dome * math.sin(t * math.pi / 2)))
         prof.append((0.0, cr * dome))
-        cap = C.bm_lathe(prof, segs=14, uv_metres=0.4, close_bottom=True, close_top=False)
+        cap = C.bm_lathe(prof, segs=20, uv_metres=0.4, close_bottom=True, close_top=False)
         C.transform(cap, loc=stem_top, rot=(lean.y * -0.6, lean.x * 0.6, 0))
         b.add(cap, cap_mat, uv="keep", smooth=True)
         if kind == "red":

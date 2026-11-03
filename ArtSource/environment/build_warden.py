@@ -112,13 +112,18 @@ def stag_elements():
     for k in range(5):                                             # mane ridge down the neck front
         t = k / 4
         E.append(ell((0, -2.85 - 0.35 * t, z + 5.2 + 1.9 * t), 1.0, 0.75 - 0.2 * t, 0.55, 0.55))
-    E.append(ell((0, -3.45, z + 8.05), 1.0, 0.86, 1.1, 0.86))       # cranium
-    E.append(capsule((0, -3.9, z + 7.85), (0, -4.95, z + 7.3), 0.58))  # muzzle
-    E.append(ell((0, -5.0, z + 7.25), 1.0, 0.5, 0.46, 0.44))        # nose
+    E.append(ell((0, -3.4, z + 8.05), 1.0, 0.78, 1.0, 0.8))         # cranium
+    E.append(capsule((0, -3.85, z + 8.05), (0, -4.55, z + 7.72), 0.42))  # nasal bridge (long, tapering stag muzzle)
+    E.append(capsule((0, -4.5, z + 7.72), (0, -5.0, z + 7.45), 0.3))
+    E.append(capsule((0, -3.7, z + 7.55), (0, -4.8, z + 7.15), 0.3))   # lower jaw
+    E.append(ell((0, -5.02, z + 7.34), 1.0, 0.29, 0.28, 0.26))      # nose
+    E.append(ell((0, -3.15, z + 7.45), 1.0, 0.55, 0.7, 0.5))        # throat latch
     for s in (-1, 1):
-        E.append(ell((s * 0.78, -3.1, z + 8.6), 1.0, 0.26, 0.16, 0.6,
-                     V((0, 0, 1)).rotation_difference(V((s * 0.9, 0.3, 0.45)))))   # ears
-        E.append(ell((s * 0.42, -3.9, z + 8.15), 1.0, 0.2, 0.3, 0.16))           # brow ridges
+        E.append(ell((s * 0.95, -3.0, z + 8.5), 1.0, 0.2, 0.11, 0.55,
+                     V((0, 0, 1)).rotation_difference(V((s * 1.0, 0.25, 0.55)))))   # ears, swept out and back
+        E.append(ell((s * 0.4, -3.85, z + 8.2), 1.0, 0.2, 0.34, 0.15))           # brow ridges
+        E.append(ell((s * 0.42, -3.7, z + 7.72), 1.0, 0.3, 0.55, 0.36))           # cheeks
+        E.append(ell((s * 0.2, -5.05, z + 7.42), 1.0, 0.13, 0.12, 0.1))           # nostril wings
         # front legs
         E.append(capsule((s * 0.78, -1.95, z + 4.2), (s * 0.72, -2.2, z + 2.3), 0.62))
         E.append(capsule((s * 0.72, -2.2, z + 2.3), (s * 0.7, -2.28, z + 0.7), 0.38))
@@ -144,6 +149,89 @@ def weather(bm, seed, amount=0.07):
         c = noise.cell(v.co * 0.6 + off)
         v.co += v.normal * (c - 0.5) * amount * 0.6
     return bm
+
+
+def _flow(p):
+    """Carved-fur flow direction at p (world space, head already turned): mane runs down the neck,
+    body fur runs back along the barrel, legs run down, the face runs along the muzzle."""
+    hp = Matrix.Rotation(-HEAD_YAW, 3, "Z") @ (Vector(p) - HEAD_PIVOT)     # head-local
+    if hp.y < -0.15 and p.z > PZ + 7.0:
+        return Matrix.Rotation(HEAD_YAW, 3, "Z") @ Vector((0, -1, -0.15)), 0.35, 3.2      # face: fine, shallow
+    if p.z < PZ + 3.2:
+        return Vector((0, 0.08, -1)), 0.55, 3.0                                          # legs
+    if p.y < -1.9 and p.z > PZ + 4.9:
+        return Vector((0, 0.35, -1)), 1.5, 1.4                                           # mane: deep, broad locks
+    if p.z > PZ + 5.4:
+        return Vector((0, 1, -0.5)), 0.55, 1.7                                           # back / withers
+    return Vector((0, 1, -0.3)), 0.45, 1.7                                               # barrel / flanks
+
+
+def _fur(p, n, seed):
+    """-> (displacement along the normal, groove factor 0..1). Elongated ridged noise aligned with the flow
+    reads as chiselled locks of fur."""
+    flow, depth, freq = _flow(p)
+    t = flow - n * flow.dot(n)
+    if t.length < 1e-3:
+        return 0.0, 0.0
+    t.normalize()
+    q = Vector(p) - t * Vector(p).dot(t) * 0.78                 # compress along the flow -> long strands
+    off = Vector((seed * 0.37, seed * 1.21, seed * 0.53))
+    a = noise.noise(q * freq + off)
+    b2 = noise.noise(q * freq * 2.3 + off * 1.7)
+    groove = 1 - smoothstep(0.0, 0.16, abs(a))                  # 1 inside the chisel groove
+    groove2 = 1 - smoothstep(0.0, 0.12, abs(b2))
+    disp = (-groove * 0.06 - groove2 * 0.022 + abs(a) * 0.03) * depth
+    return disp, max(groove, groove2 * 0.6)
+
+
+def _crack(p, seed):
+    """0..1: thin weathering cracks (branching lines of a noise zero-set, only where a mask allows)."""
+    off = Vector((seed * 2.1, seed * 0.3, seed * 1.7))
+    c = abs(noise.noise(Vector(p) * 0.33 + off))
+    m = noise.noise(Vector(p) * 0.21 - off)
+    return (1 - smoothstep(0.0, 0.022, c)) * smoothstep(0.05, 0.3, m)
+
+
+def smoothstep(e0, e1, x):
+    t = max(0.0, min(1.0, (x - e0) / (e1 - e0)))
+    return t * t * (3 - 2 * t)
+
+
+def carve(bm, seed):
+    bm.normal_update()
+    for v in bm.verts:
+        n = v.normal.copy()
+        d, _ = _fur(v.co, n, seed)
+        d -= _crack(v.co, seed) * 0.07
+        v.co += n * d
+    bm.normal_update()
+    return bm
+
+
+def smooth_bm(bm, iters=1, k=0.5):
+    for _ in range(iters):
+        new = {}
+        for v in bm.verts:
+            if v.link_edges:
+                avg = sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges)
+                new[v] = v.co.lerp(avg, k)
+        for v, c in new.items():
+            v.co = c
+    bm.normal_update()
+
+
+def stone_tint(seed):
+    """Per-vertex stone colour: dark chisel grooves and cracks, rain streaks, lichen-warm patches."""
+    def fn(co):
+        co = Vector(co)
+        n = Vector((0, 0, 1))
+        _, g = _fur(co, n, seed)
+        cr = _crack(co, seed)
+        streak = smoothstep(0.25, 0.6, noise.noise(Vector((co.x * 2.6, co.y * 2.6, co.z * 0.22)) + Vector((seed, 0, 0))))
+        warm = smoothstep(0.3, 0.7, noise.noise(co * 0.45 + Vector((0, seed, 0))))
+        k = (1 - 0.22 * g) * (1 - 0.55 * cr) * (1 - 0.16 * streak)
+        return (k * (1 + 0.05 * warm), k * (1 + 0.02 * warm), k * (1 - 0.04 * warm))
+    return fn
 
 
 def decimate_bm(bm, ratio):
@@ -173,7 +261,7 @@ def antler_branches(rnd, side):
     ctrl = [V((0, 0, 0)), V((s * 0.45, 0.1, 0.9)), V((s * 1.2, 0.45, 1.6)), V((s * 2.1, 0.8, 2.2)), V((s * 2.7, 0.95, 3.0)),
             V((s * 2.95, 0.9, 3.9)), V((s * 2.85, 0.7, 4.8)), V((s * 2.5, 0.45, 5.6)), V((s * 2.0, 0.3, 6.2))]
     beam = [base + c for c in ctrl]
-    branches = [(beam, [0.3 * (1 - 0.72 * i / (len(beam) - 1)) + 0.07 for i in range(len(beam))])]
+    branches = [(beam, [0.2 * (1 - 0.65 * i / (len(beam) - 1)) + 0.05 for i in range(len(beam))])]
     tines = [(1, V((s * 0.1, -1.0, 0.55)), 1.2), (2, V((s * 0.05, -0.8, 0.8)), 1.5), (3, V((s * 0.0, -0.5, 1.0)), 1.9),
              (4, V((s * -0.2, -0.3, 1.0)), 2.0), (5, V((s * -0.3, -0.2, 1.0)), 1.8), (6, V((s * 0.5, -0.4, 0.9)), 1.6),
              (6, V((s * -0.4, 0.2, 1.0)), 1.5), (7, V((s * 0.6, 0.2, 0.9)), 1.4), (7, V((s * -0.3, -0.5, 0.9)), 1.3),
@@ -215,6 +303,13 @@ def plinth(b, seed):
     C.transform(arch, loc=(0, -6.8 + 3.0, DOOR_H - DOOR_W / 2 - 0.3), rot=(math.pi / 2, 0, 0))
     for cb in (door, arch):
         C.box_uv(cb, 2.0)
+    from mathutils.bvhtree import BVHTree
+    hull = bmesh.new()
+    for cb_ in cutters:
+        tmpm = bpy.data.meshes.new("_h")
+        cb_.to_mesh(tmpm)
+        hull.from_mesh(tmpm)
+        bpy.data.meshes.remove(tmpm)
     body = cutters[0]
     me_body = C.boolean(body, [door, arch])
     b.add(me_body, "M_StoneBlocks", uv="keep", smooth=35, moss=(0.55, 0.3, seed, "M_Moss", 0.35),
@@ -226,31 +321,51 @@ def plinth(b, seed):
     C.box_uv(arch2, 2.0)
     top = C.boolean(cutters[1], [door2, arch2])
     b.add(top, "M_StoneBlocks", uv="keep", smooth=35, moss=(0.5, 0.3, seed + 1, "M_Moss", 0.35))
+    # gatehouse: a masonry front that bridges the lower tier's face (y=-6.28) and the upper tier's face
+    # (y=-5.17), with the same arched doorway cut through it -> the door frame sits ON stone, no gap
+    FACE = -6.8 * math.cos(math.pi / 8) * 1.0          # lower tier flat face (apothem along -Y)
+    gw = DOOR_W / 2 + 0.95
+    gate = C.bm_box((gw * 2, 1.5, PZ + 0.05), center=(0, FACE + 0.75 - 0.02, (PZ + 0.05) / 2 - 0.3 + 0.15), bevel=0.06)
+    C.box_uv(gate, EM.metres("M_StoneBlocks"), (0.3, 0.1))
+    # 2 cm wider than the tier cut: the two tunnel linings never share a plane (no z-fight in the doorway)
+    d3 = C.bm_box((DOOR_W + 0.04, 6.0, DOOR_H - DOOR_W / 2 + 0.6), center=(0, -6.8, (DOOR_H - DOOR_W / 2) / 2 - 0.6))
+    a3 = C.bm_cyl(DOOR_W / 2 + 0.02, 6.0, segs=20)
+    C.transform(a3, loc=(0, -6.8 + 3.0, DOOR_H - DOOR_W / 2 - 0.3), rot=(math.pi / 2, 0, 0))
+    C.box_uv(d3, 2.0)
+    C.box_uv(a3, 2.0)
+    gate = C.boolean(gate, [d3, a3])
+    b.add(gate, "M_StoneBlocks", uv="keep", smooth=35, moss=(0.5, 0.4, seed + 5, "M_Moss", 0.3),
+          moss_exclude=lambda c: abs(c.x) < DOOR_W * 0.6 and c.z < DOOR_H)
     # dark back wall + steps descending inside the doorway
     back = C.bm_box((DOOR_W + 0.4, 0.3, DOOR_H + 0.4), center=(0, -3.7, DOOR_H / 2 - 0.4))
     b.add(back, "M_StoneBlocks", smooth=False, tint=(0.12, 0.12, 0.14))
     for k in range(5):
         st = C.bm_box((DOOR_W - 0.1, 0.55, 0.22), center=(0, -6.5 + k * 0.52 + 0.27, -0.12 - k * 0.22), bevel=0.04)
         b.add(st, "M_StoneFloor", smooth=40, tint=(0.8 - k * 0.1, 0.8 - k * 0.1, 0.82 - k * 0.1))
-    # carved frame stones around the door + glowing oath runes
+    # carved frame stones around the door, set flush on the gatehouse face, + glowing oath runes
+    fy = FACE - 0.02 - 0.2
     rr = DOOR_W / 2 + 0.35
     for k in range(11):
         a = math.pi * k / 10
-        c = V((math.cos(a) * rr, -6.95, DOOR_H - DOOR_W / 2 - 0.3 + math.sin(a) * rr))
-        st = C.bm_box((0.7, 0.55, 0.55), bevel=0.06)
+        c = V((math.cos(a) * rr, fy, DOOR_H - DOOR_W / 2 - 0.3 + math.sin(a) * rr))
+        st = C.bm_box((0.54, 0.5, 0.55), bevel=0.06)     # 0.54 m along the arc: neighbours touch, never overlap
         C.transform(st, loc=c, rot=(0, -a + math.pi / 2, 0))
         b.add(st, "M_Stone", smooth=40, tint=A.jitter_tint(0.06))
-    for sx in (-1, 1):
-        for k in range(3):
-            c = V((sx * rr, -6.95, 0.25 + k * 0.62))
-            st = C.bm_box((0.6, 0.55, 0.58), center=c, bevel=0.06)
+    spring_z = DOOR_H - DOOR_W / 2 - 0.3
+    for sx in (-1, 1):       # jamb stones stop under the first voussoir (no overlapping, coplanar fronts)
+        hh = (spring_z - 0.35 - 0.0) / 2
+        for k in range(2):
+            c = V((sx * rr, fy - 0.015, hh / 2 + k * hh))
+            st = C.bm_box((0.6, 0.5, hh - 0.03), center=c, bevel=0.06)
             b.add(st, "M_Stone", smooth=40, tint=A.jitter_tint(0.06))
+    sblock_cap = C.bm_box((0.75, 0.5, 0.28), center=(0, fy, DOOR_H - DOOR_W / 2 - 0.3 + rr + 0.3), bevel=0.05)   # keystone crown
+    b.add(sblock_cap, "M_Stone", smooth=40)
     rune_r = rr + 0.02
     for k in range(9):
         a = math.pi * (k + 0.5) / 9 * 0.9 + math.pi * 0.05
-        c = V((math.cos(a) * rune_r, -7.24, DOOR_H - DOOR_W / 2 - 0.3 + math.sin(a) * rune_r))
+        c = V((math.cos(a) * rune_r, fy - 0.255, DOOR_H - DOOR_W / 2 - 0.3 + math.sin(a) * rune_r))
         glyph = rune_glyph(rnd, 0.18)
-        C.transform(glyph, loc=c, rot=(math.pi / 2, 0, -a + math.pi / 2))
+        C.transform(glyph, loc=c, rot=(math.pi / 2, math.pi / 2 - a, 0))      # in the wall plane, radial to the arch
         b.add(glyph, "M_SpiritGlow", smooth=False, ao=False)
     # fallen blocks around the base
     for k in range(9):
@@ -265,6 +380,9 @@ def plinth(b, seed):
         C.transform(st, loc=(math.cos(a) * r, math.sin(a) * r, rnd.uniform(-0.1, 0.25)),
                     rot=(rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0, 3)))
         b.add(st, "M_StoneBlocks", smooth=40, moss=(0.5, 0.6, k, "M_Moss", 0.3))
+    tree = BVHTree.FromBMesh(hull)
+    hull.free()
+    return tree
 
 
 def rune_glyph(rnd, s):
@@ -280,8 +398,9 @@ def rune_glyph(rnd, s):
         if d.length < 1e-3:
             continue
         nrm = V((-d.y, d.x, 0)).normalized() * s * 0.09
-        vs = [bm.verts.new(V((x0, y0, 0)) + nrm), bm.verts.new(V((x1, y1, 0)) + nrm),
-              bm.verts.new(V((x1, y1, 0)) - nrm), bm.verts.new(V((x0, y0, 0)) - nrm)]
+        zz = V((0, 0, 0.0015 * i))
+        vs = [bm.verts.new(V((x0, y0, 0)) + nrm + zz), bm.verts.new(V((x1, y1, 0)) + nrm + zz),
+              bm.verts.new(V((x1, y1, 0)) - nrm + zz), bm.verts.new(V((x0, y0, 0)) - nrm + zz)]
         bm.faces.new(vs)
     bm.normal_update()
     for f in bm.faces:
@@ -302,42 +421,58 @@ def root_path(rnd, start, end, lift, wobble=0.6, n=9):
     return pts
 
 
-def roots(b, seed, lod=0):
+def _surface(tree, dn, z, default):
+    """Distance from the axis to the plinth surface along horizontal unit dir dn at height z."""
+    hit = tree.ray_cast(dn * 14 + V((0, 0, z)), -dn, 14) if tree else (None,)
+    return (hit[0] - V((0, 0, z))).length if hit[0] is not None else default
+
+
+def roots(b, seed, lod=0, ptree=None):
     rnd = random.Random(seed)
     um = EM.metres("M_RootBark")
     segs = 10 if lod == 0 else 6
     # the entrance arch: two great roots rising from the ground either side of the door, meeting
     # over it and climbing into the stag's chest
     for s in (-1, 1):
-        pts = [V((s * 3.1, -7.7, -0.5)), V((s * 2.6, -7.2, 0.8)), V((s * 2.4, -7.1, 2.4)), V((s * 2.05, -7.05, 3.6)),
-               V((s * 1.05, -7.0, 4.4)), V((-s * 0.2, -6.75, 4.7)), V((-s * 0.35, -6.0, PZ + 0.5)), V((-s * 0.1, -4.5, PZ + 1.7)),
+        # (hugging the gatehouse face at y=-6.3 and flanking the door frame stones)
+        pts = [V((s * 3.0, -7.4, -0.5)), V((s * 2.75, -6.95, 0.8)), V((s * 2.6, -6.85, 2.4)), V((s * 2.35, -6.85, 3.6)),
+               V((s * 1.25, -6.85, 4.45)), V((-s * 0.2, -6.7, 4.75)), V((-s * 0.35, -6.0, PZ + 0.5)), V((-s * 0.1, -4.5, PZ + 1.7)),
                V((s * 0.25, -2.9, PZ + 3.4))]
-        rad = [0.8, 0.7, 0.6, 0.55, 0.5, 0.45, 0.42, 0.36, 0.3]
+        pts, rad = C.smooth_path(pts, [0.8, 0.7, 0.6, 0.55, 0.5, 0.45, 0.42, 0.36, 0.3], sub=3 if lod == 0 else 1)
         b.add(C.bm_tube(pts, rad, segs=segs + 4, uv_metres=um, rough=0.14, seed=seed + s, twist=0.08, cap_start=False),
               "M_RootBark", uv="keep", smooth=True, moss=(0.55, 0.5, seed + s, "M_Moss", 0.35))
         # secondary rootlets splaying from the arch roots into the ground
         for k in range(3):
-            p0 = pts[1 + k]
+            p0 = pts[(1 + k) * (3 if lod == 0 else 1)]
             p1 = p0 + V((s * rnd.uniform(0.6, 1.4), -rnd.uniform(0.3, 0.9), -p0.z - 0.4))
             b.add(C.bm_tube([p0, p0.lerp(p1, 0.5) + V((s * 0.3, -0.2, 0.2)), p1], [0.28, 0.2, 0.06], segs=segs, uv_metres=um,
                             rough=0.12, seed=seed + 9 + k, cap_start=False, tip_point=True), "M_RootBark", uv="keep", smooth=True)
     # roots spilling over the plinth edges: creep across the top, hug the tier faces, dive into the ground
+    used_a = []
     for k in range(16 if lod == 0 else 8):
         a = rnd.uniform(0, math.tau)
-        if -2.1 < a < -1.05:
+        if -2.1 < a < -1.05 or 4.18 < a < 5.23:          # keep the doorway (-Y) clear
             continue
-        d = V((math.cos(a) * 0.82, math.sin(a), 0))
-        side = V((-d.y, d.x, 0)).normalized()
+        if any(abs(((a - u + math.pi) % math.tau) - math.pi) < 0.22 for u in used_a):
+            continue                                      # never two roots on top of each other
+        used_a.append(a)
+        dn = V((math.cos(a) * 0.82, math.sin(a), 0)).normalized()
+        side = V((-dn.y, dn.x, 0))
         wig = rnd.uniform(-0.5, 0.5)
-        pts = [d * rnd.uniform(1.6, 3.2) + V((0, 0, PZ + 0.05)),
-               d * 4.6 + side * wig + V((0, 0, PZ + 0.15)),
-               d * 5.65 + side * wig * 1.3 + V((0, 0, PZ - 0.25)),
-               d * 5.8 + side * wig * 1.5 + V((0, 0, 2.3)),
-               d * 6.85 + side * wig * 1.8 + V((0, 0, 1.85)),
-               d * 7.05 + side * wig * 2.0 + V((0, 0, 0.6)),
-               d * rnd.uniform(8.0, 10.0) + side * wig * 2.5 + V((0, 0, -0.5))]
         r0 = rnd.uniform(0.22, 0.42)
-        b.add(C.bm_tube(pts, [r0 * 0.6, r0, r0, r0 * 0.95, r0 * 0.9, r0 * 0.75, r0 * 0.35], segs=segs, uv_metres=um, rough=0.14,
+        R1 = _surface(ptree, dn, 3.0, 5.2)      # upper tier face
+        R0 = _surface(ptree, dn, 1.0, 6.4)      # lower tier face
+        hug = r0 * 0.45                          # roots press into the stone, never hover
+        pts = [dn * min(R1 - 2.0, rnd.uniform(1.6, 3.2)) + V((0, 0, PZ + 0.02)),
+               dn * (R1 - 0.9) + side * wig + V((0, 0, PZ + 0.1)),
+               dn * (R1 + hug * 0.3) + side * wig * 1.3 + V((0, 0, PZ - 0.2)),
+               dn * (R1 + hug) + side * wig * 1.5 + V((0, 0, 2.6)),
+               dn * ((R1 + R0) / 2) + side * wig * 1.8 + V((0, 0, 2.0 + r0 * 0.25)),
+               dn * (R0 + hug) + side * wig * 2.0 + V((0, 0, 0.9)),
+               dn * (R0 + rnd.uniform(1.2, 3.0)) + side * wig * 2.5 + V((0, 0, -0.5))]
+        rads = [r0 * 0.6, r0, r0, r0 * 0.95, r0 * 0.9, r0 * 0.75, r0 * 0.35]
+        pts, rads = C.smooth_path(pts, rads, sub=3 if lod == 0 else 1)
+        b.add(C.bm_tube(pts, rads, segs=segs, uv_metres=um, rough=0.14,
                         seed=seed + 20 + k, cap_start=False, tip_point=True), "M_RootBark", uv="keep", smooth=True,
               moss=(0.6, 0.6, seed + k, "M_Moss", 0.3))
     # roots spiralling up the legs
@@ -362,27 +497,70 @@ def statue(asset_id="Warden_Statue", seed=777):
     rnd = random.Random(seed)
     objs = []
     lights = []
-    for lod, res, ratio in ((0, 0.11, 0.22), (1, 0.2, 0.25)):
+    from mathutils.bvhtree import BVHTree
+    coarse = metaball_mesh(stag_elements(), resolution=0.2, threshold=0.6)
+    coarse.normal_update()
+    ctree = BVHTree.FromBMesh(coarse)
+    coarse.free()
+
+    def stag_moss(c):
+        hit = ctree.find_nearest(c)
+        if hit[0] is None:
+            return False
+        nz = hit[1].z
+        return nz + noise.fractal(c * 0.45 + Vector((seed, 0, 0)), 0.5, 2.0, 3) * 0.55 > 0.42
+    for lod, res, ratio in ((0, 0.08, 0.42), (1, 0.2, 0.25)):
         b = C.Builder(f"{asset_id}_LOD{lod}")
         body = metaball_mesh(stag_elements(), resolution=res, threshold=0.6)
-        weather(body, seed, 0.06)
+        if lod == 0:
+            carve(body, seed)              # chiselled fur locks, mane, cracks
+            smooth_bm(body, 1)
+        weather(body, seed, 0.04 if lod == 0 else 0.06)
         body = decimate_bm(body, ratio)
+        head_tree = BVHTree.FromBMesh(body)
         C.box_uv(body, EM.metres("M_Stone"), (0.3, 0.7))
-        b.add(body, "M_Stone", uv="keep", smooth=55, moss=(0.22, 0.45, seed, "M_Moss", 0.45),
+        b.add(body, "M_Stone", uv="keep", smooth=55, moss=(0.3, 0.6, seed, "M_Moss", 0.55), tint=stone_tint(seed), moss_fn=stag_moss,
               moss_exclude=lambda c: (Matrix.Rotation(-HEAD_YAW, 3, "Z") @ (c - HEAD_PIVOT)).y < -0.1 and c.z > PZ + 7.0)   # keep the face clean
         # antlers
         for s in (-1, 1):
+            br_ = antler_branches(random.Random(seed + 5), s)
+            bp, bd = br_[0][0][0], (br_[0][0][1] - br_[0][0][0]).normalized()
+            q = Vector((0, 0, 1)).rotation_difference(bd)
+            burr = [bp + bd * 0.1 + q @ Vector((math.cos(a) * 0.24, math.sin(a) * 0.24, 0.03 * math.sin(a * 5))) for a in
+                    [k * math.tau / 20 for k in range(21)]]
+            br_r = [0.055 + 0.025 * abs(math.sin(k * 2.7)) for k in range(21)]
+            br_r[-1] = br_r[0]
+            b.add(C.bm_tube(burr, br_r, segs=6, cap_start=False, cap_end=False, rough=0.3, seed=seed + s), "M_Stone",
+                  uv="box", smooth=True, tint=stone_tint(seed + 2))          # coronet (burr) at the antler base
             for pts, rad in antler_branches(rnd, s):
-                b.add(C.bm_tube(pts, rad, segs=9 if lod == 0 else 6, uv_metres=EM.metres("M_Stone"), rough=0.08,
+                sp, sr = C.smooth_path(pts, rad, sub=3 if lod == 0 else 1)
+                b.add(C.bm_tube(sp, sr, segs=10 if lod == 0 else 6, uv_metres=EM.metres("M_Stone"), rough=0.1,
                                 seed=seed + len(pts), tip_point=True), "M_Stone", uv="keep", smooth=True,
-                      moss=(0.6, 0.6, seed + 3, "M_Moss", 0.3))
-        # glowing eyes
+                      moss=(0.6, 0.6, seed + 3, "M_Moss", 0.3), tint=stone_tint(seed + 1))
+        # glowing eyes, seated ON the head surface (ray-cast from in front of the face, sunk 3 cm)
+        eye_pts = []
         for s in (-1, 1):
-            eye = C.bm_sphere(0.13, (0, 0, 0), (0.6, 1.0, 0.7), subd=2)
-            C.transform(eye, loc=head_xf((s * 0.5, -4.05, PZ + 8.02)), rot=(0, 0, HEAD_YAW))
+            target = head_xf((s * 0.5, -4.05, PZ + 8.02))
+            fwd = Matrix.Rotation(HEAD_YAW, 3, "Z") @ Vector((0, -1, 0))
+            side = Matrix.Rotation(HEAD_YAW, 3, "Z") @ Vector((s, 0, 0))
+            org = target + fwd * 2.0 + side * 0.35
+            dirn = (target - org).normalized()
+            hit, nrm, _, _ = head_tree.ray_cast(org, dirn, 5.0)
+            if hit is None:
+                hit, nrm = target, -dirn
+            eye = C.bm_sphere(0.13, (0, 0, 0), (0.75, 1.0, 0.6), subd=2)
+            q = Vector((0, -1, 0)).rotation_difference(nrm.normalized())
+            eye.transform(Matrix.Translation(hit - nrm.normalized() * 0.03) @ q.to_matrix().to_4x4())
             b.add(eye, "M_SpiritGlow", smooth=True, ao=False)
-        plinth(b, seed)
-        roots(b, seed, lod)
+            eye_pts.append(hit + nrm.normalized() * 0.05)
+            # carved brow socket rim around the eye
+            rim = [hit + (q @ Vector((math.cos(a) * 0.16, 0.0, math.sin(a) * 0.12))) - nrm.normalized() * 0.01 for a in
+                   [k * math.tau / 12 for k in range(13)]]
+            b.add(C.bm_tube(rim, [0.035] * 13, segs=5, cap_start=False, cap_end=False), "M_Stone", uv="box", smooth=True)
+        if lod == 0:
+            eyes_final = eye_pts
+        ptree = plinth(b, seed)
+        roots(b, seed, lod, ptree)
         if lod == 0:
             # hanging moss/vines from the antlers and jaw, ferns and grass tufts on the plinth
             for k in range(14):
@@ -423,8 +601,8 @@ def statue(asset_id="Warden_Statue", seed=777):
         ob = b.build(ao_dist=2.2, ao_samples=16 if lod == 0 else 6)
         objs.append(ob)
     o0 = objs[0]
-    C.socket("socket_eye_L", head_xf((-0.5, -4.1, PZ + 8.02)), o0)
-    C.socket("socket_eye_R", head_xf((0.5, -4.1, PZ + 8.02)), o0)
+    C.socket("socket_eye_L", eyes_final[0], o0)
+    C.socket("socket_eye_R", eyes_final[1], o0)
     C.socket("socket_entrance", (0, -6.6, 0.0), o0)
     C.socket("socket_spirit", (0, -4.6, PZ + 9.6), o0)
     C.socket("socket_light", (0, -7.6, DOOR_H + 0.3), o0)

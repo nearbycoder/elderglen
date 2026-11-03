@@ -25,7 +25,7 @@ namespace Elderglen
             body.SetParent(transform, false);
             var core = Prim.Sphere(body, Vector3.zero, 0.035f, Art.Mat("FenCore"));
             core.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            glow = Fx.Glow(body, Neutral, 0.28f).GetComponent<ParticleSystem>();
+            glow = Fx.Glow(body, Neutral * 0.4f, 0.22f).GetComponent<ParticleSystem>();
             var w = Art.Spawn("FenWings", body);
             if (w) { wings = w.transform; wings.localScale = Vector3.one; foreach (var c in w.GetComponentsInChildren<Collider>()) Destroy(c); }
             else
@@ -86,7 +86,7 @@ namespace Elderglen
 
             color = Color.Lerp(color, want, dt * 6f);
             lightC.color = color;
-            var m = glow.main; m.startColor = color * 1.1f;
+            var m = glow.main; m.startColor = color * 0.45f;   // additive and stacked: keep it a soft halo, not a blown-out ball
             if (wings)
             {
                 float flap = Mathf.Sin(t * 38f) * 55f;

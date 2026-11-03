@@ -29,6 +29,8 @@ namespace Elderglen
         Renderer[] renderers;
         MaterialPropertyBlock mpb;
         protected bool dying;
+        /// <summary>Within this distance of the camera the body dithers away instead of filling the screen.</summary>
+        protected virtual float CamFade => 1.2f;
 
         public virtual void Init(string id)
         {
@@ -85,10 +87,12 @@ namespace Elderglen
             stateTime += dt;
             anim?.Update(dt);
             invuln -= dt;
-            flash = Mathf.MoveTowards(flash, 0, dt * 4f);
+            flash = Mathf.MoveTowards(flash, 0, dt * 5f);
             if (renderers != null && mpb != null)
             {
-                mpb.SetColor("_FlashColor", new Color(1f, 1f, 1f, flash * 0.8f));
+                // a warm, brief flash (pure white read as a blown-out silhouette)
+                mpb.SetColor("_FlashColor", new Color(1f, 0.92f, 0.8f, flash * flash * 0.55f));
+                mpb.SetFloat("_CamFade", CamFade);
                 foreach (var r in renderers) if (r && !(r is ParticleSystemRenderer)) r.SetPropertyBlock(mpb);
             }
             if (dying) return;

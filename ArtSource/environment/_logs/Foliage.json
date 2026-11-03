@@ -247,9 +247,9 @@
   "size": [
    0.38,
    0.51,
-   0.3
+   0.29
   ],
-  "tris": 1644,
+  "tris": 3612,
   "objects": [
    "Mushroom_Brown"
   ],
@@ -263,7 +263,7 @@
    0.36,
    0.48
   ],
-  "tris": 1370,
+  "tris": 3010,
   "objects": [
    "Mushroom_Glow"
   ],
@@ -277,7 +277,7 @@
    0.38,
    0.59
   ],
-  "tris": 1096,
+  "tris": 2408,
   "objects": [
    "Mushroom_Pale"
   ],
@@ -291,7 +291,7 @@
    0.37,
    0.38
   ],
-  "tris": 2342,
+  "tris": 3806,
   "objects": [
    "Mushroom_Red"
   ],

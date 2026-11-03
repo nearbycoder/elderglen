@@ -24,6 +24,7 @@ Shader "Elderglen/Lit"
         _Dissolve ("Dissolve", Range(0,1)) = 0
         [HDR] _DissolveEdge ("Dissolve edge", Color) = (1,0.5,0.1,1)
         _WorldUV ("World-space UVs (xz)", Float) = 0
+        _CamFade ("Camera-near fade distance", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         [Toggle] _AlphaToMask ("Alpha to coverage", Float) = 0
     }
@@ -75,6 +76,7 @@ Shader "Elderglen/Lit"
             #pragma target 3.5
             #pragma vertex EGVertShadow
             #pragma fragment EGFragDepth
+            #define EG_SHADOW_PASS
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #pragma multi_compile_instancing
             #include "EGLitCore.hlsl"

@@ -16,6 +16,7 @@ namespace Elderglen
         public State Current => state;
         public bool Grounded { get; private set; }
         public Vector3 PlanarVelocity => planar;
+        public float VerticalVelocity => vy;
         public bool SwordDrawn { get; private set; }
         public bool ShieldUp { get; private set; }
         public bool Busy => state == State.Busy || state == State.Dead || GameInput.PlayerLocked;

@@ -366,6 +366,23 @@ namespace Elderglen
             yield return Travel("mossbrook", "wren_house", 0.36f);
             // Wren, front and three-quarter
             Vector3 w = p.transform.position;
+            foreach (var n in new[] { "socket_back", "socket_sheath", "Sheath", "BarkShield", "Wayblade", "chest" })
+            {
+                Transform t = null;
+                foreach (var x in p.GetComponentsInChildren<Transform>(true)) if (x.name == n || x.name == n + "(Clone)") { t = x; break; }
+                if (!t) { Debug.Log($"[EG] socket {n}: missing"); continue; }
+                Vector3 lp = p.transform.InverseTransformPoint(t.position), lu = p.transform.InverseTransformDirection(t.up), lf = p.transform.InverseTransformDirection(t.forward);
+                Debug.Log($"[EG] socket {n}: parent {t.parent?.name} pos {lp:F2} up {lu:F2} fwd {lf:F2} scale {t.lossyScale:F2}");
+                foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.transform.parent != t && r.transform != t) continue;
+                    var mf = r.GetComponent<MeshFilter>(); var smr = r as SkinnedMeshRenderer;
+                    var mesh = mf ? mf.sharedMesh : smr ? smr.sharedMesh : null;
+                    if (!mesh) continue;
+                    Vector3 a = p.transform.InverseTransformPoint(r.transform.TransformPoint(mesh.bounds.min)), b = p.transform.InverseTransformPoint(r.transform.TransformPoint(mesh.bounds.max));
+                    Debug.Log($"[EG]    mesh {r.name} ({r.GetType().Name}) local rot {r.transform.localEulerAngles:F0} meshBounds {mesh.bounds.min:F2}..{mesh.bounds.max:F2} → hero {a:F2}..{b:F2}");
+                }
+            }
             yield return Fixed(w + p.transform.forward * 2.2f + Vector3.up * 1.3f, w + Vector3.up * 1.0f, "por_wren_front");
             yield return Fixed(w + p.transform.forward * 1.1f + p.transform.right * 0.6f + Vector3.up * 1.45f, w + Vector3.up * 1.35f, "por_wren_face");
             yield return Fixed(w - p.transform.forward * 2.0f + p.transform.right * 1.4f + Vector3.up * 1.4f, w + Vector3.up * 0.9f, "por_wren_back");
@@ -475,6 +492,85 @@ namespace Elderglen
             yield return Travel("rootdeep", "entry", 0.5f);
             yield return Fixed(new Vector3(-2, 3, 22), new Vector3(-9.5f, 3, 25), "x_vinewall");
             yield return Fixed(new Vector3(-24, 3, 20), new Vector3(-30, 0, 20), "x_spikes");
+        }
+    }
+}
+
+namespace Elderglen
+{
+    public partial class Capture
+    {
+        /// <summary>Raycast a grid of screen points from a camera pose and log what each hits (finding stray geometry).</summary>
+        IEnumerator Probe(Vector3 pos, Vector3 look, string label)
+        {
+            var cam = Game.Instance.Cam;
+            cam.Shot(pos, look);
+            yield return Wait(1.2f);
+            var c = cam.Cam;
+            var hits = new System.Collections.Generic.Dictionary<string, int>();
+            for (int y = 0; y <= 8; y++)
+                for (int x = 0; x <= 12; x++)
+                {
+                    var ray = c.ViewportPointToRay(new Vector3(x / 12f, y / 8f, 0));
+                    if (Physics.Raycast(ray, out var h, 60f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        var t = h.collider.transform;
+                        string n = t.name; int depth = 0;
+                        while (t.parent && depth++ < 3) { t = t.parent; n = t.name + "/" + n; }
+                        string key = $"{n} @y{h.point.y:0.0}";
+                        hits[key] = hits.TryGetValue(key, out int k) ? k + 1 : 1;
+                    }
+                }
+            foreach (var kv in hits) Debug.Log($"[EG] probe {label}: {kv.Key} x{kv.Value}");
+            yield return Snap("probe_" + label);
+            cam.EndShot();
+        }
+
+        IEnumerator WaitForPlay()
+        {
+            var g = Game.Instance;
+            while (g.Mode == GameMode.Title || g.Mode == GameMode.Boot || g.Loading || !g.Player) yield return null;
+            yield return Wait(1f);
+            yield return Drain(30f);
+        }
+
+        IEnumerator ProbeTour()
+        {
+            yield return WaitForPlay();
+            yield return Travel("rootdeep", "entry", 0.5f);
+            yield return Probe(new Vector3(0, 2.5f, 10), new Vector3(0, 5f, 22), "r1_up");
+            yield return Probe(new Vector3(-6, 2.5f, 14), new Vector3(6, 3f, 26), "r1_diag");
+            yield return Probe(new Vector3(-18, 2.5f, 14), new Vector3(-18, 4f, 28), "r2_north");
+            yield return Probe(new Vector3(18, 2.5f, 26), new Vector3(18, 3f, 12), "r3_south");
+            yield return Probe(new Vector3(36, 3f, 32.5f), new Vector3(36, 2f, 44), "r7");
+            yield return Probe(new Vector3(-6, 1.6f, 7f), new Vector3(4, 5.5f, 22), "r1_low");
+            // the arena (centre -41,-20,20)
+            yield return Probe(new Vector3(-41, -17.5f, 9.5f), new Vector3(-41, -16f, 30), "arena_n");
+            yield return Probe(new Vector3(-50, -18f, 20), new Vector3(-30, -10f, 20), "arena_up");
+            // the field river and bridge, and village grass
+            yield return Travel("greenreach", "bridge", 0.5f);
+            Vector3 b = Ground(new Vector3(14, 0, 20));
+            yield return Probe(b + new Vector3(-10, 4f, -14), b + new Vector3(8, -1f, 6), "river");
+            yield return Probe(Ground(new Vector3(60, 0, 10)) + new Vector3(0, 1.6f, 0), Ground(new Vector3(40, 0, 18)), "river_low");
+            yield return Travel("mossbrook", "wren_house", 0.5f);
+            var pl = Game.Instance.Player.transform;
+            Vector3 v = pl.position;
+            yield return Probe(v - pl.forward * 2f + Vector3.up * 1.7f, v + pl.forward * 8f, "grass");
+            yield return Probe(v + pl.right * 3f + Vector3.up * 1.2f, v - pl.right * 6f + pl.forward * 4f, "grass_side");
+            // the new kit pieces and the houses from all sides
+            yield return Probe(new Vector3(31, 2.5f, 44), new Vector3(40, -0.5f, 54), "island");
+            Vector3 fb = Ground(new Vector3(9.6f, 0, 17.6f));
+            yield return Probe(fb + new Vector3(-6, 2.2f, -5), fb, "footbridge");
+            yield return Probe(fb + new Vector3(5, 3f, 6), fb + new Vector3(-10, 1, -14), "village_back");
+            yield return Probe(new Vector3(-10, 22, -30), new Vector3(0, 0, 0), "village_top");
+            yield return Travel("greenreach", "from_mossbrook", 0.5f);
+            Vector3 tw = Ground(new Vector3(-62, 0, -48));
+            yield return Probe(tw + new Vector3(9, 3f, 9), tw + new Vector3(0, 3.5f, 0), "tower");
+            yield return Probe(tw + new Vector3(-8, 9f, -9), tw + new Vector3(0, 6f, 0), "tower_back");
+            yield return Travel("grove", "entry", 0.5f);
+            Vector3 wd = Ground(new Vector3(0, 0, 22)); wd.z = 34;   // ground level in front (a ray at 34 lands on the statue)
+            yield return Probe(wd + new Vector3(-3, 2f, -15), wd + new Vector3(0, 6f, 0), "warden");
+            yield return Probe(wd + new Vector3(0, 1.7f, -7.5f), wd + new Vector3(0, 2f, 0), "warden_door");
         }
     }
 }

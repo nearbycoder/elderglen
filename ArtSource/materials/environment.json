@@ -2,9 +2,9 @@
   "M_BarkAncient": {
     "shader": "lit",
     "color": "#f4eee0",
-    "albedo": "Assets/Game/Art/Textures/env/T_BarkOak_albedo.png",
-    "normal": "Assets/Game/Art/Textures/env/T_BarkOak_normal.png",
-    "mask": "Assets/Game/Art/Textures/env/T_BarkOak_mask.png",
+    "albedo": "Assets/Game/Art/Textures/env/T_BarkAncient_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BarkAncient_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BarkAncient_mask.png",
     "smoothness": 0.2,
     "metallic": 0.0,
     "emission": "#000000",

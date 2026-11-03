@@ -203,6 +203,28 @@ def bm_uvsphere(r, center=(0, 0, 0), scale=(1, 1, 1), segs=16, rings=10):
     return bm
 
 
+def smooth_path(points, radii=None, sub=4):
+    """Catmull-Rom resample of a polyline (and optional per-point radii): no kinks in roots/limbs."""
+    pts = [V(p) for p in points]
+    n = len(pts)
+    if n < 3:
+        return (pts, list(radii)) if radii is not None else pts
+    out, rout = [], []
+    for i in range(n - 1):
+        p0, p1, p2, p3 = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(n - 1, i + 2)]
+        for k in range(sub):
+            t = k / sub
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+            if radii is not None:
+                rout.append(radii[i] + (radii[i + 1] - radii[i]) * t)
+    out.append(pts[-1].copy())
+    if radii is not None:
+        rout.append(radii[-1])
+        return out, rout
+    return out
+
+
 def frames(points, up_ref=None):
     """Rotation-minimising frames along a polyline -> list of (tangent, normal, binormal)."""
     pts = [V(p) for p in points]
@@ -569,7 +591,7 @@ class Builder:
         self.l_sharp = self.bm.edges.layers.int.new("sharp")
 
     def add(self, part, material, uv="box", tint=None, wind=None, smooth=40.0, ao=True, uv_offset=None,
-            moss=None, normal_center=None, normal_blend=0.75, normal_fn=None, moss_exclude=None, max_edge=1.2):
+            moss=None, normal_center=None, normal_blend=0.75, normal_fn=None, moss_exclude=None, max_edge=1.2, moss_fn=None):
         """moss=(threshold, noise_scale, seed[, material]) puts upward-facing faces (normal.z +
         noise > threshold) on the moss material (default M_Moss)."""
         EM.spec(material)  # validate
@@ -603,6 +625,10 @@ class Builder:
             if moss_mi is not None:
                 c = f.calc_center_median()
                 if moss_exclude is not None and moss_exclude(c):
+                    continue
+                if moss_fn is not None:
+                    if moss_fn(c):
+                        f.material_index = moss_mi
                     continue
                 if f.normal.z + noise.fractal(c * nsc + moff, 0.5, 2.0, 3) * mamp > thr:
                     f.material_index = moss_mi

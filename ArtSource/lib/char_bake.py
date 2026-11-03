@@ -296,9 +296,10 @@ def face_groups(obj, attr="uvgroup"):
     return vals
 
 
-def unwrap(obj, density=None, margin=0.003, angle=80.0):
+def unwrap(obj, density=None, margin=0.003, angle=80.0, size=2048, margin_px=4, split_regions=False):
     """Smart-project each uv group separately, rescale each group's islands to its texel density
-    weight, then pack everything into one atlas."""
+    weight, then pack everything into one atlas with a fixed `margin_px` gap at the atlas size
+    (FRACTION margins: the default scaled margins wasted half the atlas)."""
     density = density or {}
     groups = face_groups(obj)
     C.activate(obj)
@@ -308,11 +309,17 @@ def unwrap(obj, density=None, margin=0.003, angle=80.0):
     uvl = me.uv_layers.new(name="UVMap")
     me.uv_layers.active = uvl
     uvl.active_render = True
-    for g in np.unique(groups):
+    # project each (uv group, region) separately: a region border is always a UV seam, so a pocket of
+    # another region (the mouth slit inside the lips) can never fold over its neighbours in UV space,
+    # and no colour bleeds across region borders at lower mips
+    mi = np.zeros(len(me.polygons), dtype=np.int64)
+    me.polygons.foreach_get("material_index", mi)
+    proj = groups.astype(np.int64) * 1000 + (mi if split_regions else 0)
+    for g in np.unique(proj):
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="DESELECT")
         bpy.ops.object.mode_set(mode="OBJECT")
-        sel = groups == g
+        sel = proj == g
         me.polygons.foreach_set("select", sel)
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0.0,
@@ -345,7 +352,8 @@ def unwrap(obj, density=None, margin=0.003, angle=80.0):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin=margin, scale=True, shape_method="CONCAVE")
+    bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", margin=margin_px / float(size), margin_method="FRACTION",
+                            scale=True, shape_method="CONCAVE")
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
@@ -450,8 +458,47 @@ def save_png(arr, path, srgb=True):
     print("SAVED", path)
 
 
-def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), with_mask=True):
-    """Bake albedo/mask for `obj` (procedural region materials already set), write textures."""
+def face_uv_mask(obj, face_sel, size, dilate=6):
+    """(size, size) bool image: texels covered by the UVs of the selected polygons (+ a few px)."""
+    me = obj.data
+    me.calc_loop_triangles()
+    uvl = me.uv_layers.active.data
+    uv = np.zeros(len(uvl) * 2)
+    uvl.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2) * size
+    img = np.zeros((size, size), bool)
+    for t in me.loop_triangles:
+        if not face_sel[t.polygon_index]:
+            continue
+        P = uv[list(t.loops)]
+        x0, y0 = np.floor(P.min(0)).astype(int) - 1
+        x1, y1 = np.ceil(P.max(0)).astype(int) + 1
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, size - 1), min(y1, size - 1)
+        if x1 < x0 or y1 < y0:
+            continue
+        yy, xx = np.mgrid[y0:y1 + 1, x0:x1 + 1] + 0.5
+        (ax, ay), (bx, by), (cx, cy) = P
+        den = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+        if abs(den) < 1e-12:
+            continue
+        l1 = ((by - cy) * (xx - cx) + (cx - bx) * (yy - cy)) / den
+        l2 = ((cy - ay) * (xx - cx) + (ax - cx) * (yy - cy)) / den
+        inside = (l1 >= -0.02) & (l2 >= -0.02) & (1 - l1 - l2 >= -0.02)
+        img[y0:y1 + 1, x0:x1 + 1] |= inside
+    for _ in range(dilate):
+        g = img.copy()
+        g[1:] |= img[:-1]
+        g[:-1] |= img[1:]
+        g[:, 1:] |= img[:, :-1]
+        g[:, :-1] |= img[:, 1:]
+        img = g
+    return img
+
+
+def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), with_mask=True, lift_faces=None, lift_ao=0.93):
+    """Bake albedo/mask for `obj` (procedural region materials already set), write textures.
+    `lift_faces` (bool per polygon): faces whose baked AO is lifted to at least `lift_ao` (eyelids:
+    baked open they sit in the eye socket shadow, which would make the closed lids look dirty)."""
     s = _swap_emit(obj, "base")
     col = bake(obj, "EMIT", size, 1)
     _restore(s)
@@ -459,6 +506,10 @@ def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), wi
     ao2 = bake(obj, "AO", size, 24, ao_dist=ao[1])
     aot = (1 - ao_mix[0] * (1 - ao1[..., 0])) * (1 - ao_mix[1] * (1 - ao2[..., 0]))
     aot = np.maximum(aot, 0.45)   # crevices never go black (they read as holes in game)
+    if lift_faces is not None and np.any(lift_faces):
+        lm = face_uv_mask(obj, lift_faces, size)
+        aot = np.where(lm, np.maximum(aot, lift_ao), aot)
+        ao1[..., 0] = np.where(lm, np.maximum(ao1[..., 0], lift_ao), ao1[..., 0])
     alb = col.copy()
     alb[..., :3] *= aot[..., None]
     alb[..., 3] = 1.0

@@ -59,6 +59,38 @@ saves `ArtSource/_renders/characters/<Id>_debug.blend` (the rigged, animated sce
 | `lineup.py` | Renders the *exported* FBXs side by side (`-- humans` / `-- enemies`). Note: actions imported back into Blender 4.5 need their slot bound (`animation_data.action_slot = act.slots[0]`); the script does this. |
 | `pose_test.py` | Pose iteration harness: renders candidate pose dicts on a character's `_renders/characters/<Id>_debug.blend` with props attached. |
 | `write_manifest.py`, `build_all.sh` | Manifest regeneration; full rebuild. |
+| `anim_audit.py`, `audit_par.py` | Clip interpenetration audit (see below). |
+| `pose_probe.py` | Prop clearance (mm) for clip frames or pose dicts: `blender -b <Id>_debug.blend -P pose_probe.py -- "clip:slash_1@0,5" "pose:ALERT:{...}"`. |
+| `prop_fit.py` | Wayblade-in-Sheath fit check + `sheath_fit.png`. |
+| `closeup.py`, `montage.py`, `uv_stats.py` | Close-up renders from a debug .blend, sheet stacking, UV atlas coverage of exported FBXs. |
+
+### Clip audit (clipping checks)
+
+```sh
+python3 ArtSource/characters/audit_par.py Wren -j 8 [--sheet s] [--clips a,b] [--rebuild-all]
+blender -b ArtSource/_renders/characters/Wren_debug.blend -P ArtSource/characters/anim_audit.py -- Wren \
+    --clips slash_1 [--rebuild] [--save] [--shots] [--sheet tag]
+```
+
+Every frame of every action is evaluated on the debug .blend (saved by each build, with a `dbg_part`
+attribute naming the part every vertex came from). Triangle pairs that intersect but did not at rest
+are grouped by (part, dominant bone); for each group the depth (mm) of the crossing vertices inside the
+other surface is reported, ignoring vertices that were already under that layer at rest. Props are
+attached per clip as the game does (`prop_config`: Wren's sword/shield in hand only in drawn clips,
+sheathed on the back otherwise; NPC props). `--sheet` renders contact sheets with those props,
+`--shots` close-ups of the worst contact per clip. `--rebuild` re-bakes actions from the current clip
+code without rebuilding geometry, so pose iteration takes seconds.
+
+### Skinning modes (`pipeline.compute_weights`)
+
+- `env`: envelope capsules + smoothing (bodies, hands).
+- `follow`: copy the weights of the nearest points of the *full* body surface (snapshotted before hidden
+  faces are deleted). Mantles, shawls, vests, belts, bracers, Barkknight's head: they move exactly like
+  the skin under them.
+- `skirt[:kmax]`: `follow` above the hips; below, each half follows its own thigh (up to `kmax` at the
+  hem, centre shared), and below the knee part of that moves with the shin (long robes).
+- `spider_body`: cephalothorax rigid on `body`, abdomen on `abdomen`, short blend across the waist.
+- `rigid`: one bone.
 
 ### Modelling approach
 

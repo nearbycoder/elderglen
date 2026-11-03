@@ -12,6 +12,9 @@ import char_core as C
 import char_sdf as S
 
 P = dict(Hm.WREN)
+# sword on the back (measured against the mantle, hood and tunic): grip behind the right shoulder,
+# tip by the left hip, clear of the hood fold; the Bark Shield hangs flat over it on socket_back.
+P.update(sheath_grip=(-0.13, 0.168, 1.272), sheath_tip=(0.15, 0.19, 0.628), back_mode="shield", shield_back=(0.012, 0.228, 1.0))
 
 # --- palette -------------------------------------------------------------------------------------
 COL = dict(
@@ -30,7 +33,7 @@ MATS = {
     "eye": dict(base="#ffffff", pattern="eye", rough=0.05, iris_in="#d8b048", iris_mid="#7a9a40",
                 iris_out="#3e6430", iris_r=0.6, pupil_r=0.25),
     "lash": dict(base="#2a1810", rough=0.6),
-    "brow": dict(base="#7a3a1a", rough=0.7),
+    "brow": dict(base="#7a3a1a", pattern="hair", dark="#5e2a14", light="#9a4a22", pscale=90, rough=0.7),
     "hair": dict(base=COL["hair"], pattern="hair", dark=COL["hair"], light=COL["hair_light"], pscale=40, rough=0.5),
     "tunic": dict(base=COL["tunic"], var=COL["tunic_dark"], var_amt=0.45, noise=6, pattern="weave", pscale=320, pamt=0.18, rough=0.85),
     "trim": dict(base=COL["trim"], var="#9a7a30", var_amt=0.4, pattern="weave", pscale=400, pamt=0.25, rough=0.7),
@@ -49,6 +52,9 @@ MATS = {
     "bracer_leaf": dict(base=COL["bracer_leaf"], var="#4a5a28", var_amt=0.4, pattern="leather", pscale=240, pamt=0.2, rough=0.5),
     "lace": dict(base="#3a2414", rough=0.7),
 }
+
+# turnaround/face previews: sword sheathed and shield on the back (the clip sheets attach per clip)
+PREVIEW_PROPS = {"socket_sheath#sheath": "Sheath", "socket_sheath#sword": "Wayblade", "socket_back": "BarkShield"}
 
 # uv group -> texel density weight
 UV_DENSITY = {0: 1.0, 1: 2.3, 2: 1.4, 3: 1.6, 4: 2.6}
@@ -168,7 +174,8 @@ def build(materials):
 
     # --------------------------------------------------------------- mantle (short hooded capelet, hood down)
     nb = b.neck_base
-    m_out = S.offset(S.union(torso, S.mirror_x(Hm.arm_field(b, lower=False)), k=0.03), 0.022)
+    # (slimmer over the upper arms so a raised shield arm clears it)
+    m_out = S.union(S.offset(torso, 0.022), S.offset(S.mirror_x(Hm.arm_field(b, lower=False)), 0.015), k=0.03)
     # dagged (leaf-pointed) hem: z of the hem varies with angle around the neck
     nd = 11
 
@@ -193,7 +200,7 @@ def build(materials):
     mo = C.build_part(C.Part("mantle", mantle, (-0.3, -0.2, nb[2] - 0.26), (0.3, 0.22, nb[2] + 0.12), "mantle",
                              step=0.0022, regions=[("mantle_lining", S.capsule(nb + V3(0, 0.12, -0.035), nb + V3(0, 0.122, -0.1), 0.012, 0.004))],
                              tris=3200), materials)
-    parts.append((mo, "mantle", ["chest", "spine", "neck", "shoulder.L", "shoulder.R", "upper_arm.L", "upper_arm.R"], 0))
+    parts.append((mo, "follow", None, 0))
 
     # --------------------------------------------------------------- belt, buckle, pouch, strap
     bz = b.waist[2] - 0.035
@@ -212,7 +219,7 @@ def build(materials):
                ("pouch", S.offset(pouch, 0.001))]
     be = C.build_part(C.Part("belt", acc, (-0.2, -0.16, bz - 0.11), (0.2, 0.16, bz + 0.05), "belt", step=0.0018,
                              regions=regions, tris=1900), materials)
-    parts.append((be, "rigid", ["hips", "spine"], 0))
+    parts.append((be, "follow", None, 0))
 
     # --------------------------------------------------------------- bracer (left forearm, leaf shaped)
     el, wr = b.elbow, b.wrist
@@ -241,28 +248,20 @@ def build(materials):
     bb1 = np.maximum(el, wr) + 0.06
     br = C.build_part(C.Part("bracer", bracer, bb0, bb1, "bracer_leaf", step=0.0015,
                              regions=[("bracer", S.union(*[S.offset(s, 0.001) for s in straps]))], tris=1000), materials)
-    parts.append((br, "rigid", ["forearm.L"], 0))
+    parts.append((br, "follow", None, 0))
 
     # --------------------------------------------------------------- hair (tousled clumps)
     ho2 = build_hair(b, materials)
     parts.append((ho2, "rigid", ["head"], 3))
 
     # --------------------------------------------------------------- brows
-    brows = []
-    for sx in (-1, 1):
-        E = eyes[0] if sx < 0 else eyes[1]
-        pts = [E + V3(-sx * 0.016, -0.012, 0.03), E + V3(sx * 0.004, -0.013, 0.036), E + V3(sx * 0.024, -0.006, 0.032)]
-        pts = [p * V3(1, 1, 1) for p in pts]
-        brows.append(S.chain([V3(p[0] * 1.0, p[1], p[2]) for p in pts], [0.0042, 0.004, 0.0022]))
-    brow = S.union(*brows)
-    # push brows onto the skin surface: intersect with a shell just outside the head
-    brow = S.intersect(brow, S.offset(head, 0.0035), k=0.001)
+    brow = Hm.brow_field(b, eyes, head, thick=1.0, arch=1.0)
     bro = C.build_part(C.Part("brows", brow, b.HC + V3(-0.08, -0.13, -0.01), b.HC + V3(0.08, -0.05, 0.08), "brow",
                               step=0.0008, tris=500), materials)
     parts.append((bro, "rigid", ["head"], 4))
 
     # --------------------------------------------------------------- eyes and lids
-    eobjs, blink = Hm.eye_parts(b, eyes, er, materials, upper_deg=33, lower_deg=-46)
+    eobjs, blink = Hm.eye_parts(b, eyes, er, materials, upper_deg=27, lower_deg=-44)
     for o in eobjs:
         parts.append((o, "rigid", ["head"], 4))
 
@@ -305,7 +304,7 @@ def build_hair(b, materials):
     clumps = [cap]
     J = lambda a: a + rng.uniform(-1, 1)
     # fringe: from the top of the head forward and down over the forehead, swept to the right (-X)
-    ends = [4, -6, 8, -2, 12, 2, 16, 10, 20]
+    ends = [16, 8, 20, 10, 24, 14, 26, 20, 30]     # fringe stops above the brows
     for i, az in enumerate(np.linspace(-44, 44, 9)):
         a0 = (az * 0.4 - 6, 66 + rng.uniform(-3, 3))
         a1 = (az - 18 - 5 * (i % 2), ends[i])
@@ -381,4 +380,7 @@ def tint(obj, info, region_of_face):
     t *= bootdark[:, None]
     # top-down light gradient on everything (painterly)
     t *= (0.93 + 0.07 * np.clip(z / 1.5, 0, 1))[:, None]
+    import pipeline as PL
+    lid = PL.get_attr(obj, "lidup") > 0 if "lidup" in obj.data.attributes else None
+    t *= Hm.face_tint(v, b, info["mouth"], COL["skin"], MATS["lips"]["base"], lid)
     return t

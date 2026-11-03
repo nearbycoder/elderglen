@@ -24,7 +24,7 @@ MATS.update({
     "satchel": NC.leather("#9a6a3a", "#6a4424"), "brass": dict(base="#c9a050", var="#6a4a20", pattern="metal", rough=0.3, metal=1.0),
     "ribbon": dict(base="#e8c040", rough=0.5),
 })
-SPEC = dict(sleeves="long", shirt="shirt", legs="stockings", shoe="shoe", shoe_top=0.085, sleeve_bulk=0.004, lid_up=30, lid_lo=-46)
+SPEC = dict(sleeves="long", shirt="shirt", legs="stockings", shoe="shoe", shoe_top=0.085, sleeve_bulk=0.004, lid_up=26, lid_lo=-46)
 UV_DENSITY = {0: 1.0, 1: 2.3, 2: 1.4, 3: 1.5, 4: 2.6}
 PREVIEW_PROPS = {"socket_weapon": "ReedPipe"}
 
@@ -60,7 +60,7 @@ def extras(b, mats, parts, ctx):
     bodice = S.intersect(S.offset(torso, 0.008), S.halfspace(V3(0, 0, b.waist[2] + 0.04), (0, 0, 1)), S.halfspace(V3(0, 0, b.waist[2] - 0.05), (0, 0, -1)), k=0.004)
     pin = S.union(bib, straps, bodice)
     o = C.build_part(C.Part("pinafore", pin, (-0.3, -0.25, b.waist[2] - 0.1), (0.3, 0.25, b.neck_base[2] + 0.05), "dress", step=0.002, tris=1600), mats)
-    parts.append((o, "env", ["chest", "spine", "hips", "neck"], 0))
+    parts.append((o, "follow", None, 0))
     # satchel: strap from the right shoulder to the left hip, small bag at the left hip
     bag_c = V3(0.13, -0.03, b.waist[2] - 0.11)
     bag = S.union(S.rbox(bag_c, (0.018, 0.055, 0.045), 0.015, rot=(0, 0, 10)), S.rbox(bag_c + V3(0.01, 0, 0.03), (0.02, 0.058, 0.02), 0.01, rot=(0, 0, 10)), k=0.004)
@@ -69,7 +69,7 @@ def extras(b, mats, parts, ctx):
     sat = S.union(bag, btn, st)
     o = C.build_part(C.Part("satchel", sat, (-0.3, -0.25, b.waist[2] - 0.2), (0.3, 0.25, b.neck_base[2] + 0.03), "satchel", step=0.0018,
                             regions=[("brass", S.offset(btn, 0.001))], tris=1200, sym=False), mats)
-    parts.append((o, "env", ["chest", "spine", "hips"], 0))
+    parts.append((o, "follow", None, 0))
     ctx["hide"] += [("body", S.intersect(sk, S.halfspace(V3(0, 0, b.hipj[2] - 0.05), (0, 0, -1))), -0.003)]
 
 
@@ -82,4 +82,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.play_pipe_npc)
+    return A.npc_clips(body, A.play_pipe_npc, {"arm_out": 6, "arm_out_L": 7})

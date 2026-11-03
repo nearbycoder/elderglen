@@ -43,6 +43,7 @@ MATS = {
     "char": dict(base="#2a1a12", var="#c84a10", var_amt=0.35, noise=60, rough=0.9),
     "pod": dict(base="#c8f088", emit="#b8ff70", emit_strength=3.0, rough=0.4),
     "bead": dict(base="#3a6a8a", rough=0.3),
+    "mouth_dark": dict(base="#1a100a", rough=0.9),
 }
 
 
@@ -50,10 +51,11 @@ def blade_field(z0, z1, wfn, tfn, edge_round=0.0006):
     """Lens-section blade between z0 and z1; wfn/tfn give half-width / half-thickness for t in [0,1]."""
     def f(p):
         t = np.clip((p[:, 2] - z0) / (z1 - z0), 0, 1)
-        w = np.maximum(wfn(t), 1e-4)
-        th = np.maximum(tfn(t), 1e-4)
+        w = np.maximum(wfn(t), 6e-4)
+        th = np.maximum(tfn(t), 6e-4)
         dl = np.abs(p[:, 0]) / w + np.abs(p[:, 1]) / th - 1.0
-        d = dl * np.minimum(w, th) * 0.9
+        # keep the distance scale sane where the blade narrows to its point (no fin at the tip)
+        d = dl * np.maximum(np.minimum(w, th), 0.0012) * 0.9
         caps = np.maximum(z0 - p[:, 2], p[:, 2] - z1)
         return np.maximum(d, caps) - edge_round
     return f
@@ -86,27 +88,56 @@ def wayblade(mats):
     return [o], {}
 
 
+WB_Z0, WB_Z1 = 0.078, 0.64      # Wayblade blade span (grip at the origin)
+
+
+def wayblade_halfwidth(z):
+    t = np.clip((z - WB_Z0) / (WB_Z1 - WB_Z0), 0, 1)
+    return np.maximum(0.022 + 0.012 * np.sin(t * math.pi * 0.85) ** 1.5 - 0.022 * np.clip((t - 0.72) / 0.28, 0, 1) ** 1.6 * 1.45, 0.0)
+
+
 def sheath(mats):
-    # pivot in the middle, opening at +Z (towards the right shoulder on socket_back)
-    L0, L1 = -0.3, 0.29
+    """Scabbard for the Wayblade. The pivot is the *sheathed sword's grip*: parent a Wayblade under the
+    Sheath with an identity transform and the blade sits inside it, only the guard/grip/pommel out of
+    the mouth. The mouth (throat top) is at +Z 0.082, just under the guard, and the scabbard runs
+    along +Z to the chape at +Z 0.70. Front face (leaf emblem) towards -Y."""
+    Z0, ZT = 0.082, 0.70
+    wall, th0 = 0.0085, 0.0145
 
     def body(p):
-        t = np.clip((p[:, 2] - L0) / (L1 - L0), 0, 1)
-        w = 0.031 - 0.011 * (1 - t) ** 3
-        th = 0.0135 - 0.003 * (1 - t) ** 3
-        q = np.sqrt((p[:, 0] / w) ** 2 + (p[:, 1] / th) ** 2)
+        z = p[:, 2]
+        # follows the leaf blade + wall, rounding into the chape below the blade tip
+        w = wayblade_halfwidth(z) + wall
+        tt = np.clip((z - 0.6) / (ZT - 0.6), 0, 1)
+        rnd = np.sqrt(np.clip(1 - tt ** 2, 0, 1))          # rounded end (ellipse in z)
+        w = np.maximum(w * (1 - tt ** 2), 0.023 * rnd)
+        w = np.maximum(w, 0.0025)
+        th = np.maximum(np.maximum(th0 - 0.0015 * np.clip((z - 0.2) / 0.5, 0, 1), 0.0128) * np.maximum(rnd, 0.3), 0.003)
+        # lens section with a raised centre ridge
+        q = np.sqrt((p[:, 0] / np.maximum(w, 1e-4)) ** 2 + (p[:, 1] / th) ** 2)
         d = (q - 1) * np.minimum(w, th)
-        return np.maximum(d, np.maximum(L0 - p[:, 2], p[:, 2] - L1))
-    tipc = S.ellipsoid(V3(0, 0, L0), (0.02, 0.0105, 0.02))
-    body_f = S.union(body, tipc, k=0.01)
-    throat = S.ellipsoid(V3(0, 0, L1 - 0.018), (0.036, 0.0175, 0.024))
-    mouth = S.ellipsoid(V3(0, 0, L1 + 0.01), (0.024, 0.0065, 0.03))
-    chape = S.intersect(S.offset(body_f, 0.002), S.halfspace(V3(0, 0, L0 + 0.06), (0, 0, 1)), k=0.003)
-    rings = [S.intersect(S.offset(body_f, 0.0025), S.halfspace(V3(0, 0, z + 0.008), (0, 0, 1)), S.halfspace(V3(0, 0, z - 0.008), (0, 0, -1)), k=0.002) for z in (0.12, -0.06)]
-    leaf = S.ellipsoid(V3(0, -0.013, 0.03), (0.012, 0.004, 0.028))
-    sh = S.subtract(S.union(body_f, throat, chape, *rings, leaf, k=0.0), mouth, k=0.002)
-    regions = [("brass", S.union(S.offset(throat, 0.001), S.offset(chape, 0.001), *[S.offset(r, 0.001) for r in rings], S.offset(leaf, 0.001)))]
-    o = C.build_part(C.Part("Sheath", sh, (-0.06, -0.03, L0 - 0.04), (0.06, 0.03, L1 + 0.05), "leather_dark", step=0.001, regions=regions, tris=1800), mats)
+        return np.maximum(d, np.maximum(Z0 - z, z - ZT))
+    body_f = body
+    ridge = S.intersect(S.capsule(V3(0, -0.011, Z0 + 0.06), V3(0, -0.009, ZT - 0.13), 0.004), S.offset(body_f, 0.0016), k=0.002)
+    throat = S.intersect(S.offset(body_f, 0.0028), S.halfspace(V3(0, 0, Z0 + 0.04), (0, 0, 1)), k=0.002)
+    lip = S.torus(V3(0, 0, Z0 + 0.002), 0.03, 0.0035, axis=(0, 0, 1), scale=(0.5, 1.0))
+    mouth = S.rbox(V3(0, 0, Z0 + 0.004), (0.0275, 0.0082, 0.01), 0.002)
+    chape = S.intersect(S.offset(body_f, 0.0026), S.halfspace(V3(0, 0, ZT - 0.075), (0, 0, -1)), k=0.003)
+    chape_ball = S.sphere(V3(0, 0, ZT + 0.004), 0.011)
+    lockets = [S.intersect(S.offset(body_f, 0.0024), S.halfspace(V3(0, 0, z + 0.009), (0, 0, 1)), S.halfspace(V3(0, 0, z - 0.009), (0, 0, -1)), k=0.0015)
+               for z in (0.24, 0.43)]
+    # little strap loops on the lockets' sides (where a baldric would tie on)
+    loops = [S.torus(V3(s * 0.05, 0, z), 0.007, 0.0028, axis=(0, 1, 0)) for s in (-1, 1) for z in (0.24,)]
+    # leaf emblem on the face, below the throat
+    leaf = S.intersect(S.ellipsoid(V3(0, -0.012, 0.16), (0.011, 0.006, 0.03)), S.offset(body_f, 0.0022), k=0.001)
+    parts = [body_f, ridge, throat, chape, *lockets, *loops, leaf]
+    if lip is not None:
+        parts.append(lip)
+    sh = S.subtract(S.union(*parts, k=0.0), mouth, k=0.0015)
+    brass = S.union(S.offset(throat, 0.001), S.offset(chape, 0.001), *[S.offset(r, 0.001) for r in lockets],
+                    *[S.offset(r, 0.001) for r in loops], S.offset(leaf, 0.001), *([S.offset(lip, 0.001)] if lip is not None else []))
+    regions = [("brass", brass), ("mouth_dark", S.offset(mouth, 0.0025)), ("leather", S.offset(ridge, 0.001))]
+    o = C.build_part(C.Part("Sheath", sh, (-0.07, -0.03, Z0 - 0.02), (0.07, 0.03, ZT + 0.025), "leather_dark", step=0.0014, regions=regions, tris=2400), mats)
     return [o], {}
 
 
@@ -355,8 +386,8 @@ def build_prop(pid):
         B.setup_region_materials(o, MATS)
         B.set_tint(o, np.ones((len(o.data.vertices), 3)))
         PL.set_attr(o, "uvgroup", 0)
-        B.unwrap(o, {0: 1.0})
         size = TEX_SIZE.get(pid, 512)
+        B.unwrap(o, {0: 1.0}, size=size)
         alb, mask = B.bake_character(o, pid, size=size, ao=(0.08, 0.01), ao_mix=(0.4, 0.4))
         glow = [s.material for s in o.material_slots if s.material and s.material.name == "R_pod"]
         if glow:

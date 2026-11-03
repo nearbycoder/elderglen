@@ -49,8 +49,8 @@
   "id": "Bench",
   "size": [
    1.8,
-   0.41,
-   0.59
+   0.4,
+   0.6
   ],
   "tris": 180,
   "objects": [
@@ -79,7 +79,7 @@
   "size": [
    0.61,
    0.61,
-   0.6
+   0.61
   ],
   "tris": 880,
   "objects": [
@@ -126,7 +126,7 @@
   "id": "Deck_Walkway_4m",
   "size": [
    4.0,
-   1.59,
+   1.6,
    0.21
   ],
   "tris": 1320,
@@ -140,7 +140,7 @@
   "category": "Village",
   "id": "Fence_2m",
   "size": [
-   2.16,
+   2.15,
    0.15,
    1.3
   ],
@@ -170,28 +170,45 @@
   "category": "Village",
   "id": "Footbridge",
   "size": [
-   5.1,
-   1.57,
-   1.64
+   5.2,
+   1.63,
+   1.73
   ],
-  "tris": 2660,
+  "tris": 3200,
   "objects": [
    "Footbridge",
    "collider",
    "collider_rail_L",
    "collider_rail_R"
   ],
-  "notes": "arched footbridge 5.0 m along X x 1.5 m; deck rises 0.55 m; collider = walkable deck surface"
+  "notes": "arched footbridge 5.0 m along X x 1.5 m; deck top z=0 at the ends (x=+-2.5), rises 0.55 m at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R"
+ },
+ {
+  "category": "Village",
+  "id": "Footbridge_Long",
+  "size": [
+   7.2,
+   1.73,
+   1.79
+  ],
+  "tris": 4520,
+  "objects": [
+   "Footbridge_Long",
+   "collider",
+   "collider_rail_L",
+   "collider_rail_R"
+  ],
+  "notes": "arched footbridge 7.0 m along X x 1.6 m; deck top z=0 at the ends (x=+-3.5), rises 0.6 m at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R"
  },
  {
   "category": "Village",
   "id": "House_Stilt_A",
   "size": [
-   5.2,
+   5.3,
    6.3,
-   7.87
+   7.98
   ],
-  "tris": 16866,
+  "tris": 18036,
   "objects": [
    "House_Stilt_A",
    "collider",
@@ -210,11 +227,11 @@
   "category": "Village",
   "id": "House_Stilt_B",
   "size": [
-   5.6,
+   5.7,
    6.5,
-   8.37
+   8.51
   ],
-  "tris": 17158,
+  "tris": 18848,
   "objects": [
    "House_Stilt_B",
    "collider",
@@ -233,11 +250,11 @@
   "category": "Village",
   "id": "House_Stump_A",
   "size": [
-   9.86,
-   8.91,
+   9.64,
+   9.29,
    8.47
   ],
-  "tris": 12996,
+  "tris": 13756,
   "objects": [
    "House_Stump_A",
    "collider",
@@ -250,11 +267,11 @@
   "category": "Village",
   "id": "House_Stump_B",
   "size": [
-   11.9,
-   9.96,
+   9.8,
+   10.16,
    10.62
   ],
-  "tris": 14616,
+  "tris": 15442,
   "objects": [
    "House_Stump_B",
    "collider",
@@ -267,11 +284,11 @@
   "category": "Village",
   "id": "House_Stump_C",
   "size": [
-   11.76,
-   10.51,
-   9.57
+   10.32,
+   10.94,
+   9.56
   ],
-  "tris": 13894,
+  "tris": 14724,
   "objects": [
    "House_Stump_C",
    "collider",
@@ -284,11 +301,11 @@
   "category": "Village",
   "id": "House_Ysolde",
   "size": [
-   13.12,
-   11.7,
-   10.78
+   11.64,
+   11.4,
+   10.7
   ],
-  "tris": 17006,
+  "tris": 17610,
   "objects": [
    "House_Ysolde",
    "collider",
@@ -398,7 +415,7 @@
    0.42,
    0.45
   ],
-  "tris": 654,
+  "tris": 790,
   "objects": [
    "Pot_A",
    "collider"
@@ -413,7 +430,7 @@
    0.54,
    0.38
   ],
-  "tris": 654,
+  "tris": 790,
   "objects": [
    "Pot_B",
    "collider"
@@ -428,7 +445,7 @@
    0.32,
    0.55
   ],
-  "tris": 270,
+  "tris": 406,
   "objects": [
    "Pot_C",
    "collider"
@@ -454,11 +471,11 @@
   "category": "Village",
   "id": "Shop_Pell",
   "size": [
-   6.85,
+   7.15,
    6.16,
-   5.77
+   5.73
   ],
-  "tris": 18401,
+  "tris": 25821,
   "objects": [
    "Shop_Pell",
    "collider",
@@ -488,11 +505,11 @@
   "category": "Village",
   "id": "Table",
   "size": [
-   1.8,
+   1.81,
    0.8,
    0.97
   ],
-  "tris": 686,
+  "tris": 822,
   "objects": [
    "Table",
    "collider"
@@ -504,7 +521,7 @@
   "id": "TrainingDummy",
   "size": [
    1.1,
-   0.5,
+   0.49,
    1.96
   ],
   "tris": 1308,
@@ -518,7 +535,7 @@
   "category": "Village",
   "id": "VillageGate",
   "size": [
-   6.3,
+   6.4,
    1.7,
    6.47
   ],
@@ -541,7 +558,7 @@
   "size": [
    1.9,
    4.97,
-   4.54
+   4.53
   ],
   "tris": 3256,
   "objects": [
@@ -555,7 +572,7 @@
   "category": "Village",
   "id": "Well",
   "size": [
-   2.7,
+   2.8,
    2.05,
    3.09
   ],
@@ -574,7 +591,7 @@
    0.9,
    0.78
   ],
-  "tris": 504,
+  "tris": 792,
   "objects": [
    "Woodpile",
    "collider"

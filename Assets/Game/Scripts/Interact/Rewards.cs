@@ -102,6 +102,10 @@ namespace Elderglen
             p.FaceTowards(front);
             g.Cam.Shot(front, p.transform.position + Vector3.up * 1.5f);
             PostFX.Instance?.Focus(true, 2.6f);
+            // a warm fill from the camera side so the moment reads even in shade or at night
+            var fill = new GameObject("ItemGetFill").AddComponent<Light>();
+            fill.type = LightType.Point; fill.color = new Color(1f, 0.88f, 0.7f); fill.range = 5f; fill.intensity = 1.6f; fill.shadows = LightShadows.None;
+            fill.transform.position = Vector3.Lerp(p.transform.position + Vector3.up * 1.6f, front, 0.6f) + Vector3.up * 0.4f;
             AudioManager.Instance.Jingle(big ? (r.kind == RewardKind.HeartContainer ? "jingle_heart_container" : r.kind == RewardKind.Song ? "jingle_song_learned" : "jingle_item_get") : "jingle_small_item");
 
             GameObject model = r.Model != null ? Art.Spawn(r.Model) : null;
@@ -119,6 +123,7 @@ namespace Elderglen
             UIRoot.Instance.Dialogue.Say("", r.Text, () => done = true);
             while (!done) { model.transform.Rotate(0, 60f * Time.unscaledDeltaTime, 0); yield return null; }
             UnityEngine.Object.Destroy(model);
+            if (fill) UnityEngine.Object.Destroy(fill.gameObject);
             g.Cam.EndShot();
             PostFX.Instance?.Focus(false);
             p.EndBusy();

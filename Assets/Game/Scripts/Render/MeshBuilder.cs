@@ -154,10 +154,10 @@ namespace Elderglen
             for (int k = 0; k < blades; k++)
             {
                 float ang = R() * Mathf.PI * 2;
-                Vector3 root = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * (R() * 0.18f);
-                float h = 0.45f + R() * 0.45f;
-                float w = 0.035f + R() * 0.03f;
-                float lean = 0.1f + R() * 0.35f;
+                Vector3 root = new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * (Mathf.Sqrt(R()) * 0.36f);
+                float h = 0.3f + R() * 0.34f;
+                float w = 0.02f + R() * 0.018f;
+                float lean = 0.12f + R() * 0.3f;
                 float face = R() * Mathf.PI * 2;
                 Vector3 across = new(Mathf.Cos(face), 0, Mathf.Sin(face));
                 Vector3 leanDir = new(-across.z, 0, across.x);

@@ -23,7 +23,7 @@ MATS.update({
     "shoe": NC.leather("#5a3a22", "#3a2414"), "sole": dict(base="#2a1a10", rough=0.8),
     "belt": NC.leather("#3a2616", "#22160c"),
 })
-SPEC = dict(sleeves="none", shirt="shirt", legs="trousers", pants_knee=True, shoe="shoe", shoe_top=0.11, lid_up=26, lid_lo=-44)
+SPEC = dict(sleeves="none", shirt="shirt", legs="trousers", pants_knee=True, shoe="shoe", shoe_top=0.11, lid_up=22, lid_lo=-44)
 UV_DENSITY = {0: 1.0, 1: 2.3, 2: 1.4, 3: 1.5, 4: 2.6}
 PREVIEW_PROPS = {"socket_back": "PracticeSword"}
 
@@ -53,13 +53,13 @@ def extras(b, mats, parts, ctx):
     torso = Hm.torso_field(b)
     belt = Hm.band(torso, b.waist[2] - 0.05, b.waist[2] - 0.02, 0.008, 0.004)
     o = C.build_part(C.Part("belt", belt, (-0.25, -0.2, b.waist[2] - 0.1), (0.25, 0.2, b.waist[2] + 0.02), "belt", step=0.0018, tris=700), mats)
-    parts.append((o, "rigid", ["hips", "spine"], 0))
+    parts.append((o, "follow", None, 0))
     # vest flaps: open front edges + bulk at the shoulders
     vest = S.intersect(S.offset(torso, 0.008), S.halfspace(V3(0, 0, b.waist[2] - 0.03), (0, 0, -1)), S.halfspace(V3(0, 0, b.neck_base[2] - 0.02), (0, 0, 1)), k=0.004)
     opening = lambda p: np.maximum(np.abs(p[:, 0]) - 0.025 - 0.08 * np.clip((p[:, 2] - b.chest[2]) / 0.12, 0, 1), p[:, 1] + 0.02)
     vest = S.subtract(vest, opening, S.mirror_x(S.capsule(b.shoulder + V3(0.02, 0, -0.02), b.elbow, 0.05)), k=0.004)
     o = C.build_part(C.Part("vest", vest, (-0.3, -0.25, b.waist[2] - 0.06), (0.3, 0.25, b.neck_base[2] + 0.02), "shirt", step=0.0022, tris=1800), mats)
-    parts.append((o, "env", ["chest", "spine", "hips", "shoulder.L", "shoulder.R"], 0))
+    parts.append((o, "follow", None, 0))
     ctx["hide"] += [("hair", band, -0.002)]
 
 
@@ -72,4 +72,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.swing_practice)
+    return A.npc_clips(body, A.swing_practice, {"arm_out": 5})

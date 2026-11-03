@@ -159,14 +159,37 @@ def skeleton(b):
     fa, fb = np.array(fl.head), np.array(fl.tail)
     fd = norm(fb - fa)
     outward = norm(np.cross(fd, V3(0, 1, 0)))   # back of the forearm (away from the body)
-    mid = fa + (fb - fa) * 0.55 + outward * 0.035 * g
+    # stand-off from the forearm: the shield's dish curves back towards the arm, so its handle sits
+    # clear of the sleeve/mantle and the rim never cuts into the upper arm when the elbow bends
+    mid = fa + (fb - fa) * 0.8 + outward * 0.055 * g
     sp.append(C.BoneSpec("socket_shield", mid, mid + fd * 0.12, "forearm.L", outward, deform=False))
-    back = V3(0, 0.0, b.chest[2] + 0.01) + V3(0, 0.105 * P["sx"] + 0.03 * P["bust"], 0)
-    diag = norm(V3(-0.55, 0, 1.0))   # towards the right shoulder
-    sp.append(C.BoneSpec("socket_back", back, back + diag * 0.12, "chest", (0, 1, 0), deform=False))
+    # socket_sheath: the sheathed sword's grip, hilt up behind the right shoulder, +Y (the scabbard,
+    # towards its tip) diagonally down across the back to the left hip, +Z backwards (the sheath's face).
+    grip, tip = sheath_line(b)
+    sp.append(C.BoneSpec("socket_sheath", grip, grip + norm(tip - grip) * 0.12, "chest", (0, 1, 0), deform=False))
+    # socket_back: what hangs on the back with an identity transform. "shield" (Wren): the Bark Shield's
+    # handle, face outwards (+Z backwards), +Y up, lying flat over the sheath. "sword" (default, Kit):
+    # a bare sword on the back like socket_sheath (grip up behind the right shoulder, +Y down-left).
+    if P.get("back_mode", "sword") == "shield":
+        sh = V3(*P["shield_back"])
+        sp.append(C.BoneSpec("socket_back", sh, sh + V3(0, 0, 0.12), "chest", (0, 1, 0), deform=False))
+    else:
+        sp.append(C.BoneSpec("socket_back", grip, grip + norm(tip - grip) * 0.12, "chest", (0, 1, 0), deform=False))
     sp.append(C.BoneSpec("socket_head_top", head_top, head_top + V3(0, 0, 0.1), "head", fwd, deform=False))
     # leg rolls: Z forward with X = -X world means z hint forward works with Y down (X = Y x Z = -X)
     return sp
+
+
+def sheath_line(b):
+    """(grip, tip) of a sword/scabbard worn diagonally on the back: grip behind the right shoulder,
+    tip towards the left hip. Characters can pin it with P["sheath_grip"] / P["sheath_tip"]."""
+    P = b.P
+    if "sheath_grip" in P:
+        return V3(*P["sheath_grip"]), V3(*P["sheath_tip"])
+    back_y = b.chest[1] + 0.074 * P["chest"] * b.k ** 0 + 0.03 * P["bust"] + P.get("back_clear", 0.045)
+    grip = V3(-0.125 * P["sx"], back_y + 0.01, b.shoulder[2] + 0.13 * b.k)
+    d = norm(V3(0.4, -0.012, -1.0))
+    return grip, grip + d * 0.7
 
 
 # ----------------------------------------------------------------------------- body fields
@@ -227,7 +250,7 @@ def head_field(b, extra=None):
     # eye sockets
     er = P["eye_r"] * hs
     eyes = [p(sx * P["eye_gap"] / hs * hs / hs, -0.083, P["eye_z"]) for sx in (-1, 1)]
-    eyes = [HC + V3(sx * P["eye_gap"] * w, -0.083, P["eye_z"]) * hs for sx in (-1, 1)]
+    eyes = [HC + V3(sx * P["eye_gap"] * w, -0.0725, P["eye_z"]) * hs for sx in (-1, 1)]   # set a little into the socket
     carve = []
     for E in eyes:
         carve.append(S.sphere(E, er * 1.0))
@@ -239,7 +262,8 @@ def head_field(b, extra=None):
     head = S.subtract(head, S.union(slit, *corners, k=r(0.003)), k=r(0.0015))
     if extra:
         head = extra(head)
-    mouth = dict(center=p(0, -0.105, mz), w=r(0.0185 * mw))
+    mouth = dict(center=p(0, -0.105, mz), w=r(0.0185 * mw), upper=(p(0, -0.103, mz + 0.006), (r(0.019 * mw), r(0.008), r(0.0055))),
+                 lower=(p(0, -0.1, mz - 0.007), (r(0.016 * mw), r(0.009), r(0.0065))))
     return head, eyes, er, mouth
 
 
@@ -450,7 +474,7 @@ def eye_parts(b, eyes, er, materials, lid_region="skin", lash_region="lash", upp
         # lids: partial sphere shells around E, slightly bigger than the eyeball
         for kind in ("upper", "lower"):
             bm = bmesh.new()
-            R1, R2 = er * 1.075, er * 1.01
+            R1, R2 = er * 1.06, er * 1.01
             nu, nv = 18, 7
             # angles: around X axis (pitch) from the lid edge to the back; around Z for width
             if kind == "upper":
@@ -525,6 +549,50 @@ def blink_delta(verts, lid_mask, E_list, angles, tilt_list):
     return out
 
 
+def brow_field(b, eyes, head, thick=1.0, arch=1.0):
+    """Arched brows lying on the skin: thick at the inner end, tapering outwards."""
+    hs = b.hs
+    out = []
+    for sx in (-1, 1):
+        E = eyes[0] if sx < 0 else eyes[1]
+        rel = [(-0.018, -0.0165, 0.024), (-0.006, -0.0178, 0.0295 + 0.002 * arch), (0.008, -0.0165, 0.033 + 0.003 * arch),
+               (0.02, -0.0125, 0.0305 + 0.002 * arch), (0.029, -0.006, 0.023)]
+        rad = [r * thick * hs for r in (0.0056, 0.0052, 0.0045, 0.0034, 0.0019)]
+        pts = []
+        for (x, y, z), rr in zip(rel, rad):
+            # sit the stroke on the skin: find the head surface in front of the eye at (x, z)
+            px, pz = E[0] + sx * x * hs, E[2] + z * hs
+            ys = np.linspace(b.HC[1] - 0.16 * hs, b.HC[1], 640)
+            dv = head(np.stack([np.full_like(ys, px), ys, np.full_like(ys, pz)], 1))
+            k = int(np.argmax(dv < 0))
+            pts.append(V3(px, ys[k] + rr * 0.35, pz))
+        out.append(S.chain(pts, rad))
+    return S.intersect(S.union(*out), S.offset(head, 0.0032 * hs * thick ** 0.5), k=0.001)
+
+
+def face_tint(v, b, mouth, skin, lips, lid_up_mask=None, strength=1.0):
+    """Per-vertex colour multipliers for the face: lip colour (soft-edged), a hint of warmth on the
+    upper lids, slightly darker nostrils. `skin`/`lips` are hex colours."""
+    import char_core as Cc
+    t = np.ones((len(v), 3))
+    sk, lp = np.array(Cc.srgb(skin)), np.array(Cc.srgb(lips))
+    ratio = np.clip(lp / np.maximum(sk, 1e-3), 0.3, 1.2)
+    w = np.zeros(len(v))
+    for c, r in (mouth["upper"], mouth["lower"]):
+        q = (v - np.asarray(c)) / (np.asarray(r) * np.array((1.15, 1.5, 1.35)))
+        w = np.maximum(w, np.exp(-np.sum(q ** 4, 1) * 0.7))
+    front = v[:, 1] < np.asarray(mouth["center"])[1] + 0.012 * b.hs
+    w = w * front * strength
+    t *= 1 - w[:, None] * (1 - ratio)
+    if lid_up_mask is not None:
+        t[lid_up_mask] *= np.array((0.96, 0.89, 0.87))
+    for sx in (-1, 1):
+        c = b.HC + V3(sx * 0.0105, -0.104, -0.06) * b.hs
+        wn = np.exp(-np.sum(((v - c) / (V3(0.006, 0.008, 0.004) * b.hs)) ** 2, 1))
+        t *= 1 - 0.35 * wn[:, None] * np.array((0.5, 0.75, 0.8))
+    return t
+
+
 # ----------------------------------------------------------------------------- face shape keys
 
 def mouth_keys(verts, head_mask, mouth, hs):
@@ -532,21 +600,33 @@ def mouth_keys(verts, head_mask, mouth, hs):
     mc = np.asarray(mouth["center"])
     mw = mouth["w"]
     q = verts - mc
-    # mouth_open
-    below = np.clip((-q[:, 2]) / (0.012 * hs) + 0.5, 0, 1)                 # 0 above lip line, 1 below
+    # mouth_open: the jaw rotates about a hinge in front of the ears (keeps the face shape coherent,
+    # no dents in the cheeks); the neck and everything behind the jaw stay put; upper lip lifts a hair
+    hc = mc - V3(0, -0.105, -0.085) * hs                      # head centre
+    hinge = hc + V3(0, 0.0, -0.03) * hs
+    # jaw boundary: the lip line in the middle, curving down towards the jaw angle at the sides
+    ax = np.abs(q[:, 0]) / hs
+    zline = -8.0 * ax ** 2 * hs
+    width = (0.012 + 0.25 * ax) * hs
+    below = np.clip((zline - q[:, 2]) / width + 0.5, 0, 1)
     below = below * below * (3 - 2 * below)
-    front = np.clip((0.07 * hs - (verts[:, 1] - mc[1])) / (0.06 * hs), 0, 1)  # fade towards the ears
-    radial = np.exp(-((q[:, 0] / (0.055 * hs)) ** 2 + ((q[:, 2] + 0.02 * hs) / (0.06 * hs)) ** 2))
-    lip_region = np.exp(-((q[:, 0] / (mw * 1.4)) ** 2 + (q[:, 2] / (0.012 * hs)) ** 2))
-    jaw = below * front * np.clip(radial * 1.4, 0, 1)
+    zr = (verts[:, 2] - hc[2]) / hs
+    yr = (verts[:, 1] - hc[1]) / hs
+    neck = np.clip((zr + 0.15) / 0.035, 0, 1) * np.clip((0.035 - yr) / 0.04, 0, 1)
+    side = np.clip((0.095 - np.abs(q[:, 0]) / hs) / 0.04, 0, 1)
+    jaw = below * neck * side
+    ang = math.radians(10.5)
+    r = verts - hinge
+    ry = r[:, 1] * math.cos(ang) - r[:, 2] * math.sin(ang)
+    rz = r[:, 1] * math.sin(ang) + r[:, 2] * math.cos(ang)
     d_open = np.zeros_like(verts)
-    d_open[:, 2] = -0.017 * hs * jaw
-    d_open[:, 1] = 0.006 * hs * jaw
-    # upper lip lifts a hair
+    d_open[:, 1] = (ry - r[:, 1]) * jaw
+    d_open[:, 2] = (rz - r[:, 2]) * jaw
+    front = np.clip((0.07 * hs - (verts[:, 1] - mc[1])) / (0.06 * hs), 0, 1)
+    lip_region = np.exp(-((q[:, 0] / (mw * 1.4)) ** 2 + (q[:, 2] / (0.012 * hs)) ** 2))
     upper = (1 - below) * lip_region * front
     d_open[:, 2] += 0.002 * hs * upper
-    # corners pull in slightly when open
-    d_open[:, 0] -= np.sign(q[:, 0]) * 0.003 * hs * lip_region * front
+    d_open[:, 0] -= np.sign(q[:, 0]) * 0.0025 * hs * lip_region * front
     d_open[~head_mask] = 0
     # smile
     corner = np.zeros(len(verts))

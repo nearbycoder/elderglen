@@ -110,9 +110,11 @@ def deck(b, x0, x1, y0, y1, z, board_w=0.22, t=0.05, along="x", mat="M_Wood", ga
             beam(b, (xx, y0, jz), (xx, y1, jz), 0.14, "M_WoodDark")
 
 
-def railing(b, pts, h=1.0, post_r=0.06, mat="M_WoodDark", rails=2):
+def railing(b, pts, h=1.0, post_r=0.06, mat="M_WoodDark", rails=2, skip_first=False):
+    """Posts at every point + rails between. skip_first: the first post already exists (shared
+    corner with another railing), so don't build a second, z-fighting copy."""
     pts = [V(p) for p in pts]
-    for p in pts:
+    for p in (pts[1:] if skip_first else pts):
         log(b, p - V((0, 0, 0.02)), p + V((0, 0, h + 0.05)), post_r, mat, segs=7, r2=post_r * 0.85)
     for i in range(len(pts) - 1):
         a, c = pts[i], pts[i + 1]
@@ -261,7 +263,7 @@ def chimney(b, base, height, r=0.28, mat="M_Stone"):
             b.add(st, mat, smooth=35, tint=jitter_tint(0.1))
         z += sh * 0.92
         k += 1
-    capb = C.bm_box((r * 2.5, r * 2.5, 0.08), center=base + V((0, 0, z + 0.04)), bevel=0.02)
+    capb = C.bm_box((r * 2.5, r * 2.5, 0.1), center=base + V((0, 0, z + 0.01)), bevel=0.02)
     b.add(capb, mat, smooth=40)
     return base + V((0, 0, z + 0.1))
 
@@ -322,6 +324,8 @@ def gable_roof(b, x0, x1, y0, y1, z_eave, ridge_h, mat="M_Thatch", thick=0.22, o
     half = (y1 - y0) / 2 + overhang
     xs0, xs1 = x0 - overhang, x1 + overhang
     for side in (-1, 1):
+        # the two slopes overlap at the ridge: stagger their gable-end faces so they never z-fight
+        xs0, xs1 = (x0 - overhang - 0.012, x1 + overhang + 0.012) if side < 0 else (x0 - overhang, x1 + overhang)
         nx = 8
         ny = 5
         bm = bmesh.new()
@@ -363,37 +367,126 @@ def gable_roof(b, x0, x1, y0, y1, z_eave, ridge_h, mat="M_Thatch", thick=0.22, o
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         b.add(bm, mat, uv="keep", smooth=50)
     # ridge cap
-    log(b, (xs0, yc, z_eave + ridge_h + thick * 0.35), (xs1, yc, z_eave + ridge_h + thick * 0.35), thick * 0.7,
+    xs0, xs1 = x0 - overhang, x1 + overhang
+    log(b, (xs0 - 0.05, yc, z_eave + ridge_h + thick * 0.35), (xs1 + 0.05, yc, z_eave + ridge_h + thick * 0.35), thick * 0.7,
         mat if mat == "M_Thatch" else "M_WoodDark", segs=8)
 
 
-def timber_wall(b, p0, p1, z0, h, thick=0.18, infill="M_Plaster", frame="M_WoodDark", windows=(), door_gap=None):
-    """Half-timbered wall segment between p0 and p1 (base line), outward normal = left of p0->p1
-    rotated... (outward is computed as Z x dir). windows: list of (u along, z centre, r)."""
+def timber_wall(b, p0, p1, z0, h, thick=0.18, infill="M_Plaster", frame="M_WoodDark", windows=(), door_gap=None,
+                center=None, door_w=1.0, end_studs=(True, True)):
+    """Half-timbered wall segment between p0 and p1 (base line). The timber frame and windows sit
+    on the OUTWARD face: by default outward = right of p0->p1 (Z x dir); pass `center` (a point
+    inside the building) to pick the side facing away from it. windows: list of (u along, z centre,
+    r). Studs and braces never cross a window or the door gap (u = door_gap, width door_w)."""
     p0, p1 = V(p0), V(p1)
     d = (p1 - p0)
     L = d.length
     d.normalize()
-    out = d.cross(V((0, 0, 1))).normalized()   # outward (right-hand)
+    out = d.cross(V((0, 0, 1))).normalized()   # right-hand side
+    if center is not None:
+        mid = (p0 + p1) / 2
+        to = V((mid.x - center[0], mid.y - center[1], 0))
+        if to.dot(out) < 0:
+            out = -out
     # infill slab
     bm = C.bm_box((L, thick * 0.8, h), center=(0, 0, h / 2))
-    bm.transform(Matrix((d, -out, V((0, 0, 1)))).transposed().to_4x4())
+    rh = d.cross(V((0, 0, 1))).normalized()       # keep a right-handed basis (normals stay outward)
+    bm.transform(Matrix((d, -rh, V((0, 0, 1)))).transposed().to_4x4())
     bmesh.ops.translate(bm, vec=(p0 + p1) / 2 + V((0, 0, z0)), verts=bm.verts)
     b.add(bm, infill, smooth=False, tint=jitter_tint(0.05))
     # frame
     fo = out * (thick * 0.42)
     for z in (z0 + 0.06, z0 + h - 0.06):
         beam(b, p0 + V((0, 0, z)) + fo, p1 + V((0, 0, z)) + fo, 0.16, frame)
+
+    def blocked(u0, u1, z0_, z1_):
+        """Does the band u0..u1 x z0_..z1_ (wall-local) hit a window or the door gap?"""
+        for u, zc, r in windows:
+            if u1 > u - r - 0.1 and u0 < u + r + 0.1 and z1_ > zc - r - 0.1 and z0_ < zc + r + 0.1:
+                return (u, zc, r)
+        if door_gap is not None and u1 > door_gap - door_w / 2 - 0.12 and u0 < door_gap + door_w / 2 + 0.12:
+            return (door_gap, 0, 0)
+        return None
+
     n = max(2, int(L / 1.2))
     for i in range(n + 1):
+        u = L * i / n
         p = p0.lerp(p1, i / n) + fo
-        beam(b, p + V((0, 0, z0)), p + V((0, 0, z0 + h)), 0.15, frame)
+        if (i == 0 and not end_studs[0]) or (i == n and not end_studs[1]):
+            continue        # the neighbouring wall (or a post) already stands on this corner: no doubled, z-fighting stud
+        hit = blocked(u - 0.075, u + 0.075, 0, h)
+        if hit is None or i in (0, n):
+            beam(b, p + V((0, 0, z0)), p + V((0, 0, z0 + h)), 0.15, frame)
+        elif hit[2] > 0:   # stud interrupted by a window: below + above it
+            u_, zc, r = hit
+            if zc - r - 0.12 > 0.15:
+                beam(b, p + V((0, 0, z0)), p + V((0, 0, z0 + zc - r - 0.1)), 0.15, frame)
+            if zc + r + 0.1 < h - 0.15:
+                beam(b, p + V((0, 0, z0 + zc + r + 0.1)), p + V((0, 0, z0 + h)), 0.15, frame)
     for i in range(n):
-        if door_gap and abs((i + 0.5) / n * L - door_gap) < 0.9:
+        ua, uc = L * i / n, L * (i + 1) / n
+        if blocked(ua, uc, 0.1, h * 0.55) is not None:
             continue
         a = p0.lerp(p1, i / n) + fo
         c = p0.lerp(p1, (i + 1) / n) + fo
         if RND.random() < 0.6:
             beam(b, a + V((0, 0, z0 + 0.1)), c + V((0, 0, z0 + h * 0.55)), 0.11, frame)
     for u, zc, r in windows:
-        round_window(b, p0 + d * u + V((0, 0, z0 + zc)), r, facing=out, depth=thick * 0.5)
+        wc = p0 + d * u + V((0, 0, z0 + zc))
+        round_window(b, wc, r, facing=out, depth=thick * 0.5)
+        # sill + little head board so the window sits in the frame
+        sp = wc + out * (thick * 0.42 + 0.03) - V((0, 0, r + 0.07))
+        plank(b, sp - d * (r + 0.12), sp + d * (r + 0.12), 0.12, 0.06, frame, up=(0, 0, 1))
+    return out
+
+
+def gable_end(b, x, y0, y1, z_base, z_fn, outward, thick=0.144, infill="M_Plaster", frame="M_WoodDark", vent=True):
+    """Solid gable infill at x (gable faces +-X) from y0..y1, base z_base, top edge z_fn(y) (the roof
+    underside, plus a little so it tucks into the roof). Timber king post + collar + an optional
+    round vent window on the outward face."""
+    sgn = 1 if outward > 0 else -1
+    ys = [y0 + (y1 - y0) * i / 8 for i in range(9)]
+    outline = [(y0, z_base)] + [(y, max(z_base + 0.01, z_fn(y))) for y in ys] + [(y1, z_base)]
+    bm = bmesh.new()
+    A_ = [bm.verts.new((x - thick / 2, y, z)) for y, z in outline]
+    B_ = [bm.verts.new((x + thick / 2, y, z)) for y, z in outline]
+    n = len(outline)
+    bm.faces.new(A_)
+    bm.faces.new(list(reversed(B_)))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((A_[i], A_[j], B_[j], B_[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4], ngon_method="EAR_CLIP")
+    b.add(bm, infill, smooth=False, tint=jitter_tint(0.05))
+    xf = x + sgn * (thick / 2 + 0.035)
+    ym = (y0 + y1) / 2
+    ztop = z_fn(ym) - 0.08
+    zc = z_base + (ztop - z_base) * 0.36
+    beam(b, (xf, ym, z_base), (xf, ym, zc), 0.13, frame)
+    for s in (-1, 1):   # raking braces under the roof line
+        yy = ym + s * (y1 - y0) * 0.36
+        beam(b, (xf, ym + s * 0.3, zc), (xf, yy, z_fn(yy) - 0.1), 0.1, frame)
+    beam(b, (xf, ym - (y1 - y0) * 0.3, zc), (xf, ym + (y1 - y0) * 0.3, zc), 0.12, frame)
+    if vent and ztop - zc > 0.7:
+        round_window(b, V((x, ym, zc + 0.12 + min(0.22, (ztop - zc) * 0.3) + 0.04)), min(0.22, (ztop - zc) * 0.3),
+                     facing=(sgn, 0, 0), depth=thick / 2 + 0.02)
+
+
+def gable_roof_underside(z_eave, ridge_h, y0, y1, overhang, thick=0.22):
+    """z of the gable roof's underside at y (matches gable_roof)."""
+    yc = (y0 + y1) / 2
+    half = (y1 - y0) / 2 + overhang
+    cosang = half / math.hypot(half, ridge_h)
+
+    def fn(y):
+        t = 1 - min(1.0, abs(y - yc) / half)
+        return z_eave + ridge_h * t - thick / 2 / cosang
+    return fn
+
+
+def gable_eave_for_wall(wall_top, ridge_h, y0, y1, overhang, thick=0.22):
+    """z_eave for gable_roof so that the roof underside meets the eave walls' top exactly."""
+    half = (y1 - y0) / 2 + overhang
+    cosang = half / math.hypot(half, ridge_h)
+    return wall_top - ridge_h * (overhang / half) + thick / 2 / cosang

@@ -25,11 +25,20 @@ def build_geometry(mod):
     parts, info = mod.build(materials)
     PL.log("geometry", f"{time.time() - t:.1f}s", [(p[0].name, C.tri_count(p[0])) for p in parts])
     by_name = {p[0].name: p[0] for p in parts}
+    # keep the full body surface (before hidden faces go) as the weight source for garments
+    full = by_name["body"].copy()
+    full.data = by_name["body"].data.copy()
+    full.name = "_body_full"
+    info["_body_full"] = full
     PL.delete_hidden(by_name, info.get("hide", []))
     return parts, info, materials
 
 
 def skin_and_join(cid, parts, info, materials, arm):
+    full = info.pop("_body_full", None)
+    if full is not None:
+        PL.snapshot_follow_source(full, arm)
+        bpy.data.objects.remove(full) if full.name in bpy.data.objects else None
     for i, (o, mode, bones, uvg) in enumerate(parts):
         names, W = PL.compute_weights(o, arm, mode, bones)
         C.assign_weights(o, names, W)
@@ -71,6 +80,7 @@ def build_humanoid(mod, cid, stage, args):
     C.reset_scene()
     C.KEEP_HIGH = "--nonormal" not in args and stage != "geo"
     parts, info, materials = build_geometry(mod)
+    part_names = [p[0].name for p in parts]
     high = None
     if C.KEEP_HIGH:
         PL.delete_hidden({p[0].name + "_hi": bpy.data.objects.get(p[0].get("hi", "")) for p in parts if p[0].get("hi")},
@@ -93,10 +103,16 @@ def build_humanoid(mod, cid, stage, args):
     tint = mod.tint(body, info, None)
     B.set_tint(body, tint)
     B.setup_region_materials(body, mod.MATS)
-    B.unwrap(body, mod.UV_DENSITY)
     size = 2048 if "--quick" not in args else 1024
+    B.unwrap(body, mod.UV_DENSITY, size=size, split_regions=True)
     t = time.time()
-    alb, mask = B.bake_character(body, cid, size=size)
+    # eyelids: no baked socket shadow (they would look dirty when closed)
+    me = body.data
+    pv = PL.get_attr(body, "part")
+    lid_parts = [i for i, n in enumerate(part_names) if n.startswith("lid_")]
+    first = np.array([p.vertices[0] for p in me.polygons])
+    lift = np.isin(pv[first], lid_parts)
+    alb, mask = B.bake_character(body, cid, size=size, lift_faces=lift)
     nrm = None
     if high is not None:
         nrm = B.bake_normal(body, high, cid, size)
@@ -104,7 +120,8 @@ def build_humanoid(mod, cid, stage, args):
     PL.log("bake", f"{time.time() - t:.1f}s")
     B.final_material(body, cid, alb, mask, nrm)
     B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, nrm, shader="character", smoothness=0.35))
-    # clean attributes not needed in the FBX
+    # clean attributes not needed in the FBX (the part ids go back on after export, for the clip audit)
+    part_ids = PL.get_attr(body, "part")
     for nm in ("uvgroup", "part", "lidup", "tint", "eye_uv"):
         if nm in body.data.attributes:
             body.data.attributes.remove(body.data.attributes[nm])
@@ -115,17 +132,21 @@ def build_humanoid(mod, cid, stage, args):
         RH.build_actions(arm, mod, b)
     export_path = os.path.join(C.CHAR_OUT, f"{cid}.fbx")
     C.export_fbx(export_path, [arm, body], anim="--noanim" not in args)
+    PL.store_debug_parts(body, part_ids, part_names)
     # previews
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(C.RENDER_OUT, f"{cid}_debug.blend"))
     attach_preview_props(arm, mod)
     RH.preview(cid, arm, body, b, mod)
     if "--nosheets" not in args:
-        names = [a.name for a in bpy.data.actions]
+        # contact sheets with the props each clip carries (see anim_audit.prop_config)
+        import anim_audit as AU
+        acts = sorted([a for a in bpy.data.actions if not a.name.startswith("_")], key=lambda a: a.name)
         only = args[args.index("--sheets") + 1].split(",") if "--sheets" in args else None
         if only:
-            names = [n for n in names if n in only]
-        for i in range(0, len(names), 8):
-            RH.contact_sheets(cid, arm, b, names[i:i + 8], tag=f"anim{i // 8}")
+            acts = [a for a in acts if a.name in only]
+        props = {inst: (None, None, sock, clips, None) for inst, pid, sock, clips, *_ in AU.prop_config(cid, [a.name for a in acts])}
+        for i in range(0, len(acts), 8):
+            AU.sheet(cid, arm, acts[i:i + 8], props, f"anim{i // 8}", out_name=f"{cid}_anim{i // 8}.png")
 
 
 def attach_preview_props(arm, mod):
@@ -168,10 +189,11 @@ def attach_preview_props(arm, mod):
             C.link(obj)
             me.materials.append(C.flat_material("_pp_propmat", "#b0b4b8", 0.3, 0.8))
         obj.name = "_pp_" + pid
+        bone = sock.split("#")[0]     # "socket#tag" lets two props share a socket (Sheath + Wayblade)
         obj.parent = arm
         obj.parent_type = "BONE"
-        obj.parent_bone = sock
-        obj.matrix_world = arm.matrix_world @ arm.pose.bones[sock].matrix
+        obj.parent_bone = bone
+        obj.matrix_world = arm.matrix_world @ arm.pose.bones[bone].matrix
     arm.data.pose_position = "POSE"
     bpy.context.view_layer.update()
 

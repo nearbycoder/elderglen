@@ -22,7 +22,7 @@ MATS.update({
     "beard": dict(base="#a8401c", pattern="hair", dark="#7a2a10", light="#d06a30", pscale=50, rough=0.6),
     "belt": NC.leather("#3a2616", "#22160c"), "iron": dict(base="#6a6a6a", rough=0.5, metal=0.9),
 })
-SPEC = dict(body_tris=5400, sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.26, boot=True, lid_up=26, lid_lo=-44, brow_thick=1.5,
+SPEC = dict(body_tris=5400, sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.26, boot=True, lid_up=22, lid_lo=-44, brow_thick=1.5,
             sleeve_bulk=0.006)
 UV_DENSITY = {0: 1.0, 1: 2.0, 2: 1.4, 3: 1.4, 4: 2.2}
 PREVIEW_PROPS = {"socket_weapon": "BramAxe"}
@@ -58,7 +58,7 @@ def extras(b, mats, parts, ctx):
     buckle = S.rbox(V3(0, -0.075 * b.P["sx"] - 0.03 * b.P["belly"] - 0.04, b.waist[2] - 0.04), (0.025, 0.006, 0.02), 0.004)
     o = C.build_part(C.Part("belt", S.union(belt, buckle), (-0.35, -0.3, b.waist[2] - 0.12), (0.35, 0.3, b.waist[2] + 0.02), "belt", step=0.002,
                             regions=[("iron", S.offset(buckle, 0.001))], tris=900), mats)
-    parts.append((o, "rigid", ["hips", "spine"], 0))
+    parts.append((o, "follow", None, 0))
 
 
 def build(mats):
@@ -70,4 +70,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.chop, {"stride": 1.1, "hold_R": A.SHOULDER_HOLD})
+    return A.npc_clips(body, A.chop, {"stride": 1.1, "hold_R": dict(A.SHOULDER_HOLD, **{"upper_arm.R": (34, -60, 10), "forearm.R": (122, 0, 0)}), "arm_out": 12})

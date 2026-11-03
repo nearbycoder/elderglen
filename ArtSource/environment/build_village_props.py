@@ -95,7 +95,7 @@ def fence(asset_id, length=2.0, picket=False, seed=5):
             b.add(tip, "M_Wood", smooth=False)
     else:
         for z in (0.45, 0.9):
-            A.log(b, (-length / 2 - 0.08, 0, z + A.RND.uniform(-0.03, 0.03)), (length / 2 + 0.08, 0, z + A.RND.uniform(-0.03, 0.03)),
+            A.log(b, (-length / 2 - 0.045, 0, z + A.RND.uniform(-0.03, 0.03)), (length / 2 + 0.045, 0, z + A.RND.uniform(-0.03, 0.03)),
                   0.045, "M_WoodDark", segs=6)
     ob = b.build(ao_dist=0.4)
     col = C.collider_box((length, 0.15, 1.1), (0, 0, 0.55))
@@ -117,8 +117,8 @@ def palisade(asset_id, length=4.0, h=3.4, seed=7):
         tip = C.bm_lathe([(r * 0.95, 0), (r * 0.5, 0.18), (0.01, 0.38)], segs=8, uv_metres=1.0, close_bottom=False)
         C.transform(tip, loc=top)
         b.add(tip, "M_WoodDark", uv="keep", smooth=30)
-    for z in (0.8, 2.4):
-        A.beam(b, (-length / 2, 0.2, z), (length / 2, 0.2, z), 0.13)
+    for z in (0.8, 2.4):      # rails pressed against the back of the logs
+        A.beam(b, (-length / 2, 0.19, z), (length / 2, 0.19, z), 0.13)
     ob = b.build(ao_dist=0.7)
     col = C.collider_box((length, 0.4, h), (0, 0, h / 2))
     done([ob, col], asset_id, f"sharpened log palisade {length} m along X, {h} m tall (village wall infill)", figure=(0.6, -1.0))
@@ -227,40 +227,52 @@ def water_wheel(asset_id="WaterWheel", R=1.7, w=0.9):
                                 "base sits in the brook (water surface ~0.3 m)", figure=(1.6, -1.6))
 
 
-def footbridge(asset_id="Footbridge", L=5.0, w=1.5):
-    """Small arched plank bridge spanning X (-L/2..L/2). Deck top z=0 at the ends."""
-    A.seed(23)
+def footbridge(asset_id="Footbridge", L=5.0, w=1.5, rise=0.55, seed=23, posts_every=2):
+    """Arched plank bridge spanning X (-L/2..L/2). Deck top z=0 at the ends. Planks sit ON two
+    curved stringers; rail posts stand on the stringers; collider = walkable deck surface."""
+    A.seed(seed)
     b = C.Builder(asset_id)
-    rise = 0.55
     n = int(L / 0.18)
+    pt = 0.05                                   # plank thickness
+
+    def zc(t):                                  # deck top line
+        return rise * math.sin(math.pi * t)
     for i in range(n):
         t = (i + 0.5) / n
         x = -L / 2 + L * t
-        z = rise * math.sin(math.pi * t) - 0.04
-        A.plank(b, (x, -w / 2 - 0.03, z), (x, w / 2 + 0.03, z), 0.16, 0.05, "M_Wood", up=(-math.cos(math.pi * t) * rise * math.pi / L, 0, 1))
+        z = zc(t) - pt / 2 - 0.012
+        A.plank(b, (x, -w / 2 - 0.03, z), (x, w / 2 + 0.03, z), 0.16, pt, "M_Wood", up=(-math.cos(math.pi * t) * rise * math.pi / L, 0, 1))
+    sr = 0.09 if L <= 5.5 else 0.11             # stringer radius (flattened vertically to 0.6)
+    ns = 12 if L <= 5.5 else 16
     for sy in (-1, 1):
-        pts = [V((-L / 2 + L * i / 10, sy * (w / 2 - 0.05), rise * math.sin(math.pi * i / 10) - 0.18)) for i in range(11)]
-        b.add(C.bm_tube(pts, [0.09] * 11, segs=6, uv_metres=1.5, uv_swap=True, flat=0.6), "M_WoodDark", uv="keep", smooth=True)
-        rail = [p + V((0, 0, 1.0)) for p in pts]
-        for i in range(0, 11, 2):
-            A.log(b, pts[i] + V((0, sy * 0.02, 0)), rail[i], 0.05, "M_WoodDark", segs=6)
-        b.add(C.bm_tube(rail, [0.04] * 11, segs=6, uv_metres=1.5, uv_swap=True), "M_WoodDark", uv="keep", smooth=True)
+        pts = [V((-L / 2 - 0.05 + (L + 0.1) * i / ns, sy * (w / 2 - 0.08), zc(i / ns) - pt - 0.012 - sr * 0.6 + 0.01)) for i in range(ns + 1)]
+        b.add(C.bm_tube(pts, [sr] * (ns + 1), segs=8, uv_metres=1.5, uv_swap=True, flat=0.6), "M_WoodDark", uv="keep", smooth=True)
+        rail = [V((p.x, sy * (w / 2 + 0.02), zc(i / ns) + 0.95)) for i, p in enumerate(pts)]
+        for i in range(0, ns + 1, posts_every):
+            A.log(b, V((pts[i].x, sy * (w / 2 + 0.02), pts[i].z - 0.08)), rail[i] + V((0, 0, 0.03)), 0.05, "M_WoodDark", segs=6)
+        b.add(C.bm_tube(rail, [0.045] * (ns + 1), segs=6, uv_metres=1.5, uv_swap=True), "M_WoodDark", uv="keep", smooth=True)
+        mid = [V((p.x, sy * (w / 2 + 0.02), zc(i / ns) + 0.48)) for i, p in enumerate(pts)]
+        b.add(C.bm_tube(mid, [0.03] * (ns + 1), segs=5, uv_metres=1.5, uv_swap=True), "M_WoodDark", uv="keep", smooth=True)
+    if L > 5.5:
+        # cross-bracing under the crown so the longer span reads as supported
+        for i in (ns // 3, ns // 2, 2 * ns // 3):
+            t = i / ns
+            x = -L / 2 + L * t
+            z = zc(t) - pt - 0.012 - sr * 1.1
+            A.beam(b, (x, -w / 2 + 0.02, z), (x, w / 2 - 0.02, z), 0.1)
     ob = b.build(ao_dist=0.6)
-    col = C.collider_from_bm(C.bm_box((L, w, 0.2), (0, 0, rise * 0.6)), "collider")
     deck = bmesh.new()
     rows = []
-    for i in range(11):
-        t = i / 10
-        z = rise * math.sin(math.pi * t)
-        rows.append([deck.verts.new((-L / 2 + L * t, -w / 2, z)), deck.verts.new((-L / 2 + L * t, w / 2, z))])
-    for i in range(10):
+    for i in range(ns + 1):
+        t = i / ns
+        rows.append([deck.verts.new((-L / 2 + L * t, -w / 2, zc(t))), deck.verts.new((-L / 2 + L * t, w / 2, zc(t)))])
+    for i in range(ns):
         deck.faces.new((rows[i][0], rows[i + 1][0], rows[i + 1][1], rows[i][1]))
-    col.data.clear_geometry()
-    deck.to_mesh(col.data)
-    deck.free()
+    col = C.collider_from_bm(deck, "collider")
     rails = C.collider_box((L, 0.12, 1.0), (0, -w / 2, rise + 0.5), "collider_rail_L")
     rails2 = C.collider_box((L, 0.12, 1.0), (0, w / 2, rise + 0.5), "collider_rail_R")
-    done([ob, col, rails, rails2], asset_id, f"arched footbridge {L} m along X x {w} m; deck rises {rise} m; collider = walkable deck surface",
+    done([ob, col, rails, rails2], asset_id, f"arched footbridge {L} m along X x {w} m; deck top z=0 at the ends (x=+-{L / 2}), rises {rise} m "
+                                             "at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R",
          figure=(0.5, -1.6))
 
 
@@ -468,8 +480,9 @@ def training_dummy(asset_id="TrainingDummy", seed=53):
     sack = C.bm_sphere(1.0, (0, 0, 1.62), (0.17, 0.16, 0.19), subd=3)
     C.noise_displace(sack, 0.012, 8.0, seed + 1)
     b.add(sack, "M_Cloth", smooth=True, tint=(0.85, 0.75, 0.6))
-    for z in (0.85, 1.25, 1.48):
-        ring = [V((math.cos(a) * 0.27, math.sin(a) * 0.23, z)) for a in [i * math.tau / 16 for i in range(17)]]
+    for z in (0.82, 1.25, 1.4):          # rope bindings hug the straw body
+        sc_ = math.sqrt(max(0.0, 1 - ((z - 1.05) / 0.42) ** 2))
+        ring = [V((math.cos(a) * (0.28 * sc_ + 0.006), math.sin(a) * (0.24 * sc_ + 0.006), z)) for a in [i * math.tau / 16 for i in range(17)]]
         b.add(C.bm_tube(ring, [0.018] * 17, segs=4, cap_start=False, cap_end=False), "M_Rope", uv="box", smooth=True)
     # painted target on the chest
     for r_, m in ((0.16, "M_ClothRed"), (0.11, "M_Cloth"), (0.05, "M_ClothRed")):
@@ -524,8 +537,12 @@ def banner_pole(asset_id="BannerPole", h=4.2):
         t = i / 12
         w = math.sin(math.pi * t) * 0.16
         pts.append((t, w))
-    outline = [(0.45 + w, -0.02, h - 0.55 - t * 0.7) for t, w in pts] + [(0.45 - w, -0.02, h - 0.55 - t * 0.7) for t, w in reversed(pts[1:-1])]
-    leaf.faces.new([leaf.verts.new(p) for p in outline])
+    outline = [(0.45 + w, h - 0.55 - t * 0.7) for t, w in pts] + [(0.45 - w, h - 0.55 - t * 0.7) for t, w in reversed(pts[1:-1])]
+
+    def on_banner(x, z):     # same surface as the banner (sway along z, slight skew along x), 6 mm in front
+        tb = (h - 0.28 - z) / 1.6
+        return (x, math.sin(tb * 3.0) * 0.05 + 0.02 * (x - 0.05) / 0.8 - 0.006, z)
+    leaf.faces.new([leaf.verts.new(on_banner(x, z)) for x, z in outline])
     bmesh.ops.triangulate(leaf, faces=leaf.faces[:])
     leaf.normal_update()
     b.add(leaf, "M_Gold", smooth=False)
@@ -539,7 +556,7 @@ def bench(asset_id="Bench"):
     b = C.Builder(asset_id)
     L = 1.8
     for x in (-L / 2 + 0.25, L / 2 - 0.25):
-        A.log(b, (x, 0, -0.05), (x, 0, 0.45), 0.13, "M_BarkOak", segs=8, bark=True)
+        A.log(b, (x, 0, -0.05), (x, 0, 0.475), 0.13, "M_BarkOak", segs=8, bark=True)
     A.plank(b, (-L / 2, 0, 0.5), (L / 2, 0, 0.5), 0.4, 0.08, "M_Wood", bevel=0.02, warp=0.01)
     ob = b.build(ao_dist=0.4)
     col = C.collider_box((L, 0.4, 0.55), (0, 0, 0.275))
@@ -568,7 +585,7 @@ def woodpile(asset_id="Woodpile"):
             x = -0.55 + j * 0.22 + i * 0.11
             p = V((x, 0, 0.11 + i * 0.19))
             r = A.RND.uniform(0.08, 0.11)
-            tube = C.bm_tube([p - V((0, 0.45, 0)), p + V((0, 0.45, 0))], [r, r], segs=8, uv_metres=1.6, rough=0.05)
+            tube = C.bm_tube([p - V((0, 0.45, 0)), p + V((0, 0.45, 0))], [r, r], segs=12, uv_metres=1.6, rough=0.05)
             body, caps = C.split_faces(tube, lambda f: len(f.verts) > 4)
             b.add(body, "M_BarkOak", uv="keep", smooth=True)
             a, c2 = C.split_faces(caps, lambda f: f.calc_center_median().y > 0)
@@ -599,6 +616,7 @@ ASSETS = {
     "Lantern_Hanging": lambda: lantern_hanging(),
     "WaterWheel": lambda: water_wheel(),
     "Footbridge": lambda: footbridge(),
+    "Footbridge_Long": lambda: footbridge("Footbridge_Long", 7.0, 1.6, 0.6, seed=24),
     "RopeBridge_6m": lambda: rope_bridge(),
     "Deck_Platform": lambda: deck_platform(),
     "Deck_Walkway_4m": lambda: walkway(),

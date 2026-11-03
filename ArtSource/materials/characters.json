@@ -167,7 +167,7 @@
     "smoothness": 0.6,
     "metallic": 0.0,
     "emission": "#ff9418",
-    "emissionStrength": 6.0,
+    "emissionStrength": 2.2,
     "doubleSided": false,
     "alphaClip": 0.0,
     "tiling": [

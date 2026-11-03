@@ -94,7 +94,7 @@ def build(mats):
     reg = [("eye_glow", S.offset(S.union(*eyes), 0.0015)), ("visor", S.offset(visor, 0.004)), ("heartwood", lambda p: (HC[2] + 0.108) - p[:, 2] + 0 * p[:, 0]),
            ("moss", S.offset(S.union(moss_h, *leaves), 0.002)), ("bark_plate", S.offset(twig, 0.001))]
     o = C.build_part(C.Part("head", head, HC - 0.2, HC + 0.3, "bark", step=0.0026, regions=reg, tris=2400), mats)
-    parts.append((o, "rigid", ["head"], 1))
+    parts.append((o, "follow", None, 1))      # moves exactly like the trunk under it (no neck poke-through)
     # stone axe in the right fist (along socket_weapon +Y)
     sp = Hm.skeleton(b)
     sw = _bone(sp, "socket_weapon")
@@ -169,18 +169,19 @@ def clips(info):
                           upper=lambda f, p: heave(f, p, 22)))
     block = merge(stance, {"upper_arm.L": (70, -30, 0), "forearm.L": (95, 0, 0), "upper_arm.R": (20, 0, 10), "forearm.R": (50, 0, 0), "spine": (12, 4, 0), "head": (-10, -4, 0), "hips_loc": (0, 0, -0.1)})
     out.append(keyed("block", 30, [(0, block), (15, merge(block, {"hips_loc": (0, 0, -0.11)})), (30, block)], base=stance, loop=True, feet=wide))
-    wind = merge(stance, {"hips": (0, 30, 0), "spine": (2, 30, 0), "chest": (0, 14, 0), "upper_arm.R": (30, -30, 80), "forearm.R": (60, 0, 0), "hand.R": (0, 0, 30), "head": (-6, -30, 0)})
+    wind = merge(stance, {"hips": (0, 30, 0), "spine": (2, 30, 0), "chest": (0, 14, 0), "upper_arm.R": (45, 25, -50), "forearm.R": (70, 0, 0), "hand.R": (0, 0, 20), "head": (-6, -30, 0)})
     hit = merge(stance, {"hips": (0, -20, 0), "spine": (14, -30, 0), "chest": (6, -16, 0), "upper_arm.R": (75, 30, 20), "forearm.R": (10, 0, 0), "hand.R": (0, 0, -10), "head": (-8, 16, 0),
                          "hips_loc": (0, -0.04, -0.1)})
     out.append(keyed("attack", 34, [(0, stance), (10, wind), (13, wind), (17, hit), (23, merge(hit, {"spine": (16, -36, 0)})), (34, stance)], base=stance,
                      feet=static_feet(F, (0.06, -0.16, 0), (-0.05, 0.12, 0))))
-    over = merge(stance, {"spine": (-14, 6, 0), "chest": (-10, 0, 0), "head": (-14, 0, 0), "upper_arm.R": (165, -20, 20), "forearm.R": (40, 0, 0), "hand.R": (-30, 0, 0),
-                          "upper_arm.L": (150, 20, -20), "forearm.L": (50, 0, 0), "hips_loc": (0, 0.03, -0.02)})
+    over = merge(stance, {"spine": (-14, 6, 0), "chest": (-10, 0, 0), "head": (-14, 0, 0), "upper_arm.R": (140, -15, 26), "forearm.R": (45, 0, 0), "hand.R": (-30, 0, 0),
+                          "upper_arm.L": (128, 15, -26), "forearm.L": (50, 0, 0), "hips_loc": (0, 0.03, -0.02)})
     smash = merge(stance, {"spine": (38, 0, 0), "chest": (18, 0, 0), "neck": (-14, 0, 0), "head": (-14, 0, 0), "upper_arm.R": (70, 0, 10), "forearm.R": (0, 0, 0), "hand.R": (-30, 0, 0),
-                           "upper_arm.L": (40, 0, -30), "forearm.L": (40, 0, 0), "hips_loc": (0, -0.06, -0.24)})
-    out.append(keyed("heavy_attack", 60, [(0, stance), (16, over), (26, merge(over, {"spine": (-16, 6, 0)})), (29, smash), (42, smash), (60, stance)], base=stance,
+                           "upper_arm.L": (40, 0, 0), "forearm.L": (40, 0, 0), "hips_loc": (0, -0.06, -0.24)})
+    lift = merge(stance, {"upper_arm.R": (100, -10, 12), "forearm.R": (60, 0, 0), "upper_arm.L": (90, 10, -12), "forearm.L": (60, 0, 0), "spine": (-4, 6, 0)})
+    out.append(keyed("heavy_attack", 60, [(0, stance), (8, lift), (16, over), (26, merge(over, {"spine": (-16, 6, 0)})), (29, smash), (42, smash), (60, stance)], base=stance,
                      feet=static_feet(F, (0.07, -0.2, 0), (-0.06, 0.14, 0), 0, -10)))
-    stag = merge(stance, {"spine": (-18, -14, 10), "chest": (-10, 0, 0), "head": (-20, 20, 10), "upper_arm.R": (60, 0, 50), "upper_arm.L": (50, 0, -40), "forearm.L": (40, 0, 0),
+    stag = merge(stance, {"spine": (-18, -14, 10), "chest": (-10, 0, 0), "head": (-20, 20, 10), "upper_arm.R": (50, 0, -35), "upper_arm.L": (45, 0, 35), "forearm.L": (40, 0, 0),
                           "hips_loc": (0, 0.1, -0.05)})
     out.append(keyed("stagger", 40, [(0, stance), (4, stag), (12, merge(stag, {"spine": (-10, 10, -8), "hips_loc": (0, 0.12, -0.12)})), (24, merge(stance, {"spine": (20, 0, 0), "hips_loc": (0, 0.06, -0.15)})),
                                      (40, stance)], base=stance, feet=static_feet(F, (0.06, 0.02, 0), (-0.06, 0.18, 0))))

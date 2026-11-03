@@ -89,6 +89,8 @@ namespace Elderglen
         {
             var floorMat = Art.Mat("DungeonFloor");
             var wallMat = Art.Mat("DungeonWall");
+            var ceilMat = Art.Mat("DungeonCeiling");
+            if (!ceilMat) ceilMat = wallMat;
             string[] wallVariants = { "Dng_Wall_Plain", "Dng_Wall_Plain_B", "Dng_Wall_Roots", "Dng_Wall_Plain", "Dng_Wall_Roots" };
             foreach (var rm in rooms)
             {
@@ -100,15 +102,27 @@ namespace Elderglen
                     WorldUV(f);
                 }
                 // ceiling slab above, kit ceiling tiles below it
-                var c = Prim.Box(geo, new Vector3(rm.r.center.x, H + 0.6f, rm.r.center.y), new Vector3(rm.r.width + 1, 1f, rm.r.height + 1), wallMat, true, "ceiling_" + rm.id, 0.25f);
+                // its underside sits just below the wall caps (6.0) so no seam of light shows between them
+                var c = Prim.Box(geo, new Vector3(rm.r.center.x, H + 0.42f, rm.r.center.y), new Vector3(rm.r.width + 1.4f, 1f, rm.r.height + 1.4f), ceilMat, true, "ceiling_" + rm.id, 0.25f);
                 c.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.TwoSided;
+                WorldUV(c);
+                // stone ribs across the short span on the 4 m grid, resting on the wall caps
+                bool alongX = rm.r.width <= rm.r.height;
+                float span = alongX ? rm.r.width : rm.r.height, len = alongX ? rm.r.height : rm.r.width;
+                for (float k = 4; k < len - 0.5f; k += 4)
+                {
+                    Vector3 bp = alongX ? new Vector3(rm.r.center.x, H - 0.25f, rm.r.yMin + k) : new Vector3(rm.r.xMin + k, H - 0.25f, rm.r.center.y);
+                    Vector3 bs = alongX ? new Vector3(span + 0.4f, 0.5f, 0.55f) : new Vector3(0.55f, 0.5f, span + 0.4f);
+                    var rib = Prim.Box(geo, bp, bs, ceilMat, false, "rib_" + rm.id, 0.25f);
+                    rib.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    WorldUV(rib);
+                }
                 for (float x = rm.r.xMin; x + 3.99f <= rm.r.xMax; x += 4)
                     for (float z = rm.r.yMin; z + 3.99f <= rm.r.yMax; z += 4)
                     {
                         var tile = R(x, z, x + 4, z + 4);
                         bool inHole = false; foreach (var h in holes) if (h.Overlaps(tile)) inHole = true;
                         if (!inHole && kit) Prim.Place("Dng_Floor_Stone", geo, new Vector3(x + 2, 0, z + 2), 90f * (Mathf.Abs((int)(x + z)) % 4), 1f, false, Surface.Stone);
-                        if (kit && (int)(Kit.Hash(new Vector3(x, 0, z)) * 10) % 3 == 0) Prim.Place("Dng_Ceiling", geo, new Vector3(x + 2, H, z + 2), 0, 1f, false, Surface.Stone);
                     }
                 // walls on each side, facing into the room
                 Side(rm, new Vector2(rm.r.xMin, rm.r.yMin), new Vector2(rm.r.xMax, rm.r.yMin), Vector3.forward, wallVariants, wallMat);
@@ -123,7 +137,8 @@ namespace Elderglen
             foreach (var h in holes)
             {
                 bool chasm = h.center.x > 0;
-                float depth = chasm ? 8f : -ArenaY - 2f;
+                // the shaft's walls stop above the lair's web dome (it starts ~14 m below); below is darkness
+                float depth = chasm ? 8f : 5.5f;
                 float midY = -depth / 2f;
                 Prim.Box(geo, new Vector3(h.center.x, midY, h.yMin - 0.3f), new Vector3(h.width + 1.2f, depth, 0.6f), wallMat, true);
                 Prim.Box(geo, new Vector3(h.center.x, midY, h.yMax + 0.3f), new Vector3(h.width + 1.2f, depth, 0.6f), wallMat, true);
@@ -138,7 +153,7 @@ namespace Elderglen
                     pit.AddComponent<Hazard>().pit = true;
                 }
             }
-            // the great root column in R1 and hanging roots
+            // the great root column in R1
             Kit.Prop(geo, "RootColumn", new Vector3(0, 0, 18), 0, 1.2f, true, Surface.Wood, t =>
             {
                 var g = new GameObject("column"); g.transform.SetParent(t, false);
@@ -148,12 +163,7 @@ namespace Elderglen
             foreach (var rm in rooms)
             {
                 if (rm.r.width < 10) continue;
-                for (int i = 0; i < 2; i++)
-                {
-                    var p = new Vector3(rm.r.xMin + 2 + Kit.Hash(new Vector3(rm.r.x + i, 0, rm.r.y)) * (rm.r.width - 4), H, rm.r.yMin + 2 + Kit.Hash(new Vector3(rm.r.y, 0, rm.r.x + i)) * (rm.r.height - 4));
-                    Kit.Prop(geo, "HangingRoots", p, i * 70, 1f, false, Surface.Wood, t =>
-                        Prim.Mesh(t, new MeshBuilder().Cylinder(new Vector3(0, -2.5f, 0), 0.04f, 2.5f, 5, 0.12f).Cylinder(new Vector3(0.3f, -1.8f, 0.2f), 0.03f, 1.8f, 5, 0.1f), Art.Mat("Roots"), "roots"));
-                }
+                // (no hanging root cards: against the dark ceiling they read as black scribbles)
                 // wall torches on the long sides
                 if (rm.r.width >= 12 && kit)
                 {
@@ -294,6 +304,12 @@ namespace Elderglen
                     w.AddComponent<SurfaceTag>().surface = Surface.Stone;
                 }
             }
+            // the lair's doorway (+Z) leads nowhere in this slice: seal it with the great door and stone behind
+            if (arena)
+            {
+                Prim.Place("Dng_Door_Boss", geo, ArenaC + new Vector3(0, 0, 12.45f), 180, 1f, true, Surface.Stone);
+                Prim.Box(geo, ArenaC + new Vector3(0, 2.1f, 13.3f), new Vector3(7.4f, 4.4f, 0.6f), Art.Mat("DungeonWall"), true, "arena_door_back");
+            }
             // a guaranteed floor collider under the arena
             var safety = new GameObject("ArenaFloorSafety"); safety.transform.SetParent(geo, false);
             safety.transform.position = ArenaC + Vector3.down * 0.5f;
@@ -301,8 +317,10 @@ namespace Elderglen
             safety.AddComponent<SurfaceTag>().surface = Surface.Stone;
             for (int i = 0; i < 6; i++)
             {
-                float a = i * 60 * Mathf.Deg2Rad;
-                Torch.Create(geo, ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR - 1.8f), true);
+                // offset from the axes (where the drop and the fight put the camera) and in from the wall,
+                // so a brazier never ends up right in front of the lens
+                float a = (i * 60 + 30) * Mathf.Deg2Rad;
+                Torch.Create(geo, ArenaC + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (ArenaR - 3.4f), true);
             }
             Kit.Shaft(geo, new Vector3(-34, ArenaY + 14, 20), Vector3.down, 14f, 5f, new Color(0.6f, 0.8f, 0.6f, 0.22f));
         }

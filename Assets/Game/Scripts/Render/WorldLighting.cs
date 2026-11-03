@@ -121,6 +121,9 @@ namespace Elderglen
             if (Mood.fixedTime >= 0 && Game.Save != null) Game.Save.timeOfDay = Mood.fixedTime;
             PostFX.Instance?.ApplyMood(Mood);
             Apply(true);
+            // indoors the reflections must not be of a bright sky (it glows on wet stone at grazing angles)
+            probe.clearFlags = Mood.outdoor ? ReflectionProbeClearFlags.Skybox : ReflectionProbeClearFlags.SolidColor;
+            probe.backgroundColor = Mood.indoorFog * 1.4f;
             probe.RenderProbe();
         }
 

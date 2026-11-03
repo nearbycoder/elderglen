@@ -23,11 +23,12 @@ class Spider:
         self.body_r = V3(0.075, 0.09, 0.06) * span / 0.45
         k = span / 0.45
         self.k = k
-        self.abd_c = self.body_c + V3(0, 0.15, 0.03) * k
+        # abdomen sits behind the rear legs (narrow waist), so the rear femurs never pass through it
+        self.abd_c = self.body_c + V3(0, 0.18 + 0.06 * (abdomen - 1.0), 0.03) * k
         self.abd_r = V3(0.09, 0.12, 0.085) * k * abdomen
         self.thick = thick
         self.legs = {}
-        for i, ang in enumerate((-55, -18, 18, 55)):     # degrees from +X, front legs towards -Y
+        for i, ang in enumerate((-55, -18, 19, 50)):     # degrees from +X, front legs towards -Y
             a = math.radians(ang)
             d = V3(math.cos(a), math.sin(a), 0)
             hip = self.body_c + V3(self.body_r[0] * 0.75 * d[0], self.body_r[1] * 0.8 * d[1], -0.005 * k)
@@ -166,16 +167,25 @@ def spider_clips(sp, pre="", big=False):
                     ik=gait_ik(sp, 40, 0, 0)))
     # die: legs curl inward, body drops and rolls onto its back slightly
     def die_ik(f, pose, L=36 if not big else 60):
+        import rig_humanoid as RH
         t = min(1, max(0, (f - 6) / (L * 0.5)))
+        # curled targets ride with the (rolling, dropping) body so legs stay in their own sectors
+        arm = RH.ARM
+        rel = arm.pose.bones["body"].matrix @ arm.data.bones["body"].matrix_local.inverted()
         out = []
         for i in range(1, 5):
             for side in ("L", "R"):
                 hip, knee, foot, tip = sp.legs[i]
                 sx = 1 if side == "L" else -1
                 fpos = foot * V3(sx, 1, 1)
-                curl = hip * V3(sx, 1, 1) * 0.6 + fpos * 0.4 + V3(0, 0, 0.12 * k)
-                tgt = fpos * (1 - t) + curl * t
-                out.append((f"leg{i}_1.{side}", f"leg{i}_2.{side}", Vector(tgt), Vector((sx * 0.3, 0, 1))))
+                hp = hip * V3(sx, 1, 1)
+                d = (fpos - hp) * V3(1, 1, 0)
+                d = d / max(np.linalg.norm(d), 1e-9)
+                curl = hp + d * 0.14 * k + V3(0, 0, -0.025 * k)     # splayed flat on the ground, radially
+                cw = np.array(rel @ Vector(curl))
+                tgt = fpos * (1 - t) + cw * t
+                up = rel.to_3x3() @ Vector((sx * 0.3, 0, 1))
+                out.append((f"leg{i}_1.{side}", f"leg{i}_2.{side}", Vector(tgt), up))
         return out
     Ld = 36 if not big else 60
     dead = merge(rest, {"body": (20, 0, 8), "abdomen": (14, 0, 0), "body@loc": (0, 0, -sp.body_c[2] * 0.6), "fang.L": (-10, 0, 0)})

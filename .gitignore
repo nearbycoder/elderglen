@@ -33,3 +33,4 @@ Assets/Game/Resources/BuildInfo.txt
 Assets/Game/Resources/BuildInfo.txt.meta
 Tools/audio/soundfonts/*.sf2
 Tools/audio/soundfonts/*.sf3
+/.utmp/

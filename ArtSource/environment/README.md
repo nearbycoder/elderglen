@@ -20,6 +20,11 @@ blender -b -P ArtSource/environment/build_ui_renders.py -- [icons] [logo]
 blender -b -P ArtSource/environment/verify_fbx.py                    # re-import every FBX, check the contract -> _logs/verify.md
 blender -b -P ArtSource/environment/dioramas.py -- [village dungeon warden field]
 python3 ArtSource/environment/write_progress.py                      # docs/progress/environment.md
+
+# QA on the exported FBX (polish pass)
+blender -b -P ArtSource/environment/audit_views.py -- [Category|AssetId ...]   # 6-angle sheets -> _renders/environment/_audit/
+blender -b -P ArtSource/environment/lint_geometry.py -- [Category|AssetId ...] # inverted / floating / z-fight / grid limits -> _logs/lint.md
+blender -b -P ArtSource/environment/closeups.py -- Cat/Id name:x,y,z:tx,ty,tz[:fov] ...  # close-up shots
 ```
 
 EEVEE needs a display (`DISPLAY=:0`). Village props live in `build_village_props.py`, and
@@ -51,5 +56,5 @@ EEVEE needs a display (`DISPLAY=:0`). Village props live in `build_village_props
 1. Write a builder function in the right `build_<cat>.py` (use `C.Builder`, `A.*`, `P.*` helpers) that
    ends with `C.finish_asset([obj, colliders...], CAT, asset_id, notes=...)`.
 2. Register it in `ASSETS`. Any new material goes in `env_materials.MATERIALS`.
-3. Run the category, look at `ArtSource/_renders/environment/<Cat>/<Id>.png`, then run `verify_fbx.py`
-   and `write_progress.py`.
+3. Run the category, look at `ArtSource/_renders/environment/<Cat>/<Id>.png` and its `audit_views.py` sheet (front,
+   back, top, below), run `lint_geometry.py -- <Id>`, then `verify_fbx.py` and `write_progress.py`.

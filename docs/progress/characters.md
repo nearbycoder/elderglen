@@ -4,7 +4,7 @@ Owner: characters (character art and animation). Generators live in `ArtSource/c
 (see `ArtSource/characters/README.md` for how to regenerate everything; `sh ArtSource/characters/build_all.sh`
 rebuilds all of it).
 
-## Status: every asset in DESIGN 1 and 3.3 is exported and verified (first full pass plus one polish pass)
+## Status: every asset in DESIGN 1 and 3.3 is exported and verified (full pass, polish pass, and a clipping/polish pass on 2026-11-03)
 
 | Asset | File (`Assets/Game/Art/Characters/`) | Tris | Materials | Actions |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ rebuilds all of it).
 | Barkknight | `Barkknight.fbx` | 15.3k | `M_Barkknight`, `M_Barkknight_Glow` | idle, move, attack, hurt, die, block, heavy_attack, stagger |
 | Gorrath (boss) | `Gorrath.fbx` | 27.2k | `M_Gorrath`, `M_Gorrath_Glow` | idle, move, attack, hurt, die, ceiling_idle, drop, stunned, roar, summon |
 
-Props (`Characters/Props/`, static, one material `M_<Id>` each): `Wayblade` (2.6k), `Sheath` (1.8k),
+Props (`Characters/Props/`, static, one material `M_<Id>` each): `Wayblade` (2.6k), `Sheath` (2.4k),
 `BarkShield` (3k), `SeedSling` (2k), `ReedPipe` (2k), `EmberBranch` (1.5k, empty `socket_light` at
 the burning tip), `PracticeSword` (1.5k), `YsoldeStaff` (3k, plus `M_YsoldeStaff_Glow` on the seed-pod
 and an empty `socket_light`), `BramAxe` (2.2k), `FenWings` (four objects `wing_FL/FR/BL/BR`, 48 tris
@@ -35,6 +35,126 @@ Textures (`Assets/Game/Art/Textures/characters/`): `T_<Id>_albedo.png`, `T_<Id>_
 humanoids, Barkknight and Gorrath 2048; other enemies 1024 or 512; props 512 or 1024 (props have no
 normal map). Manifest: `ArtSource/materials/characters.json` (31 materials). Regenerate it with
 `python3 ArtSource/characters/write_manifest.py`.
+
+## 2026-11-03 clipping and polish pass: what changed (read this first)
+
+### Sword on the back: new `socket_sheath`, new Sheath pivot, `socket_back` moved
+
+Every humanoid now has **one new bone, `socket_sheath`** (child of `chest`). No other contract names
+changed.
+
+- **`Props/Sheath.fbx` was rebuilt with a new pivot.**
+  - The pivot is now the **sheathed Wayblade's grip**: parent the `Wayblade` under the `Sheath` with an
+    identity transform and the blade sits exactly inside the scabbard. Only the guard, grip and pommel
+    stick out of the mouth.
+  - Scabbard extents (Unity local axes): the mouth/throat top is at **+Y 0.082** (just under the
+    guard), and it runs along **+Y to the chape at +Y 0.70**. The leaf emblem faces local −Z.
+  - `prop_fit.py` checks the fit: the only crossing triangles are the guard seating on the throat and
+    the blade passing the (hidden) floor of the mouth slot. The Wayblade's tip fin was fixed too.
+- **`socket_sheath` on Wren: parent the `Sheath` under it with identity.**
+  - It hangs diagonally across the back, mouth and hilt up behind the **right** shoulder, tip down
+    toward the **left** hip, standing just off the mantle and hood.
+  - Bone +Y runs along the scabbard toward the tip; bone +Z points backwards (the scabbard's face).
+  - It exists on every humanoid. NPCs don't use it.
+- **`socket_back` on Wren is now the Bark Shield's mount: parent `BarkShield` under it with identity.**
+  - It lies flat on the back over the sheath: +Y up, +Z backwards (the shield face).
+  - **Remove the old offsets in `PlayerVisual.Attach`**: shield `(0,-0.06,0.06)`, and the world-space
+    LookRotation for the sheath. Both props now go in with identity transforms.
+  - On every other humanoid `socket_back` is a sword-on-the-back mount, placed and oriented like
+    `socket_sheath`. Kit's `PracticeSword` under `socket_back` with identity now hangs hilt-up behind
+    his right shoulder, clear of his body in all his clips (+36–64 mm).
+- **`socket_shield` moved toward the wrist and further off the forearm.**
+  - It is now 80% of the way down the forearm and 5.5 cm out (it was 55% and 3.5 cm out).
+  - The shield is held near the hand, and its dished rim no longer cuts into the sleeve and mantle
+    when the elbow bends.
+  - Orientation is unchanged: +Y toward the wrist, +Z the face normal.
+- **Swapping the sword between sheath and hand**:
+  - In `draw`, the right hand is on the hilt (inside `socket_sheath`, solved by IK every frame) at
+    **frames 4–6**. Re-parent the Wayblade from the Sheath to `socket_weapon` there.
+  - In `sheathe`, the blade is home at **frames 11–14**. Re-parent it back to the Sheath there.
+- Proof renders in `ArtSource/_renders/characters/`:
+  - `Wren_turn.png`: sheathed sword and shield on the back, at 0/40/90/180°.
+  - `sheath_fit.png`: front, side, and cut-away of the scabbard.
+
+### Clipping audit and fixes
+
+New tooling (see `ArtSource/characters/README.md`):
+
+- `anim_audit.py`/`audit_par.py` check every frame of every action with the props each clip carries.
+  For each contact they report the penetration depth in mm.
+- `pose_probe.py` reports prop clearance for a single pose.
+
+Results are below. Scores are the sum over all clips of the worst depth (mm) per contact group. Most of
+what remains is garment layers touching (mantle over tunic, belt over tunic) by a few mm.
+
+| | first audit of this pass | final exports |
+|---|---|---|
+| Wren, all 44 clips (props: sword+shield in hand when drawn, sheathed/back otherwise) | 32.6k (already with the new skinning) | 22.5k |
+| Wren, worst prop contact | sword −150 mm through head/hair (slash follow-through); shield −70 to −100 mm into the mantle in every guard stance; sword −60 to −130 mm through the hip in `spin_charge` | sword ≥ +30 mm in every attack key; shield ≤ 25 mm rim contact with its own arm's mantle; sheathed sword and back shield clear in all clips |
+| Pell / Tamsin | 3.5k / 3.7k | 0.39k / 0.38k |
+| Ysolde / Kit / Bram / Lia | arms in hips/thighs, robe/feet, axe arm into chest | 0.72k / 0.61k / 0.67k / 0.52k |
+| Gorrath | legs through the abdomen in every clip (the rear knees were *inside* the abdomen at rest) | only leg roots turning in their sockets |
+| Barkknight | arms through the torso/head in attack, heavy_attack, stagger (1.5k) | 0.83k, mostly the head/trunk seam |
+
+What changed:
+
+- **Skinning** (`pipeline.compute_weights`):
+  - `follow` mode: mantle, shawl, vest, belts, bracer, Pell's strap and Barkknight's head copy the
+    weights of the body under them, so they move with the body.
+  - New `skirt` weights: each half of a skirt or robe follows its own thigh, up to 80% at the hem, and
+    long robes also follow the shin below the knee. Wren's tunic, Ysolde's robe and Lia's and Tamsin's
+    dresses no longer let the legs punch through, so the robe-walk stride limit was removed.
+  - `spider_body` gives Gorrath and Thornling a sharp body/abdomen split at the waist.
+- **Hero clips**:
+  - New guard and block arm poses, found by sweeping for clearance.
+  - The shield arm stays in guard during attacks.
+  - The blade is turned out, clear of the legs, in walk/run/jump/land/roll/backflip/hurt.
+  - New `spin_charge` hold.
+  - `wave` was re-solved; the hand no longer crosses the face.
+  - Ladder hands now grip overhead.
+  - `die` falls forward onto the front, so the shield and sheath stay on top.
+  - `knockback` sits down.
+  - Recoils lean from the hips, so the scabbard tip no longer swings into the tunic.
+  - The roll ball is higher.
+  - `draw`/`sheathe` use the hilt IK described above.
+- **NPC clips**:
+  - Arm abduction scales with body bulk (`arm_out`).
+  - `idle_2` clasps the hands behind the back with IK; NPCs holding a prop do it one-handed.
+  - Bram holds the haft with both hands in `chop` (left hand by IK); his axe arm is wider and his
+    overhead pose clears his head.
+- **Enemies**:
+  - Gorrath and Thornling: abdomen moved behind the rear legs, rear legs angled out, and `die` curls
+    each leg flat in its own sector.
+  - Barkknight: the attack wind-up, overhead and stagger arms now swing outward rather than across
+    his body.
+
+### Faces (Wren and the six NPCs)
+
+- **Eyelids**: no baked socket shadow. Lid faces get AO lifted in UV space (`bake_character(lift_faces=…)`).
+- **Eyes**: set ~7 mm deeper into the sockets, with thinner lids and slightly lower upper lids. They no
+  longer look like goggles.
+- **Brows**: new arched, tapered strokes projected onto the skin; they had been buried under it.
+  Wren's fringe is shortened so they show.
+- **Colour**: painted lip colour, a little warmth on the upper lids, darker nostrils.
+- **`mouth_open`** is now a hinged jaw rotation, so there are no cheek creases.
+- Close-ups: `faces_all.png` (all seven, each in rest / blink / mouth_open / smile) and `<Id>_face.png`.
+
+### Textures and UVs
+
+- Islands are packed with fixed 4 px margins at the atlas size. Blender's default scaled margins had
+  been wasting half the atlas.
+- Every (uv group, region) is projected separately. A region border is always a seam, so a pocket of
+  another region can't fold over its neighbour in UV. This was Kit's dark chin blotch: the mouth slit
+  baked onto the chin. No colour bleeds across region borders.
+- A majority filter removes one-face region specks (Pell's and Kit's knees are clean).
+- Atlas coverage (`uv_stats.py`), old → new:
+  - Wren 33 → ~49%
+  - Gorrath 30 → ~40%
+  - Barkknight 23 → ~41%
+  - Snapvine 61 → ~46%
+  - Podspitter/Duskwing ~45%
+  - NPCs ~52–55% (about the same)
+- UV overlap is now under 0.1% of texels.
 
 ## Notes for the Unity integrator (important)
 
@@ -74,14 +194,17 @@ normal map). Manifest: `ArtSource/materials/characters.json` (31 materials). Reg
 7. **Sockets are bones** (humanoids):
    - `socket_weapon`: child of `hand.R`, +Y along the blade, out of the fist's thumb side.
    - `socket_shield`: child of `forearm.L`, +Y towards the wrist, +Z outward (the shield face normal).
-   - `socket_back`: child of `chest`, on the upper back, +Y diagonally up towards the right shoulder,
-     +Z backwards.
+   - `socket_back`: child of `chest`. On Wren it is the Bark Shield's back mount (+Y up, +Z backwards);
+     on the other humanoids a sword-on-the-back mount like `socket_sheath`.
+   - `socket_sheath` (new): child of `chest`, the sheathed sword's grip behind the right shoulder,
+     +Y along the scabbard down to the left hip, +Z backwards. Parent `Sheath` (and a sheathed
+     `Wayblade` under it) with identity.
    - `socket_head_top`.
 8. **Props**: the grip is at the origin, the blade/handle runs along Blender +Z (Unity +Y), and the
    front/face points along Blender −Y (Unity +Z). With *Bake Axis Conversion* on, parenting a prop under
    a socket with an identity local transform gives the intended grip. The Blender previews use
    `bone_matrix @ Rx(-90°)`, which is the same thing.
-   - Sheath: pivot at its middle, opening towards +Z (fits `socket_back`).
+   - Sheath: pivot at the sheathed Wayblade's grip, mouth at +Y 0.082, chape at +Y 0.70 (fits `socket_sheath`).
    - BarkShield: pivot at the handle on its back, so it fits `socket_shield` directly.
    - Barkknight's axe and shield are part of its mesh.
    - NPC prop usage: Ysolde holds `YsoldeStaff` in `socket_weapon` in all her clips. Bram rests
@@ -92,6 +215,32 @@ normal map). Manifest: `ArtSource/materials/characters.json` (31 materials). Reg
    orientations and rolls, so any humanoid clip can be retargeted by name.
 
 ## Verification done
+
+2026-11-03:
+
+- `verify_all.sh` passes for all 14 characters. The humanoid bone check now includes `socket_sheath`.
+- Full clip audits ran on the final exports (`audit_par.py`, every frame of every clip, with props).
+  Totals:
+  - Wren 22.5k over 44 clips, all residual cloth-layer contacts.
+  - Ysolde 0.72k, Tamsin 0.38k, Pell 0.39k, Kit 0.61k, Bram 0.67k, Lia 0.52k.
+  - Snapvine 0.41k, Podspitter 0.33k, Duskwing 0.61k, Twigling 0.70k, Thornling 0.99k,
+    Barkknight 0.83k.
+  - Gorrath 87k. Her search radius scales with her 10 m size; all of it is leg roots in their sockets.
+- Prop clearances with `pose_probe.py`:
+  - Wren's sword is +30–40 mm in every attack key.
+  - Ysolde's staff +37 mm, Bram's axe +23 mm, Kit's back sword +36–64 mm.
+- `uv_stats.py`:
+  - Coverage: Wren 46%, NPCs 49–53%, Gorrath 49%, Barkknight 46%, Duskwing 44%, Podspitter 42%,
+    Snapvine 35%, Twigling 25%, Thornling 21%.
+  - Overlapping texels ≤ 0.1%, except Twigling at 0.25%.
+- Renders:
+  - `Wren_turn.png`: sheathed sword and shield on the back.
+  - `sheath_fit.png`.
+  - `faces_all.png`: seven faces × rest/blink/mouth_open/smile.
+  - `<Id>_anim*.png`: every clip with the props it carries.
+  - `Pell_knees.png`, `Kit_knees.png`, `Kit_mouth.png`: no specks.
+
+Earlier:
 
 - `sh ArtSource/characters/verify_all.sh` re-imports every character FBX into an empty Blender scene:
   - all 14 report OK;
@@ -115,6 +264,37 @@ normal map). Manifest: `ArtSource/materials/characters.json` (31 materials). Reg
   - `props_all.png`.
 
 ## Known issues / todo (next polish passes)
+
+After the 2026-11-03 pass:
+
+- **Integrator, required**: in `PlayerVisual.Attach`, use `socket_sheath` for the Sheath with an identity
+  transform, keep the Wayblade under the Sheath with identity, and put the BarkShield under
+  `socket_back` with identity. Drop the old position/rotation offsets. Swap the sword between sheath
+  and hand at `draw` frames 4–6 and `sheathe` frames 11–14.
+- **Hero contacts remaining** (all ≤ 35 mm and on cloth layers):
+  - The shield rim touches its own arm's mantle puff in `shield_hold`/`shield_hit`, up to ~25 mm.
+  - The shield's bottom rim touches the belt for a few frames of `shield_walk`, ~35 mm.
+  - The pommel brushes the skirt at the extremes of the walk arm swing with the sword drawn, ≤ 10 mm.
+  - Mantle, belt and tunic layers touch each other by a few cm in deep poses (kneel, roll, die).
+    They move together, so this hardly shows.
+- **Enemies**:
+  - Gorrath's and Thornling's leg roots turn inside their body sockets. This is the expected joint
+    behaviour; the audit counts it.
+  - Snapvine's jaw and pod layers, Duskwing's wing membranes, and Podspitter's leaves overlap by a
+    few mm.
+  - Barkknight's head/trunk seam and one 3-frame arm/chest contact at the start of `heavy_attack`.
+- **NPCs**: Ysolde's and Lia's robe/dress hems still meet the shin in mid-stride for a frame or two
+  (≤ 40 mm, inside the hem). The arm-on-skirt contacts are ≤ 20 mm.
+- **UVs**: Twigling and Thornling are only ~21–25% covered. They are made of twig-thin pieces that
+  smart-project shatters into hundreds of slivers. They need hand-placed seams or a tube unwrap to do
+  better. Small atlases and noise-pattern bark make it hard to see.
+- **Animation**: `swim` and the climbing clips are still simple (the ladder hands now grip overhead).
+  There are still no secondary bones for hair, the mantle or the braid.
+- Faces: better close up, but still stylised and smooth (no wrinkle or pore normal detail).
+- NPC tri counts are 19.5–21.7k, slightly over the 10–20k guideline.
+- Enemies use `lit` shader entries; switch them to `character` if you want rim light.
+
+### Older notes (before 2026-11-03), kept for history
 
 - NPC tri counts are 19.5–21.7k, just above the 10–20k guideline (eyes and lids alone are about 2.6k).
 - Animation is serviceable, not final:

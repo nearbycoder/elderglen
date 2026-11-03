@@ -44,7 +44,7 @@ namespace Elderglen
                     var pg = Art.Spawn(prop, sock);
                     if (pg)
                     {
-                        pg.transform.localPosition = Vector3.zero; pg.transform.localRotation = Quaternion.identity;
+                        pg.transform.localPosition = Vector3.zero;   // keep the import rotation: it carries the prop's axis conversion
                         foreach (var c in pg.GetComponentsInChildren<Collider>()) Destroy(c);
                         if (id == "Ysolde")
                         {

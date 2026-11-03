@@ -34,7 +34,7 @@ def place(cat, aid, loc=(0, 0, 0), rot_z=0.0, scale=1.0, lod1=False):
             if o.type == "MESH":
                 for s in o.material_slots:
                     if s.material:
-                        nm = s.material.name.split(".")[0]
+                        nm = s.material.name.split(".")[0].replace("_imp_", "")   # shared materials were renamed already
                         if nm in EM.MATERIALS:
                             if not s.material.name.startswith("_imp"):
                                 s.material.name = "_imp_" + nm
@@ -264,6 +264,41 @@ def dungeon():
     C.render(os.path.join(OUT, "dungeon_room.png"))
 
 
+def dungeon_ceiling():
+    """Ceiling tiles laid edge to edge over a closed 12 x 12 m room (walls on all sides, back to back
+    with a neighbouring room's walls on the east line), seen from inside and from above."""
+    scene_base(sun=(70, 0, 20), sun_e=0.0, sky=0.03, fog=0.01)
+    for i in (-4, 0, 4):
+        for j in (-4, 0, 4):
+            place("Dungeon", "Dng_Floor_Stone", (i, j, 0))
+            place("Dungeon", "Dng_Ceiling", (i, j, 6.0), (0.0 if (i + j) % 8 else math.pi / 2) * 0)
+    for x in (-4, 0, 4):
+        place("Dungeon", "Dng_Wall_Roots" if x == 4 else "Dng_Wall_Plain", (x, 6, 0), 0.0)
+        place("Dungeon", "Dng_Wall_Plain_B" if x else "Dng_Wall_Door", (x, -6, 0), math.pi)
+    for y in (-4, 0, 4):
+        place("Dungeon", "Dng_Wall_Vines" if y == 0 else "Dng_Wall_Roots", (6, y, 0), -math.pi / 2)
+        place("Dungeon", "Dng_Wall_Plain", (6, y, 0), math.pi / 2)        # neighbour room's wall, back to back
+        place("Dungeon", "Dng_Wall_Cracked" if y == 0 else "Dng_Wall_Roots", (-6, y, 0), math.pi / 2)
+    for x in (-6, 6):
+        for y in (-6, 6):
+            place("Dungeon", "Dng_Corner_Pillar", (x, y, 0))
+    for (x, y, r) in ((-5.95, -2.0, math.pi / 2), (-5.95, 2.0, math.pi / 2), (5.95, -2.0, -math.pi / 2), (-2.0, 5.95, 0.0)):
+        place("Dungeon", "Dng_Torch_Wall", (x, y, 2.2), r)
+        out = Matrix.Rotation(r, 3, "Z") @ V((0, -1, 0))
+        point_light(V((x, y, 2.95)) + out * 0.4, 220)
+    point_light((0, 0, 3.0), 400, (0.7, 0.75, 0.9), 3.0)
+    camera((-3.5, -4.5, 1.6), (1.5, 2.5, 5.6), 70)
+    C.render(os.path.join(OUT, "dungeon_ceiling_inside.png"))
+    for o in bpy.data.objects:
+        if o.name.startswith("Dng_Ceiling"):
+            o.hide_render = True
+    sun = bpy.data.objects.get("PreviewSun")
+    if sun:
+        sun.data.energy = 3.0
+    camera((-9, -12, 16), (1, 1, 5), 55)
+    C.render(os.path.join(OUT, "dungeon_wall_tops.png"))
+
+
 def warden():
     scene_base(sun=(50, 0, -40), sun_e=3.6, sky=0.9, fog=0.012)
     ground(160, "M_TerrainForestFloor")
@@ -321,7 +356,7 @@ def field():
 
 
 if __name__ == "__main__":
-    a = C.args() or ["village", "dungeon", "warden", "field"]
+    a = C.args() or ["village", "dungeon", "dungeon_ceiling", "warden", "field"]
     for k in a:
         print("==>", k, flush=True)
         globals()[k]()

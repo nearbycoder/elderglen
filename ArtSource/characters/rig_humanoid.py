@@ -17,6 +17,7 @@ import char_render as R
 
 FPS = 30
 CENTER = ("hips", "spine", "chest", "neck", "head")
+ARM = None      # the armature being baked (clip callbacks may read posed bones, e.g. a prop socket)
 
 
 def mirror_val(v):
@@ -123,10 +124,11 @@ class Clip:
     layers). `feet(f)` -> {"L": (ankle_pos, pitch_deg), "R": ...} world IK targets.
     `hands(f)` -> {"L": pos or (pos, pole), ...}."""
 
-    def __init__(self, name, length, keys, loop=False, fn=None, feet=None, hands=None, base=None, ik=None):
+    def __init__(self, name, length, keys, loop=False, fn=None, feet=None, hands=None, base=None, ik=None, grab=None):
         self.name, self.length, self.loop = name, length, loop
         self.keys = sorted(keys, key=lambda k: k[0])
         self.fn, self.feet, self.hands, self.ik = fn, feet, hands, ik
+        self.grab = grab      # f -> (side, socket bone, weight): the hand's socket_weapon meets that socket
         self.base = base or {}
 
     def sample(self, f):
@@ -267,6 +269,28 @@ def solve_chain(arm, upper, lower, target, pole, end=None, end_matrix=None):
         bpy.context.view_layer.update()
 
 
+def grab_socket(arm, side, target, w, pole=None):
+    """Move the hand so that its weapon socket coincides with `target` (e.g. the sword's hilt in
+    socket_sheath): arm IK to the matching wrist position, then the hand's world rotation; `w` blends
+    from the FK pose (0) to the full grab (1)."""
+    pbs = arm.pose.bones
+    hand = pbs[f"hand.{side}"]
+    sock = "socket_weapon" if side == "R" else "socket_shield"
+    # rest relation hand -> socket (constant)
+    rel = arm.data.bones[hand.name].matrix_local.inverted() @ arm.data.bones[sock].matrix_local
+    want_hand = pbs[target].matrix @ rel.inverted()
+    fk_hand = hand.matrix.copy()
+    q = fk_hand.to_quaternion().slerp(want_hand.to_quaternion(), w)
+    wrist = fk_hand.translation.lerp(want_hand.translation, w)
+    sx = 1 if side == "L" else -1
+    solve_arm(arm, side, wrist, pole or (sx * 0.6, -0.4, -0.6))
+    bpy.context.view_layer.update()
+    m = q.to_matrix().to_4x4()
+    m.translation = pbs[f"hand.{side}"].matrix.translation
+    pbs[f"hand.{side}"].matrix = m
+    bpy.context.view_layer.update()
+
+
 def solve_arm(arm, side, wrist, pole=None):
     ua, fa = f"upper_arm.{side}", f"forearm.{side}"
     sx = 1 if side == "L" else -1
@@ -292,6 +316,8 @@ def solve_arm(arm, side, wrist, pole=None):
 # ----------------------------------------------------------------------------- baking actions
 
 def bake_clip(arm, clip):
+    global ARM
+    ARM = arm
     act = bpy.data.actions.new(clip.name)
     act.use_fake_user = True
     if arm.animation_data is None:
@@ -322,6 +348,10 @@ def bake_clip(arm, clip):
                     solve_arm(arm, side, tgt[0], tgt[1])
                 else:
                     solve_arm(arm, side, tgt)
+        if clip.grab:
+            g = clip.grab(ff)
+            if g and g[2] > 1e-3:
+                grab_socket(arm, *g)
         if clip.ik:
             for spec in clip.ik(ff, pose):
                 solve_chain(arm, *spec)

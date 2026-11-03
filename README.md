@@ -129,7 +129,9 @@ without a display (`shots-offscreen`).
 | Look around | `Tools/unity.sh shots-offscreen -egTour title,village,field,grove,dungeon,combat,menu` | Screenshots of every area, day/night, combat and menus into `Screenshots/shots/` (add `-egTouch -egQuality 1` for the phone layout) |
 | Combat | `Tools/unity.sh shots-offscreen -egTour combattest` | Locks on to and defeats each field and dungeon enemy with the real sword, and reflects a Podspitter's seed with the shield (5 checks) |
 | Characters | `... -egTour portraits` | Close-ups of Wren and every villager, and the sword combo frame by frame |
-| Trailer | `Tools/make-trailer.sh` | Records `docs/media/trailer.mp4` |
+| Trailer | `Tools/make-trailer.sh` | Records `docs/media/trailer.mp4`; logs any frame whose camera sits inside geometry (`trailer-clip` in `Logs/shots.log`) |
+| Trailer paths only | `... -egTour trailer,trailercheck` | Runs the trailer's camera paths and reports clipping without writing frames |
+| Geometry probe | `... -egTour probe` | Fixed views of dungeon rooms, the boss arena, the river, grass, the new kit pieces and the Warden, with a raycast log of what each view sees |
 | Performance | `... -egTour perf -egQuality 0..3` | Average frame rate while running through the field |
 
 ## Project layout

@@ -48,7 +48,7 @@ the export logs.
 | Set | Path | Notes |
 |---|---|---|
 | Terrain layers (7) | `Assets/Game/Art/Textures/terrain/T_Terrain{Grass,FieldFlowers,ForestFloor,DirtPath,Cobble,Rock,RiverbedSand}_{albedo,normal,mask}.png` | 1024^2, seamless. TerrainLayer tileSize: Grass/FieldFlowers/ForestFloor/DirtPath/Cobble **3 m**, Rock **6 m**, RiverbedSand **2.5 m**. The mask B channel holds height, useful for height-blended terrain layers. |
-| Surfaces (20) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment}_*` | 1024^2, seamless (EndGrain is a single disc). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
+| Surfaces (21) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkAncient,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment}_*` | 1024^2, seamless (EndGrain is a single disc), except **BarkAncient and StoneCarved at 2048^2** (seen close up: giant trees / stump houses / Stump_Island, and the Warden + all worked stone). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
 | Foliage atlases (11) | `Assets/Game/Art/Textures/env/T_{LeafOak,LeafBroad,LeafBirch,PineNeedles,Fern,GrassCards,Flowers,Reeds,HangingRoots,Vines,Cobweb}_*` | RGBA albedo (alpha clip 0.5), colour dilated into transparent texels. 2x2 or 2x1 atlases. |
 
 Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/gen_terrain.py`,
@@ -64,7 +64,13 @@ DUNGEON_GRID = """
   room edge, put the pivot on the edge line and rotate the wall so its inner face points into the room.
 - Door openings: 2.4 m wide x 3.2 m tall, centred in a 4 m wall (`Dng_Wall_Door`). Door leaves are separate assets with their
   pivot at the bottom centre of the opening on the wall's inner face (matching the wall pivot).
-- Corners: `Dng_Corner_Outer`/`Inner` pillar pieces cover wall-end seams. Pivot at the grid corner point.
+- Every wall-type piece (`Dng_Wall_*` except `_Low`, `Dng_Arch`, `Dng_Corner_Pillar`, `Dng_Pillar*`) has its top at
+  **exactly z = 6.0** with a flat cap (wall slab + cornice tops, ~3.0 m^2 per wall), so a flat ceiling slab at 6.0 sits on it
+  without gaps. Wall pieces stay inside **x = -2.0..+2.0** (roots and buttresses included) and never go behind **y = 0.6**
+  (the hidden back face); front protrusions: cornice 0.24 m, `Dng_Wall_Roots` roots up to 0.54 m, door/vine dressing ~0.25 m.
+- `Dng_Ceiling`: lay one tile per 4 x 4 cell at z = 6.0 (pivot = underside centre). Thin 0.25 m soffit, rib along X and
+  joists along Y hang <= 0.32 m below it; everything crossing a tile edge is periodic, so tiles join seamlessly.
+- Corners: `Dng_Corner_Pillar` (1.3 m square, pivot at the grid corner point) covers wall-end seams.
 - Stairs/ramps rise 2 m over 4 m along +Y (towards the wall direction); pivot at the bottom-front centre.
 """
 

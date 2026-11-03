@@ -61,7 +61,7 @@ def build(mats):
     regions = [("eye_glow", S.offset(S.union(*eyes), 0.001)), ("thorn", S.intersect(S.offset(S.union(*thorns), 0.001), lambda p: -body(p) - 0.006 * k))]
     o = C.build_part(C.Part("body", b, sp.body_c - V3(0.2, 0.2, 0.15) * k, sp.abd_c + V3(0.2, 0.25, 0.18) * k, "bramble",
                             step=0.0015 * k, regions=regions, tris=1700), mats)
-    parts.append((o, "env", ["body", "abdomen"], 0))
+    parts.append((o, "spider_body", ["body", "abdomen"], 0))
     for s, nm in ((1, "fang.L"), (-1, "fang.R")):
         f = fangs[0] if s < 0 else fangs[1]
         o = C.build_part(C.Part("fang" + nm[-1], f, sp.body_c + V3(-0.06, -0.14, -0.08) * k, sp.body_c + V3(0.06, -0.06, 0.02) * k, "fang",

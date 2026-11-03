@@ -101,7 +101,7 @@ Shader "Elderglen/Water"
                 // shore foam
                 half foamN = EGNoise(i.positionWS.xz * 3 - flow * t * 2) * 0.7 + EGNoise(i.positionWS.xz * 7 + t) * 0.3;
                 half foam = saturate(1 - depth / _FoamWidth) * step(0.35, foamN + (1 - depth / _FoamWidth) * 0.5);
-                col = lerp(col, _FoamColor.rgb * (SampleSH(half3(0,1,0)) + L.color * 0.8), foam * 0.85);
+                col = lerp(col, _FoamColor.rgb * (SampleSH(half3(0,1,0)) + L.color * 0.8), foam * 0.6);
 
                 half4 fog = EGFog(i.positionWS, _WorldSpaceCameraPos);
                 col = lerp(col, fog.rgb, fog.a);

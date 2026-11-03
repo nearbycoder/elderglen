@@ -24,7 +24,7 @@ MATS.update({
     "brass": dict(base="#c9a050", var="#6a4a20", pattern="metal", rough=0.3, metal=1.0),
     "moustache": dict(base="#6a4428", pattern="hair", dark="#4a2c18", light="#8a6040", pscale=60, rough=0.6),
 })
-SPEC = dict(body_tris=5400, sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.15, boot=True, lid_up=28, lid_lo=-44, brow_thick=1.4)
+SPEC = dict(body_tris=5400, sleeves="rolled", shirt="shirt", legs="trousers", shoe="shoe", shoe_top=0.15, boot=True, lid_up=24, lid_lo=-44, brow_thick=1.4)
 UV_DENSITY = {0: 1.0, 1: 2.2, 2: 1.4, 3: 1.4, 4: 2.4}
 PREVIEW_PROPS = {}
 
@@ -48,7 +48,7 @@ def extras(b, mats, parts, ctx):
                        ref=S.union(torso, S.mirror_x(Hm.leg_field(b)), k=0.04))
     neck_strap = S.intersect(S.offset(torso, 0.01), S.torus(b.neck_base + V3(0, -0.01, -0.02), 0.07, 0.008, axis=norm((0, -0.4, 1))), k=0.002)
     o = C.build_part(C.Part("strap", neck_strap, b.neck_base - 0.15, b.neck_base + 0.12, "apron", step=0.0016, tris=400), mats)
-    parts.append((o, "env", ["chest", "neck"], 0))
+    parts.append((o, "follow", None, 0))
     # moustache
     mc = HC + V3(0, -0.11, -0.072) * hs
     m = S.union(S.ellipsoid(mc, (0.03 * hs, 0.014 * hs, 0.012 * hs)),
@@ -77,4 +77,4 @@ def tint(obj, info, _):
 
 
 def clips(body):
-    return A.npc_clips(body, A.wipe_counter, {"stride": 0.9})
+    return A.npc_clips(body, A.wipe_counter, {"stride": 0.9, "arm_out": 12})

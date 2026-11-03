@@ -8,9 +8,15 @@ import math
 import numpy as np
 
 import char_core as C
+import pipeline as PL
 import char_sdf as S
 import humanoid as Hm
 from humanoid import V3, norm
+
+
+def _lighten(hexstr, k=1.25):
+    h = hexstr.lstrip("#")
+    return "#" + "".join(f"{min(255, int(int(h[i:i + 2], 16) * k)):02x}" for i in (0, 2, 4))
 
 
 def skin_mats(skin="#f0c4a0", lips="#d08878", iris=("#c89040", "#7a5a30", "#4a3018"), brow="#5a3a20", hair=None):
@@ -20,7 +26,7 @@ def skin_mats(skin="#f0c4a0", lips="#d08878", iris=("#c89040", "#7a5a30", "#4a30
         "mouth": dict(base="#5a2420", rough=0.5),
         "eye": dict(base="#ffffff", pattern="eye", rough=0.05, iris_in=iris[0], iris_mid=iris[1], iris_out=iris[2], iris_r=0.58, pupil_r=0.24),
         "lash": dict(base="#2a1810", rough=0.6),
-        "brow": dict(base=brow, rough=0.7),
+        "brow": dict(base=brow, pattern="hair", dark=brow, light=_lighten(brow), pscale=90, rough=0.7),
     }
     if hair:
         m["hair"] = dict(base=hair[0], pattern="hair", dark=hair[0], light=hair[1], pscale=40, rough=0.5)
@@ -49,16 +55,10 @@ def head_parts(b, materials, spec, parts):
     ho = C.build_part(C.Part("head", head_cut, hb0, hb1, "skin", step=0.0014, regions=regions, tris=spec.get("head_tris", 3300)), materials)
     parts.append((ho, "head", ["head", "neck", "chest"], 1))
     # brows
-    brows = []
-    bt = spec.get("brow_thick", 1.0)
-    for sx in (-1, 1):
-        E = eyes[0] if sx < 0 else eyes[1]
-        pts = [E + V3(-sx * 0.016, -0.012, 0.03) * b.hs, E + V3(sx * 0.004, -0.013, 0.036) * b.hs, E + V3(sx * 0.024, -0.006, 0.032) * b.hs]
-        brows.append(S.chain(pts, [0.0042 * bt, 0.004 * bt, 0.0022 * bt]))
-    brow = S.intersect(S.union(*brows), S.offset(head, 0.0035 * bt), k=0.001)
+    brow = Hm.brow_field(b, eyes, head, thick=spec.get("brow_thick", 1.0), arch=spec.get("brow_arch", 1.0))
     bro = C.build_part(C.Part("brows", brow, b.HC + V3(-0.09, -0.14, -0.01), b.HC + V3(0.09, -0.04, 0.09), "brow", step=0.0009, tris=400), materials)
     parts.append((bro, "rigid", ["head"], 4))
-    eobjs, blink = Hm.eye_parts(b, eyes, er, materials, upper_deg=spec.get("lid_up", 30), lower_deg=spec.get("lid_lo", -46))
+    eobjs, blink = Hm.eye_parts(b, eyes, er, materials, upper_deg=spec.get("lid_up", 26), lower_deg=spec.get("lid_lo", -46))
     for o in eobjs:
         parts.append((o, "rigid", ["head"], 4))
     mi = C.uv_sphere("mouthbag", mc + V3(0, 0.016, -0.002) * b.hs, 0.016 * b.hs, "mouth", materials, seg=12, rings=8, scale=(1.0, 0.7, 0.55))
@@ -212,6 +212,9 @@ def std_tint(obj, info, blush=0.18, freckles=0, seed=3):
         t *= 1 - 0.3 * w[:, None] * (1 - np.array((0.75, 0.55, 0.45)))
     z = v[:, 2]
     t *= (0.92 + 0.08 * np.clip(z / max(b.P["H"], 1), 0, 1))[:, None]
+    mats = info.get("mats", {})
+    lid = PL.get_attr(obj, "lidup") > 0 if "lidup" in obj.data.attributes else None
+    t *= Hm.face_tint(v, b, info["mouth"], mats.get("skin", {}).get("base", "#f0c4a0"), mats.get("lips", {}).get("base", "#d08878"), lid)
     return t
 
 
@@ -230,7 +233,7 @@ def build_npc(mod, materials):
             parts.append((h, "rigid", ["head"], 3))
     if hasattr(mod, "extras"):
         mod.extras(b, materials, parts, ctx)
-    info = dict(body=b, eyes=eyes, er=er, mouth=mouth, blink=blink, head_field=head, hide=ctx["hide"])
+    info = dict(body=b, eyes=eyes, er=er, mouth=mouth, blink=blink, head_field=head, hide=ctx["hide"], mats=mod.MATS)
     return parts, info
 
 
@@ -265,7 +268,7 @@ def shawl_part(b, materials, parts, region, drop=0.2, back_drop=0.08, thick=0.02
         regs.append((lining, S.capsule(nb + V3(0, 0.12, -0.035), nb + V3(0, 0.122, -0.1), 0.012, 0.004)))
     o = C.build_part(C.Part(name, f, (-0.42, -0.3, nb[2] - drop - back_drop - 0.1), (0.42, 0.3, nb[2] + 0.13), region, step=0.0026,
                             regions=regs, tris=tris), materials)
-    parts.append((o, "mantle", ["chest", "spine", "neck", "shoulder.L", "shoulder.R", "upper_arm.L", "upper_arm.R"], 0))
+    parts.append((o, "follow", None, 0))
     return f
 
 
