@@ -23,8 +23,17 @@ namespace Elderglen
             pc = p;
             body = new GameObject("Body").transform;
             body.SetParent(transform, false);
-            var core = Prim.Sphere(body, Vector3.zero, 0.035f, Art.Mat("FenCore"));
-            core.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var moth = Art.Spawn("FenBody", body);
+            if (moth)
+            {
+                foreach (var c in moth.GetComponentsInChildren<Collider>()) Destroy(c);
+                foreach (var r in moth.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            else
+            {
+                var core = Prim.Sphere(body, Vector3.zero, 0.035f, Art.Mat("FenCore"));
+                core.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
             glow = Fx.Glow(body, Neutral * 0.4f, 0.22f).GetComponent<ParticleSystem>();
             var w = Art.Spawn("FenWings", body);
             if (w) { wings = w.transform; wings.localScale = Vector3.one; foreach (var c in w.GetComponentsInChildren<Collider>()) Destroy(c); }

@@ -14,6 +14,7 @@ namespace Elderglen.EditorTools
             "idle", "idle_2", "idle_alert", "walk", "run", "walk_back", "strafe_left", "strafe_right", "fall", "spin_charge", "shield_hold", "shield_walk",
             "push", "pull", "hang", "ladder_climb", "play_pipe", "aim", "swim", "sit", "talk", "staff_idle", "wipe_counter", "chop", "sweep",
             "swing_practice", "move", "fly", "ceiling_idle", "stunned", "crouch", "flutter", "hover", "sway", "burrowed",
+            "glide", "rest", "sit_eat", "climb", "graze", "alert",
         };
 
         static bool IsCharacter(string path) => path.Replace('\\', '/').Contains("/Art/Characters/") && !path.Contains("/Props/");
@@ -96,6 +97,22 @@ namespace Elderglen.EditorTools
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
                 r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes;
             }
+            // LOD groups (built from the _LOD0/_LOD1/_LOD2 names): keep the full model until it is small on screen.
+            // Unity's defaults (60% / 30%) would drop trees to their thin LOD1 a few metres away.
+            foreach (var lg in root.GetComponentsInChildren<LODGroup>(true))
+            {
+                var lods = lg.GetLODs();
+                for (int i = 0; i < lods.Length; i++)
+                {
+                    float h = lods.Length == 1 ? 0.01f : i == 0 ? 0.2f : i == 1 ? (lods.Length > 2 ? 0.045f : 0.012f) : 0.006f;
+                    lods[i].screenRelativeTransitionHeight = h;
+                    lods[i].fadeTransitionWidth = 0.15f;
+                }
+                lg.SetLODs(lods);
+                lg.fadeMode = LODFadeMode.CrossFade;
+                lg.animateCrossFading = true;
+                lg.RecalculateBounds();
+            }
         }
 
         void OnPreprocessTexture()
@@ -112,11 +129,17 @@ namespace Elderglen.EditorTools
                 ti.alphaIsTransparency = true;
                 ti.maxTextureSize = 2048;
                 ti.textureCompression = TextureImporterCompression.CompressedHQ;
-                if (file.Contains("panel") || file.Contains("frame") || file.Contains("slice"))
+                // 9-slice borders (left, bottom, right, top) per sprite; rings, icons and the minimap frame stay Simple
+                ti.spriteBorder = file switch
                 {
-                    // 9-slice borders for panels: a quarter of the smaller side
-                    ti.spriteBorder = new Vector4(64, 64, 64, 64);
-                }
+                    "ui_panel_menu" => new Vector4(96, 96, 96, 96),
+                    "ui_panel_toast" => new Vector4(40, 40, 40, 40),
+                    "ui_areabanner" => new Vector4(120, 0, 120, 0),
+                    "ui_panel_dialogue" => new Vector4(64, 64, 64, 64),
+                    "ui_panel_parchment" => new Vector4(48, 48, 48, 48),
+                    "ui_panel_small" => new Vector4(24, 24, 24, 24),
+                    _ => Vector4.zero,
+                };
                 return;
             }
             ti.maxTextureSize = 2048;

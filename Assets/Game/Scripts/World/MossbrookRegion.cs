@@ -29,9 +29,10 @@ namespace Elderglen
         {
             Mood = new LightingMood
             {
-                fixedTime = 0.36f, fogMul = 1.6f, fogHeight = 0f, fogFalloff = 0.12f, fogStart = 6f,
+                fixedTime = 0.36f, fogMul = 1.25f, fogHeight = 0f, fogFalloff = 0.12f, fogStart = 9f,
                 tint = new Color(1f, 0.97f, 0.9f), fogTint = new Color(0.85f, 0.95f, 0.85f), cloudCover = 0.4f, bloom = 0.75f,
-                saturation = 12f, ambientMul = 1.05f,
+                saturation = 10f, ambientMul = 1.05f, clouds = 0.28f,
+                lift = new Color(1.0f, 1.0f, 1.0f), gain = new Color(1.04f, 1.0f, 0.94f),
             };
             musicDay = "mossbrook"; ambDay = "amb_forest_day";
             SaveSpawn = "wren_house"; RespawnSpawn = "wren_house";
@@ -290,6 +291,16 @@ namespace Elderglen
                 Kit.Prop(root, "Lantern_Hanging", deck.TransformPoint(new Vector3(1.6f, 2.65f, 1.6f)), 0, 1f, false);
             }
 
+            // ---------------- the small things of a lived-in village
+            Prim.Place("Birdhouse_Post", root, P(-34f, 11f), 20, 1f, true, Surface.Wood);
+            Prim.Place("Birdhouse_Post", root, P(-14f, -9f), 200, 1f, true, Surface.Wood);
+            Prim.Place("Beehive_Skep", root, P(36f, 30f), 60, 1f, true, Surface.Wood);
+            Prim.Place("Beehive_Skep", root, P(38f, 27.5f), 110, 0.9f, true, Surface.Wood);
+            Prim.Place("Cart_Hay", root, P(7f, -31f), 25, 1f, true, Surface.Wood);
+            Prim.Place("Washtub", root, P(-18.5f, -1.5f), 140, 1f, true, Surface.Wood);
+            foreach (var fp in new[] { new Vector2(-33.5f, 2.5f), new Vector2(-26.5f, 2f), new Vector2(-9f, 29f), new Vector2(-13f, 29.5f) })
+                Prim.Place("Flowerbox", root, P(fp.x, fp.y), Kit.Hash(new Vector3(fp.x, 0, fp.y)) * 360f, 1f, false, Surface.Wood);
+
             // ---------------- atmosphere
             var sunCol = new Color(1f, 0.85f, 0.55f, 0.16f);
             foreach (var s in new[] { new Vector3(-10, 28, 0), new Vector3(14, 30, -20), new Vector3(-24, 26, 18), new Vector3(28, 28, 30), new Vector3(0, 30, 40) })
@@ -297,7 +308,19 @@ namespace Elderglen
             Ambient.Motes(root, new Vector3(0, 2, 0), 60f, 140);
 
             // ---------------- grass
-            GrassField.Create(root, hf, new Rect(-62, -70, 124, 132), 8f,
+            Horizon.Build(root, 900f, 3);
+            // ---------------- life
+            var life = new System.Random(23);
+            Wildlife.Birds(root, Wildlife.TreePerches(root, Y, life, 120), 14, 11);
+            Wildlife.Butterflies(root, Wildlife.FlowerSpots(root, 100), 16, 12);
+            Wildlife.Fish(root, Brook, Y, 1.0f, 8, 13, 2.2f);
+            Wildlife.PondFish(root, new Vector3(Pond.x, -0.85f, Pond.y), 8f, -0.85f, 6, 14);
+            var pondSpots = new List<Vector3>();
+            for (int i = 0; i < 6; i++) { float a = i / 6f * Mathf.PI * 2; pondSpots.Add(new Vector3(Pond.x + Mathf.Cos(a) * 6f, -0.3f, Pond.y + Mathf.Sin(a) * 6f)); }
+            Wildlife.Butterflies(root, pondSpots, 4, 15, true);
+            Wildlife.Squirrels(root, Wildlife.TreeBases(root), 3, 16);
+            Wildlife.Leaves(root, new Vector3(0, 0, 4), 44f, 24f, 70, new Color(0.62f, 0.66f, 0.3f));
+            GrassField.Create(root, hf, new Rect(-62, -70, 124, 132), 5.2f,
                 (x, z) =>
                 {
                     var p = new Vector2(x, z);

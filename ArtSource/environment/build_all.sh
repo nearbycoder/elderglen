@@ -18,7 +18,7 @@ python3 ArtSource/lib/env_materials.py          # writes ArtSource/materials/env
 echo "== models (parallel)"
 rm -f ArtSource/_renders/environment/_build_*.log      # stale logs must not fail (or pass) this run
 pids=()
-for s in trees foliage rocks village warden field dungeon pickups; do
+for s in trees foliage rocks village warden field dungeon pickups far; do
   $BL -b -P ArtSource/environment/build_$s.py > "ArtSource/_renders/environment/_build_$s.log" 2>&1 &
   pids+=($!)
 done
@@ -28,7 +28,7 @@ grep -l Traceback ArtSource/_renders/environment/_build_*.log && { echo "build e
 echo "== UI renders, verification, dioramas, docs"
 $BL -b -P ArtSource/environment/build_ui_renders.py > ArtSource/_renders/environment/_build_ui.log 2>&1
 $BL -b -P ArtSource/environment/verify_fbx.py 2>&1 | grep -A200 VERIFY
-for d in village dungeon dungeon_ceiling warden field; do     # one process per scene (a shared one leaks stale collections)
+for d in village dungeon dungeon_ceiling warden field far; do     # one process per scene (a shared one leaks stale collections)
   $BL -b -P ArtSource/environment/dioramas.py -- $d >> ArtSource/_renders/environment/_build_dioramas.log 2>&1
 done
 grep -l Traceback ArtSource/_renders/environment/_build_dioramas.log && echo "diorama errors (see log)" || true

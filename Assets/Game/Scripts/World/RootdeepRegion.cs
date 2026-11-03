@@ -32,8 +32,9 @@ namespace Elderglen
             Mood = new LightingMood
             {
                 outdoor = false, fogStart = 3f, fogMax = 0.85f, indoorFogDensity = 0.03f,
-                indoorAmbientSky = new Color(0.36f, 0.42f, 0.36f), indoorAmbientGround = new Color(0.16f, 0.13f, 0.1f),
-                indoorFog = new Color(0.08f, 0.1f, 0.08f), indoorKey = new Color(0.3f, 0.38f, 0.34f), indoorKeyDir = new Vector3(55, 30, 0),
+                indoorAmbientSky = new Color(0.34f, 0.44f, 0.4f), indoorAmbientGround = new Color(0.16f, 0.13f, 0.1f),
+                indoorFog = new Color(0.06f, 0.09f, 0.08f), indoorKey = new Color(0.28f, 0.4f, 0.36f), indoorKeyDir = new Vector3(55, 30, 0),
+                lift = new Color(0.96f, 1.0f, 0.98f), gain = new Color(1.05f, 0.99f, 0.9f),
                 bloom = 1.0f, saturation = 4f, contrast = 14f, exposure = 0.55f, vignette = 0.32f,
             };
             musicDay = "rootdeep"; ambDay = "amb_dungeon";
@@ -80,6 +81,77 @@ namespace Elderglen
             BuildGeometry();
             BuildArena();
             Populate();
+            Dress();
+        }
+
+        bool NearDoor(Vector3 p, float r) { foreach (var d in doors) if (Vector3.Distance(new Vector3(d.x, 0, d.z), new Vector3(p.x, 0, p.z)) < r) return true; return false; }
+        bool InHole(Vector3 p) { foreach (var h in holes) if (h.Contains(new Vector2(p.x, p.z))) return true; return false; }
+
+        // ------------------------------------------------------------------ dressing: what makes the halls feel old and alive
+        void Dress()
+        {
+            var d = new System.Random(19);
+            bool rubble = Art.HasModel("Dng_Rubble_A"), web = Art.HasModel("Dng_Cobweb_Corner"), moss = Art.HasModel("Dng_Moss_Patch_A");
+            bool puddle = Art.HasModel("Dng_Puddle_A"), chain = Art.HasModel("Dng_Chain_Hanging"), banner = Art.HasModel("Dng_Banner_Torn"), relief = Art.HasModel("Dng_Relief_Stag");
+            foreach (var rm in rooms)
+            {
+                var r = rm.r;
+                bool big = r.width >= 16 && r.height >= 16;
+                // pillars down the long walls of the halls
+                if (big && kit)
+                {
+                    bool alongX = r.width >= r.height;
+                    float len = alongX ? r.width : r.height;
+                    for (float k = 6; k < len - 5; k += 8)
+                        foreach (float sd in new[] { -1f, 1f })
+                        {
+                            Vector3 p = alongX ? new Vector3(r.xMin + k, 0, r.center.y + sd * (r.height / 2 - 1.4f)) : new Vector3(r.center.x + sd * (r.width / 2 - 1.4f), 0, r.yMin + k);
+                            if (NearDoor(p, 3.4f) || InHole(p)) continue;
+                            Prim.Place("Dng_Pillar", geo, p, 0, 1f, true, Surface.Stone);
+                        }
+                }
+                // corners: cobwebs up high, rubble and moss low
+                var corners = new[] { new Vector3(r.xMin, 0, r.yMin), new Vector3(r.xMax, 0, r.yMin), new Vector3(r.xMin, 0, r.yMax), new Vector3(r.xMax, 0, r.yMax) };
+                foreach (var corner in corners)
+                {
+                    Vector3 inward = new Vector3(corner.x < r.center.x ? 1 : -1, 0, corner.z < r.center.y ? 1 : -1);
+                    float yaw = Mathf.Atan2(inward.x, inward.z) * Mathf.Rad2Deg;
+                    if (web && d.NextDouble() < 0.6) Prim.Place("Dng_Cobweb_Corner", geo, corner + inward * 0.75f + Vector3.up * (H - 2.2f), yaw, 1f, false, Surface.Stone);
+                    if (rubble && d.NextDouble() < 0.45 && !NearDoor(corner + inward * 1.8f, 3f))
+                        Prim.Place(d.NextDouble() < 0.5 ? "Dng_Rubble_A" : "Dng_Rubble_B", geo, corner + inward * 1.7f, (float)d.NextDouble() * 360f, 0.8f + (float)d.NextDouble() * 0.4f, true, Surface.Stone);
+                    if (moss && d.NextDouble() < 0.7)
+                        Prim.Place(d.NextDouble() < 0.5 ? "Dng_Moss_Patch_A" : "Dng_Moss_Patch_B", geo, corner + inward * (1.5f + (float)d.NextDouble() * 2f) + Vector3.up * 0.01f, (float)d.NextDouble() * 360f, 1f + (float)d.NextDouble() * 0.5f, false, Surface.Stone);
+                }
+                // puddles under drips from the roots
+                if (big)
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Vector3 p = new Vector3(r.xMin + 3 + (float)d.NextDouble() * (r.width - 6), 0.015f, r.yMin + 3 + (float)d.NextDouble() * (r.height - 6));
+                        if (InHole(p) || NearDoor(p, 2.5f)) continue;
+                        if (puddle) Prim.Place("Dng_Puddle_A", geo, p, (float)d.NextDouble() * 360f, 0.8f + (float)d.NextDouble() * 0.6f, false, Surface.Stone);
+                        AmbientDust.Drips(geo, p + Vector3.up * (H - 0.1f), 0.5f);
+                    }
+                if (chain && big)
+                    for (int i = 0; i < 2; i++)
+                        Prim.Place("Dng_Chain_Hanging", geo, new Vector3(r.xMin + 4 + (float)d.NextDouble() * (r.width - 8), H - 0.05f, r.yMin + 4 + (float)d.NextDouble() * (r.height - 8)), (float)d.NextDouble() * 360f, 1f, false, Surface.Stone);
+            }
+            // banners flank the boss door (R2's west wall) and the Barkknight's hall (R5's north wall)
+            if (banner)
+            {
+                Prim.Place("Dng_Banner_Torn", geo, new Vector3(-25.55f, H - 0.35f, 16.5f), 90, 1f, false, Surface.Stone);
+                Prim.Place("Dng_Banner_Torn", geo, new Vector3(-25.55f, H - 0.35f, 23.5f), 90, 1f, false, Surface.Stone);
+                Prim.Place("Dng_Banner_Torn", geo, new Vector3(-4f, H - 0.35f, 45.55f), 180, 1f, false, Surface.Stone);
+                Prim.Place("Dng_Banner_Torn", geo, new Vector3(4f, H - 0.35f, 45.55f), 180, 1f, false, Surface.Stone);
+            }
+            // the Warden's likeness carved where the builders prayed
+            if (relief)
+            {
+                Prim.Place("Dng_Relief_Stag", geo, new Vector3(-18f, 1.6f, 29.7f), 180, 1f, false, Surface.Stone);
+                Prim.Place("Dng_Relief_Stag", geo, new Vector3(-3.3f, 1.6f, 53.7f), 180, 1f, false, Surface.Stone);
+            }
+            // dust turning in the light shafts
+            foreach (var sp in new[] { new Vector3(2, 3, -2), new Vector3(-3, 3, 15), new Vector3(4, 3, 24), new Vector3(36, 3, 38) })
+                AmbientDust.Dust(geo, sp, 2.2f, 40);
         }
 
         void AddRoom(string id, Rect r) => rooms.Add(new Room { id = id, r = r });

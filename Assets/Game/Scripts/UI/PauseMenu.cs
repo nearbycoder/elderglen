@@ -22,6 +22,11 @@ namespace Elderglen
         float repeatV, repeatH;
         bool fromTitle;
         static readonly string[] TabNames = { "Items", "Quest", "Map", "Options" };
+        bool parchment;
+        float RowPitch => parchment ? 46f : 60f;
+        Color cText, cDim, cSel, cHint;
+        string kGold, kGreen;
+        Image tabLine, cursor;
         static readonly ItemId[] Usable = { ItemId.SeedSling, ItemId.ReedPipe, ItemId.EmberBranch };
 
         public void Build(Transform canvas)
@@ -30,33 +35,59 @@ namespace Elderglen
             group = root.gameObject.AddComponent<CanvasGroup>();
             var dim = UIKit.Image(root, "Dim", null, new Color(0.02f, 0.02f, 0.02f, 0.62f));
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one; dim.rectTransform.sizeDelta = Vector2.zero;
-            var panel = UIKit.Image(root, "Panel", Art.Sprite("menu_panel") ?? UIKit.Rounded(36, 4), Art.Sprite("menu_panel") ? Color.white : new Color(0.09f, 0.08f, 0.07f, 0.96f));
+            var panelArt = Art.Sprite("UI_Panel_Menu") ?? Art.Sprite("menu_panel");
+            parchment = panelArt != null;
+            cText = parchment ? new Color(0.2f, 0.14f, 0.08f) : UIKit.Cream;
+            cDim = parchment ? new Color(0.2f, 0.14f, 0.08f, 0.45f) : new Color(1, 1, 1, 0.5f);
+            cSel = parchment ? new Color(0.55f, 0.2f, 0.05f) : UIKit.Gold;
+            cHint = parchment ? new Color(0.3f, 0.22f, 0.14f, 0.8f) : new Color(1, 1, 1, 0.7f);
+            kGold = parchment ? "#8A2E0C" : "#F2C46B"; kGreen = parchment ? "#2E6B22" : "#8EE07A";
+            var panel = UIKit.Image(root, "Panel", panelArt ?? UIKit.Rounded(36, 4), panelArt ? Color.white : new Color(0.09f, 0.08f, 0.07f, 0.96f));
             panel.type = Image.Type.Sliced;
             panel.rectTransform.anchorMin = panel.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
             panel.rectTransform.sizeDelta = new Vector2(1500, 860);
+            var lineArt = Art.Sprite("UI_Tab_Underline");
+            if (lineArt)
+            {
+                tabLine = UIKit.Image(panel.transform, "TabLine", lineArt, Color.white);
+                tabLine.preserveAspect = true;
+                tabLine.rectTransform.anchorMin = tabLine.rectTransform.anchorMax = new Vector2(0.5f, 1);
+                tabLine.rectTransform.sizeDelta = new Vector2(260, 18);
+            }
+            var cursorArt = Art.Sprite("UI_Cursor_Leaf");
+            if (cursorArt)
+            {
+                cursor = UIKit.Image(panel.transform, "Cursor", cursorArt, Color.white);
+                cursor.preserveAspect = true;
+                cursor.rectTransform.anchorMin = cursor.rectTransform.anchorMax = new Vector2(0, 1); cursor.rectTransform.pivot = new Vector2(1, 0.5f);
+                cursor.rectTransform.sizeDelta = new Vector2(40, 40);
+                cursor.enabled = false;
+            }
             tabs = new TextMeshProUGUI[TabNames.Length];
             for (int i = 0; i < TabNames.Length; i++)
             {
-                var t = UIKit.Text(panel.transform, "Tab" + i, TabNames[i], 44, UIKit.Cream, true, TextAlignmentOptions.Center);
+                var t = UIKit.Text(panel.transform, "Tab" + i, TabNames[i], 44, cText, true, TextAlignmentOptions.Center);
                 t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 1);
-                t.rectTransform.anchoredPosition = new Vector2((i - 1.5f) * 300, -60);
+                t.rectTransform.anchoredPosition = new Vector2((i - 1.5f) * (parchment ? 250 : 300), parchment ? -138 : -60);
                 t.rectTransform.sizeDelta = new Vector2(280, 70);
                 tabs[i] = t;
             }
-            var lb = UIKit.Text(panel.transform, "LB", "◄ LB", 26, UIKit.Gold, true, TextAlignmentOptions.Center);
-            lb.rectTransform.anchorMin = lb.rectTransform.anchorMax = new Vector2(0, 1); lb.rectTransform.anchoredPosition = new Vector2(90, -60); lb.rectTransform.sizeDelta = new Vector2(140, 50);
-            var rb = UIKit.Text(panel.transform, "RB", "RB ►", 26, UIKit.Gold, true, TextAlignmentOptions.Center);
-            rb.rectTransform.anchorMin = rb.rectTransform.anchorMax = new Vector2(1, 1); rb.rectTransform.anchoredPosition = new Vector2(-90, -60); rb.rectTransform.sizeDelta = new Vector2(140, 50);
-            header = UIKit.Text(panel.transform, "Header", "", 34, UIKit.Gold, true, TextAlignmentOptions.Center);
+            var lb = UIKit.Text(panel.transform, "LB", "◄ LB", 26, cSel, true, TextAlignmentOptions.Center);
+            lb.rectTransform.anchorMin = lb.rectTransform.anchorMax = new Vector2(0, 1); lb.rectTransform.anchoredPosition = new Vector2(parchment ? 150 : 90, parchment ? -138 : -60); lb.rectTransform.sizeDelta = new Vector2(140, 50);
+            var rb = UIKit.Text(panel.transform, "RB", "RB ►", 26, cSel, true, TextAlignmentOptions.Center);
+            rb.rectTransform.anchorMin = rb.rectTransform.anchorMax = new Vector2(1, 1); rb.rectTransform.anchoredPosition = new Vector2(parchment ? -150 : -90, parchment ? -138 : -60); rb.rectTransform.sizeDelta = new Vector2(140, 50);
+            header = UIKit.Text(panel.transform, "Header", "", 34, cSel, true, TextAlignmentOptions.Center);
             header.rectTransform.anchorMin = header.rectTransform.anchorMax = new Vector2(0.5f, 1);
-            header.rectTransform.anchoredPosition = new Vector2(0, -130); header.rectTransform.sizeDelta = new Vector2(1300, 50);
-            page = UIKit.Rect(panel.transform, "Page", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(-120, -260));
-            hint = UIKit.Text(panel.transform, "Hint", "", 26, new Color(1, 1, 1, 0.7f), false, TextAlignmentOptions.Center);
+            header.rectTransform.anchoredPosition = new Vector2(0, parchment ? -218 : -130); header.rectTransform.sizeDelta = new Vector2(1300, 50);
+            page = parchment
+                ? UIKit.Rect(panel.transform, "Page", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(0, -75), new Vector2(-220, -380))
+                : UIKit.Rect(panel.transform, "Page", Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(-120, -260));
+            hint = UIKit.Text(panel.transform, "Hint", "", parchment ? 23 : 26, cHint, false, TextAlignmentOptions.Center);
             hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0.5f, 0);
-            hint.rectTransform.anchoredPosition = new Vector2(0, 46); hint.rectTransform.sizeDelta = new Vector2(1400, 40);
+            hint.rectTransform.anchoredPosition = new Vector2(0, parchment ? 96 : 46); hint.rectTransform.sizeDelta = new Vector2(1400, 40);
             for (int i = 0; i < 10; i++)
             {
-                var t = UIKit.Text(page, "Row" + i, "", 36, UIKit.Cream, false, TextAlignmentOptions.Left);
+                var t = UIKit.Text(page, "Row" + i, "", 36, cText, false, TextAlignmentOptions.Left);
                 t.rectTransform.anchorMin = new Vector2(0, 1); t.rectTransform.anchorMax = new Vector2(1, 1); t.rectTransform.pivot = new Vector2(0.5f, 1);
                 t.rectTransform.anchoredPosition = new Vector2(0, -i * 56); t.rectTransform.sizeDelta = new Vector2(-200, 54);
                 rows.Add(t);
@@ -100,9 +131,11 @@ namespace Elderglen
             for (int i = 0; i < tabs.Length; i++)
             {
                 tabs[i].gameObject.SetActive(!fromTitle || i == 3);
-                tabs[i].color = i == tab ? UIKit.Gold : new Color(1, 1, 1, 0.5f);
+                tabs[i].color = i == tab ? cSel : cDim;
                 tabs[i].rectTransform.localScale = Vector3.one * (i == tab ? 1.1f : 1f);
             }
+            if (tabLine) { tabLine.enabled = !fromTitle; tabLine.rectTransform.anchoredPosition = tabs[tab].rectTransform.anchoredPosition + new Vector2(0, -40); }
+            if (cursor) cursor.enabled = false;
             foreach (var c in itemCells) Destroy(c.gameObject);
             itemCells.Clear(); itemIds.Clear();
             rowActions.Clear();
@@ -117,30 +150,36 @@ namespace Elderglen
                     foreach (var id in Usable)
                     {
                         bool has = s.Has(id);
-                        var cell = UIKit.Image(page, "Cell", UIKit.Rounded(24, 3), has ? new Color(0.2f, 0.17f, 0.13f, 0.95f) : new Color(0.1f, 0.1f, 0.1f, 0.6f));
+                        var cellArt = parchment ? (Art.Sprite("UI_Panel_Parchment") ?? Art.Sprite("small_panel")) : null;
+                        var cell = UIKit.Image(page, "Cell", cellArt ?? UIKit.Rounded(24, 3), cellArt ? (has ? Color.white : new Color(1, 1, 1, 0.45f)) : has ? new Color(0.2f, 0.17f, 0.13f, 0.95f) : new Color(0.1f, 0.1f, 0.1f, 0.6f));
+                        cell.type = Image.Type.Sliced;
                         cell.rectTransform.anchorMin = cell.rectTransform.anchorMax = new Vector2(0.5f, 0.6f);
                         cell.rectTransform.sizeDelta = new Vector2(220, 220);
                         cell.rectTransform.anchoredPosition = new Vector2((k - 1) * 280, 0);
                         var icon = UIKit.Image(cell.transform, "Icon", has ? UIKit.ItemIcon(id) : null, Color.white);
-                        icon.rectTransform.anchorMin = new Vector2(0.12f, 0.2f); icon.rectTransform.anchorMax = new Vector2(0.88f, 0.92f); icon.rectTransform.sizeDelta = Vector2.zero;
+                        if (parchment) { icon.rectTransform.anchorMin = new Vector2(0.18f, 0.18f); icon.rectTransform.anchorMax = new Vector2(0.82f, 0.82f); }
+                        else { icon.rectTransform.anchorMin = new Vector2(0.12f, 0.2f); icon.rectTransform.anchorMax = new Vector2(0.88f, 0.92f); }
+                        icon.rectTransform.sizeDelta = Vector2.zero;
                         icon.preserveAspect = true; icon.enabled = icon.sprite;
-                        var name = UIKit.Text(cell.transform, "Name", has ? UIKit.ItemName(id) : "—", 28, has ? UIKit.Cream : new Color(1, 1, 1, 0.3f), true, TextAlignmentOptions.Center);
-                        name.rectTransform.anchorMin = new Vector2(0, 0); name.rectTransform.anchorMax = new Vector2(1, 0.25f); name.rectTransform.sizeDelta = Vector2.zero;
+                        var name = UIKit.Text(cell.transform, "Name", has ? UIKit.ItemName(id) : "—", 28, has ? cText : cDim, true, TextAlignmentOptions.Center);
+                        if (parchment) { name.rectTransform.anchorMin = new Vector2(-0.2f, -0.3f); name.rectTransform.anchorMax = new Vector2(1.2f, -0.02f); }
+                        else { name.rectTransform.anchorMin = new Vector2(0, 0); name.rectTransform.anchorMax = new Vector2(1, 0.25f); }
+                        name.rectTransform.sizeDelta = Vector2.zero;
                         string slot = s.Slot(0) == id ? "X" : s.Slot(1) == id ? "Y" : s.Slot(2) == id ? "RB" : "";
-                        var sl = UIKit.Text(cell.transform, "Slot", slot, 30, UIKit.Gold, true, TextAlignmentOptions.TopRight);
-                        sl.rectTransform.anchorMin = Vector2.zero; sl.rectTransform.anchorMax = Vector2.one; sl.rectTransform.offsetMin = new Vector2(10, 10); sl.rectTransform.offsetMax = new Vector2(-14, -10);
+                        var sl = UIKit.Text(cell.transform, "Slot", slot, 30, cSel, true, TextAlignmentOptions.TopRight);
+                        sl.rectTransform.anchorMin = Vector2.zero; sl.rectTransform.anchorMax = Vector2.one; sl.rectTransform.offsetMin = new Vector2(10, 10); sl.rectTransform.offsetMax = parchment ? new Vector2(-30, -26) : new Vector2(-14, -10);
                         itemCells.Add(cell); itemIds.Add(id);
                         k++;
                     }
                     var desc = Row(0, "", false);
-                    desc.rectTransform.anchoredPosition = new Vector2(0, -470);
+                    desc.rectTransform.anchoredPosition = new Vector2(0, parchment ? -400 : -470);
                     desc.alignment = TextAlignmentOptions.Center;
                     hint.text = "◄ ► choose   ·   X / Y / RB equip   ·   Start close";
                     break;
                 case 1:
                     header.text = "Quest Status";
-                    Row(0, $"Hearts  <color=#F2C46B>{s.maxHealth / 4}</color>     Heart pieces  <color=#F2C46B>{s.heartPieces % 4}/4</color>", false);
-                    Row(1, $"Glimmers  <color=#8EE07A>{s.glimmers}</color> / {s.walletMax}", false);
+                    Row(0, $"Hearts  <color={kGold}>{s.maxHealth / 4}</color>     Heart pieces  <color={kGold}>{s.heartPieces % 4}/4</color>", false);
+                    Row(1, $"Glimmers  <color={kGreen}>{s.glimmers}</color> / {s.walletMax}", false);
                     Row(2, "Gear  " + string.Join("  ·  ", Owned(s, ItemId.Wayblade, ItemId.BarkShield)), false);
                     Row(3, "Songs  " + (s.songs.Count == 0 ? "<color=#888>none yet</color>" : string.Join("  ·  ", s.songs.ConvertAll(Songbook.Title))), false);
                     string dun = Game.Instance && Game.Instance.CurrentRegion != null ? Game.Instance.CurrentRegion.DungeonId : null;
@@ -149,13 +188,13 @@ namespace Elderglen
                     int mins = Mathf.FloorToInt(s.playSeconds / 60f);
                     Row(5, $"Journey time  {mins / 60}h {mins % 60:00}m", false);
                     Row(6, "", false);
-                    Row(7, Story.QuestLine(), false);
+                    Row(7, parchment ? Story.QuestLine().Replace("#F2C46B", kGold) : Story.QuestLine(), false);
                     hint.text = "Start close";
                     break;
                 case 2:
                     header.text = "Map";
                     var region = Game.Instance ? Game.Instance.CurrentRegion : null;
-                    Row(0, region != null ? $"You are in <color=#F2C46B>{region.DisplayName}</color>." : "", false);
+                    Row(0, region != null ? $"You are in <color={kGold}>{region.DisplayName}</color>." : "", false);
                     var lines = region != null ? region.MapLines(s) : new List<string>();
                     for (int i = 0; i < lines.Count && i < 8; i++) Row(i + 1, lines[i], false);
                     hint.text = "Start close";
@@ -208,10 +247,10 @@ namespace Elderglen
         {
             var r = rows[i];
             r.gameObject.SetActive(true);
-            r.text = text;
-            r.color = UIKit.Cream;
+            r.text = parchment ? text.Replace("<color=#888>", "<color=#7a6a58>") : text;
+            r.color = cText;
             r.alignment = TextAlignmentOptions.Left;
-            r.rectTransform.anchoredPosition = new Vector2(0, -i * 60);
+            r.rectTransform.anchoredPosition = new Vector2(0, -i * RowPitch);
             return r;
         }
 
@@ -273,8 +312,14 @@ namespace Elderglen
                 for (int i = 0; i < rowActions.Count; i++)
                 {
                     rows[i].text = rowLabels[i]();
-                    rows[i].color = i == sel ? UIKit.Gold : UIKit.Cream;
-                    rows[i].rectTransform.anchoredPosition = new Vector2(i == sel ? 24 : 0, -i * 60);
+                    rows[i].color = i == sel ? cSel : cText;
+                    rows[i].rectTransform.anchoredPosition = new Vector2(i == sel ? 24 : 0, -i * RowPitch);
+                }
+                if (cursor)
+                {
+                    cursor.enabled = true;
+                    var rr = rows[sel].rectTransform;
+                    cursor.rectTransform.position = rr.TransformPoint(new Vector3(rr.rect.xMin - 6f + Mathf.Sin(Time.unscaledTime * 5f) * 3f, rr.rect.center.y, 0));
                 }
                 if (UIInput.TapIndex(rows, rowActions.Count, out int tapped)) { sel = tapped; rowActions[sel](0); }
             }

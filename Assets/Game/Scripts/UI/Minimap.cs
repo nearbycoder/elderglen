@@ -101,14 +101,21 @@ namespace Elderglen
             mgo.transform.SetParent(content, false);
             map = mgo.AddComponent<RawImage>();
             map.raycastTarget = false;
-            frame = UIKit.Image(root, "Frame", UIKit.Circle(256, 6), new Color(0.95f, 0.8f, 0.45f, 0.9f));
-            frame.rectTransform.anchorMin = Vector2.zero; frame.rectTransform.anchorMax = Vector2.one; frame.rectTransform.sizeDelta = new Vector2(10, 10);
-            var n = UIKit.Text(root, "N", "N", 22, UIKit.Gold, true, TextAlignmentOptions_Center());
-            n.rectTransform.anchorMin = n.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-            n.rectTransform.anchoredPosition = new Vector2(0, 8); n.rectTransform.sizeDelta = new Vector2(30, 30);
-            UIKit.Shadow(n);
-            arrow = UIKit.Image(root, "Arrow", ArrowSprite(), new Color(1f, 0.95f, 0.5f));
-            arrow.rectTransform.sizeDelta = new Vector2(22, 26);
+            var frameArt = Art.Sprite("UI_Minimap_Frame");
+            frame = UIKit.Image(root, "Frame", frameArt ?? UIKit.Circle(256, 6), frameArt ? Color.white : new Color(0.95f, 0.8f, 0.45f, 0.9f));
+            frame.rectTransform.anchorMin = Vector2.zero; frame.rectTransform.anchorMax = Vector2.one;
+            // the painted frame ring spans radius 200..256 of a 512 texture: the map disc is 200/256 of its size
+            frame.rectTransform.sizeDelta = frameArt ? new Vector2(Size * 256f / 200f - Size, Size * 256f / 200f - Size) : new Vector2(10, 10);
+            if (!frameArt)
+            {
+                var n = UIKit.Text(root, "N", "N", 22, UIKit.Gold, true, TextAlignmentOptions_Center());
+                n.rectTransform.anchorMin = n.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+                n.rectTransform.anchoredPosition = new Vector2(0, 8); n.rectTransform.sizeDelta = new Vector2(30, 30);
+                UIKit.Shadow(n);
+            }
+            var heroArt = Art.Sprite("UI_Minimap_Hero");
+            arrow = UIKit.Image(root, "Arrow", heroArt ?? ArrowSprite(), heroArt ? Color.white : new Color(1f, 0.95f, 0.5f));
+            arrow.rectTransform.sizeDelta = heroArt ? new Vector2(30, 30) : new Vector2(22, 26);
             group.alpha = 0;
         }
 
@@ -144,8 +151,9 @@ namespace Elderglen
             map.texture = d.texture;
             foreach (var mk in d.markers)
             {
-                var img = UIKit.Image(content, "Marker", UIKit.Circle(32), mk.color);
-                img.rectTransform.sizeDelta = new Vector2(12, 12);
+                var pin = Art.Sprite("UI_Minimap_Pin");
+                var img = UIKit.Image(content, "Marker", pin ?? UIKit.Circle(32), pin ? Color.white : mk.color);
+                img.rectTransform.sizeDelta = pin ? new Vector2(18, 18) : new Vector2(12, 12);
                 markers.Add(img);
             }
         }

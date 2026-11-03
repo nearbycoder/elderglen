@@ -23,7 +23,11 @@ namespace Elderglen
 
         public GreenreachRegion()
         {
-            Mood = new LightingMood { timeFlows = true, fogMul = 1.0f, fogFalloff = 0.03f, fogHeight = 0f, fogStart = 30f, cloudCover = 0.5f, bloom = 0.7f, saturation = 10f };
+            Mood = new LightingMood
+            {
+                timeFlows = true, fogMul = 0.85f, fogFalloff = 0.03f, fogHeight = 0f, fogStart = 30f, cloudCover = 0.5f, bloom = 0.7f, saturation = 8f,
+                clouds = 0.4f, lift = new Color(1.0f, 1.0f, 1.02f), gain = new Color(1.03f, 1.01f, 0.95f),
+            };
             musicDay = "greenreach_day"; musicNight = "greenreach_night";
             ambDay = "amb_field_day"; ambNight = "amb_field_night";
             SaveSpawn = "from_mossbrook"; RespawnSpawn = "from_mossbrook";
@@ -203,6 +207,126 @@ namespace Elderglen
                     Breakable.Create(root, P(pp.x, pp.y), Breakable.Kind.Grass).dropChance = 0.45f;
                 }
 
+            // ---------------- composition: copses, flower drifts, tall grass, the life of an old road
+            var cmp = new System.Random(44);
+            var copses = new List<Vector2>();
+            for (int c = 0; c < 9; c++)
+            {
+                Vector2 cc = Vector2.zero; bool ok = false;
+                for (int k = 0; k < 60 && !ok; k++)
+                {
+                    cc = new Vector2((float)cmp.NextDouble() * 300 - 150, (float)cmp.NextDouble() * 300 - 150);
+                    ok = Free(cc) && copses.TrueForAll(o => Vector2.Distance(o, cc) > 32f);
+                }
+                if (!ok) continue;
+                copses.Add(cc);
+                int species = cmp.Next(0, 6);
+                int n = 4 + cmp.Next(0, 4);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (float)cmp.NextDouble() * Mathf.PI * 2, r = 2.5f + (float)cmp.NextDouble() * 8f;
+                    var tp = cc + new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+                    if (!Free(tp)) continue;
+                    Kit.Tree(root, P(tp.x, tp.y), 0.9f + (float)cmp.NextDouble() * 0.6f, species + (cmp.NextDouble() < 0.25 ? 1 : 0));
+                }
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = (float)cmp.NextDouble() * Mathf.PI * 2, r = 3f + (float)cmp.NextDouble() * 9f;
+                    var bp = cc + new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+                    if (!Free(bp)) continue;
+                    if (cmp.NextDouble() < 0.5) Kit.Bush(root, P(bp.x, bp.y), 0.7f + (float)cmp.NextDouble() * 0.6f);
+                    else Kit.Fern(root, P(bp.x, bp.y), 0.9f + (float)cmp.NextDouble() * 0.5f);
+                }
+            }
+            string[] flowerIds = { "Flowers_Daisy", "Flowers_Poppy", "Flowers_Bluebell", "Flowers_Lupin" };
+            for (int dft = 0; dft < 14; dft++)
+            {
+                var dc = new Vector2((float)cmp.NextDouble() * 320 - 160, (float)cmp.NextDouble() * 320 - 160);
+                if (!Free(dc)) continue;
+                string fid = flowerIds[cmp.Next(flowerIds.Length)];
+                float ang = (float)cmp.NextDouble() * Mathf.PI;
+                int n = 14 + cmp.Next(0, 12);
+                for (int i = 0; i < n; i++)
+                {
+                    float u = (float)cmp.NextDouble() * 2 - 1, v = (float)cmp.NextDouble() * 2 - 1;
+                    if (u * u + v * v > 1) continue;
+                    var fp = dc + new Vector2(u * 8f * Mathf.Cos(ang) - v * 4f * Mathf.Sin(ang), u * 8f * Mathf.Sin(ang) + v * 4f * Mathf.Cos(ang));
+                    if (!Free(fp)) continue;
+                    Prim.Place(fid, root, P(fp.x, fp.y), (float)cmp.NextDouble() * 360f, 0.9f + (float)cmp.NextDouble() * 0.4f, false, Surface.Grass);
+                }
+            }
+            string[] grassIds = { "Grass_A", "Grass_B", "Grass_C", "Grass_D", "GrassPatch_A", "GrassPatch_B" };
+            for (int i = 0; i < 170; i++)
+            {
+                Vector2 gp;
+                if (i < 95)
+                {
+                    int seg = cmp.Next(0, River.Length - 1);
+                    Vector2 a0 = River[seg], a1 = River[seg + 1];
+                    Vector2 q = Vector2.Lerp(a0, a1, (float)cmp.NextDouble());
+                    Vector2 sd = new Vector2(-(a1 - a0).normalized.y, (a1 - a0).normalized.x) * ((cmp.NextDouble() > 0.5 ? 1 : -1) * (9f + (float)cmp.NextDouble() * 5f));
+                    gp = q + sd;
+                    if (Mathf.Abs(gp.x) > 170 || Mathf.Abs(gp.y) > 170 || Mathf.Abs(gp.y - Bridge.y) < 7) continue;
+                }
+                else { gp = new Vector2((float)cmp.NextDouble() * 320 - 160, (float)cmp.NextDouble() * 320 - 160); if (!Free(gp)) continue; }
+                Prim.Place(grassIds[cmp.Next(grassIds.Length)], root, P(gp.x, gp.y) - Vector3.up * 0.05f, (float)cmp.NextDouble() * 360f, 0.8f + (float)cmp.NextDouble() * 0.5f, false, Surface.Grass);
+            }
+            // split-rail fences along stretches of the road
+            bool rail = Art.HasModel("Fence_Rail_4m");
+            if (rail || Art.HasModel("Fence_2m"))
+            {
+                float segLen = rail ? 4f : 2f; string fid = rail ? "Fence_Rail_4m" : "Fence_2m";
+                for (int run = 0; run < 7; run++)
+                {
+                    int si = cmp.Next(1, Road.Length - 2);
+                    Vector2 a0 = Road[si], a1 = Road[si + 1];
+                    Vector2 dir = (a1 - a0).normalized; Vector2 nrm = new(-dir.y, dir.x);
+                    float sideSign = cmp.NextDouble() < 0.5 ? 1 : -1;
+                    float len = Vector2.Distance(a0, a1);
+                    float start = (float)cmp.NextDouble() * Mathf.Max(0, len - 24f);
+                    int n = 3 + cmp.Next(0, 4);
+                    for (int k = 0; k < n; k++)
+                    {
+                        float along = start + (k + 0.5f) * segLen;
+                        if (along > len - 2) break;
+                        Vector2 fp = a0 + dir * along + nrm * sideSign * 5.5f;
+                        if (HeightField.DistToPath(fp, River, out _) < 10f) break;
+                        float yaw = Mathf.Atan2(-dir.y, dir.x) * Mathf.Rad2Deg;
+                        bool broken = k == n - 1 && rail && Art.HasModel("Fence_Rail_Broken") && cmp.NextDouble() < 0.5;
+                        Prim.Place(broken ? "Fence_Rail_Broken" : fid, root, P(fp.x, fp.y) - Vector3.up * 0.05f, yaw, 1f, true, Surface.Wood);
+                    }
+                }
+            }
+            // a wayside shrine by the crossroads, hay in the meadow by the Mossbrook road, a broken cart, dead trees, cairns, mossy boulders
+            var shrine = Prim.Place("Shrine_Roadside", root, P(-14f, 50f), 140, 1f, true, Surface.Stone);
+            if (shrine)
+            {
+                var sl = Kit.Find(shrine.transform, "socket_light");
+                var lg = new GameObject("CandleLight"); lg.transform.SetParent(sl ? sl : shrine.transform, false);
+                if (!sl) lg.transform.localPosition = new Vector3(0, 0.9f, 0.3f);
+                var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.75f, 0.4f); l.range = 5f; l.intensity = 1.4f; l.shadows = LightShadows.None;
+                lg.AddComponent<Flicker>(); lg.AddComponent<NightLight>();
+                Fx.Fire(sl ? sl : shrine.transform, sl ? Vector3.zero : new Vector3(0, 0.9f, 0.3f), 0.25f, false);
+            }
+            Prim.Place("Cart_Broken", root, P(-33f, -2f), 25, 1f, true, Surface.Wood);
+            for (int i = 0; i < 6; i++)
+            {
+                var hp = new Vector2(-98 + (float)cmp.NextDouble() * 26, 104 + (float)cmp.NextDouble() * 24);
+                if (Free(hp)) Prim.Place("Haycock_A", root, P(hp.x, hp.y), (float)cmp.NextDouble() * 360f, 0.9f + (float)cmp.NextDouble() * 0.3f, true, Surface.Grass);
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                var dp = new Vector2((float)cmp.NextDouble() * 320 - 160, (float)cmp.NextDouble() * 320 - 160);
+                if (Free(dp)) Prim.Place("DeadTree_A", root, P(dp.x, dp.y) - Vector3.up * 0.1f, (float)cmp.NextDouble() * 360f, 0.9f + (float)cmp.NextDouble() * 0.4f, true, Surface.Wood);
+            }
+            foreach (var cp in new[] { new Vector2(150, -140), new Vector2(-150, 24), new Vector2(44, 152), new Vector2(-30, -150) })
+                if (Free(cp)) Prim.Place("Cairn_A", root, P(cp.x, cp.y), (float)cmp.NextDouble() * 360f, 1f, true, Surface.Stone);
+            for (int i = 0; i < 7; i++)
+            {
+                var bp = new Vector2((float)cmp.NextDouble() * 320 - 160, (float)cmp.NextDouble() * 320 - 160);
+                if (Free(bp)) Prim.Place("Boulder_Mossy_A", root, P(bp.x, bp.y) - Vector3.up * 0.3f, (float)cmp.NextDouble() * 360f, 0.8f + (float)cmp.NextDouble() * 0.6f, true, Surface.Stone);
+            }
+
             // daytime residents
             Enemies.Spawn("Podspitter", enemiesRoot, P(-48, -34));
             Enemies.Spawn("Podspitter", enemiesRoot, P(-80, -62));
@@ -212,7 +336,8 @@ namespace Elderglen
 
             Ambient.Motes(root, new Vector3(0, 3, 0), 120f, 160);
 
-            GrassField.Create(root, hf, new Rect(-180, -180, 360, 360), 6f,
+            Horizon.Build(root, 950f, 5);
+            GrassField.Create(root, hf, new Rect(-180, -180, 360, 360), 4.2f,
                 (x, z) =>
                 {
                     var p = new Vector2(x, z);
@@ -223,7 +348,22 @@ namespace Elderglen
                     return Mathf.Clamp01(Mathf.InverseLerp(2.6f, 6f, rd)) * (0.65f + HeightField.Noise(x, z, 0.04f, 2, 6f) * 0.7f);
                 },
                 (x, z) => 0.7f + Mathf.Clamp01(HeightField.Noise(x, z, 0.02f, 3, 9f) + 0.4f) * 0.9f,
-                (x, z) => Mathf.Clamp01(0.25f + HeightField.Noise(x, z, 0.01f, 2, 17f) * 0.8f - z * 0.0015f), Art.Mat("GrassField"), 9);
+                (x, z) => Mathf.Clamp01(0.12f + HeightField.Noise(x, z, 0.01f, 2, 17f) * 0.6f - z * 0.001f), Art.Mat("GrassField"), 9);
+
+            // ---------------- life
+            var life = new System.Random(61);
+            Wildlife.Birds(root, Wildlife.TreePerches(root, hf.H, life, 140), 18, 1);
+            Wildlife.Butterflies(root, Wildlife.FlowerSpots(root, 140), 22, 2);
+            Wildlife.Fish(root, River, (x, z) => hf.H(x, z), 2.6f, 10, 3, 4f);
+            var riverSpots = new List<Vector3>();
+            for (int i = 0; i < River.Length - 1; i++) for (int k = 0; k < 3; k++) { Vector2 q = Vector2.Lerp(River[i], River[i + 1], k / 3f); if (Mathf.Abs(q.x) < 170 && Mathf.Abs(q.y) < 170) riverSpots.Add(new Vector3(q.x, hf.H(q.x, q.y) + 2.6f, q.y)); }
+            Wildlife.Butterflies(root, riverSpots, 6, 4, true);
+            Wildlife.Squirrels(root, Wildlife.TreeBases(root), 4, 5);
+            // a doe and her companions graze by the copses, well off the road
+            var grazing = new List<Vector3>();
+            foreach (var cc in copses) { if (Free(cc + new Vector2(12, 0))) grazing.Add(P(cc.x + 12, cc.y)); if (Free(cc - new Vector2(12, 0))) grazing.Add(P(cc.x - 12, cc.y)); }
+            Wildlife.Deer(root, grazing, 3, 6);
+            Wildlife.Leaves(root, P(LoneTree.x, LoneTree.y), 7f, 10f, 30, new Color(0.6f, 0.62f, 0.25f));
         }
 
         static float RiverXAt(float z)

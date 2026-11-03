@@ -11,7 +11,7 @@ namespace Elderglen
         CanvasGroup group;
         readonly List<Image> hearts = new();
         TextMeshProUGUI glimmerText, keyText, areaText, areaSub, toastText, aLabel, seedText, emberText;
-        Image keyIcon, reticle, targetArrow, barTop, barBot, fenIcon;
+        Image keyIcon, reticle, targetArrow, barTop, barBot, fenIcon, areaDivider;
         CanvasGroup areaGroup, toastGroup, keyGroup;
         class Btn { public RectTransform r; public Image ring, icon; public TextMeshProUGUI glyph, label; }
         Btn bA, bB, bX, bY, bR;
@@ -86,9 +86,11 @@ namespace Elderglen
             emberText.rectTransform.sizeDelta = new Vector2(80, 30);
 
             // Fen
-            fenIcon = UIKit.Image(root, "Fen", UIKit.Circle(64), new Color(1f, 0.95f, 0.7f, 0.0f));
+            var fenArt = Art.Sprite("UI_Icon_Fen");
+            fenIcon = UIKit.Image(root, "Fen", fenArt ?? UIKit.Circle(64), new Color(1f, 0.95f, 0.7f, 0.0f));
+            fenIcon.preserveAspect = true;
             var fr = fenIcon.rectTransform; fr.anchorMin = fr.anchorMax = new Vector2(1, 1); fr.pivot = new Vector2(1, 1);
-            fr.anchoredPosition = new Vector2(-380, -44); fr.sizeDelta = new Vector2(40, 40);
+            fr.anchoredPosition = new Vector2(-380, -40); fr.sizeDelta = fenArt ? new Vector2(52, 52) : new Vector2(40, 40);
             var fl = UIKit.Text(fenIcon.transform, "Label", "LB  Fen", 22, UIKit.Cream, true, TextAlignmentOptions.Right);
             fl.rectTransform.anchorMin = fl.rectTransform.anchorMax = new Vector2(0, 0.5f); fl.rectTransform.pivot = new Vector2(1, 0.5f);
             fl.rectTransform.anchoredPosition = new Vector2(-8, 0); fl.rectTransform.sizeDelta = new Vector2(160, 30);
@@ -96,17 +98,35 @@ namespace Elderglen
             // area name
             var ar = UIKit.Rect(root, "Area", new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(1400, 160));
             areaGroup = ar.gameObject.AddComponent<CanvasGroup>(); areaGroup.alpha = 0;
+            var bannerArt = Art.Sprite("UI_AreaBanner");
+            if (bannerArt)
+            {
+                var ab = UIKit.Image(ar, "Ribbon", bannerArt, new Color(1, 1, 1, 0.9f));
+                ab.type = Image.Type.Sliced;
+                ab.rectTransform.anchorMin = new Vector2(0.5f, 0.5f); ab.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                ab.rectTransform.sizeDelta = new Vector2(1100, 170); ab.rectTransform.anchoredPosition = new Vector2(0, 6);
+            }
             areaText = UIKit.Text(ar, "Name", "", 76, UIKit.Cream, true, TextAlignmentOptions.Center);
             areaText.rectTransform.anchorMin = new Vector2(0, 0.35f); areaText.rectTransform.anchorMax = Vector2.one; areaText.rectTransform.sizeDelta = Vector2.zero;
             UIKit.Shadow(areaText, 3, 0.7f);
             areaSub = UIKit.Text(ar, "Rule", "", 26, UIKit.Gold, true, TextAlignmentOptions.Center);
             areaSub.rectTransform.anchorMin = Vector2.zero; areaSub.rectTransform.anchorMax = new Vector2(1, 0.35f); areaSub.rectTransform.sizeDelta = Vector2.zero;
+            var dividerArt = Art.Sprite("UI_Divider");
+            if (dividerArt)
+            {
+                areaDivider = UIKit.Image(ar, "Divider", dividerArt, Color.white);
+                areaDivider.preserveAspect = true;
+                areaDivider.rectTransform.anchorMin = areaDivider.rectTransform.anchorMax = new Vector2(0.5f, 0.3f);
+                areaDivider.rectTransform.sizeDelta = new Vector2(520, 34); areaDivider.rectTransform.anchoredPosition = new Vector2(0, 0);
+            }
 
             // toast
             var tr = UIKit.Rect(root, "Toast", new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 330), new Vector2(1000, 64));
             toastGroup = tr.gameObject.AddComponent<CanvasGroup>(); toastGroup.alpha = 0;
-            var tbg = UIKit.Image(tr, "Bg", UIKit.Rounded(28), UIKit.Ink);
-            tbg.rectTransform.anchorMin = Vector2.zero; tbg.rectTransform.anchorMax = Vector2.one; tbg.rectTransform.sizeDelta = Vector2.zero;
+            var toastArt = Art.Sprite("UI_Panel_Toast");
+            var tbg = UIKit.Image(tr, "Bg", toastArt ?? UIKit.Rounded(28), toastArt ? Color.white : UIKit.Ink);
+            tbg.type = Image.Type.Sliced;
+            tbg.rectTransform.anchorMin = Vector2.zero; tbg.rectTransform.anchorMax = Vector2.one; tbg.rectTransform.sizeDelta = toastArt ? new Vector2(0, 12) : Vector2.zero;
             toastText = UIKit.Text(tr, "Text", "", 32, UIKit.Cream, false, TextAlignmentOptions.Center);
             toastText.rectTransform.anchorMin = Vector2.zero; toastText.rectTransform.anchorMax = Vector2.one; toastText.rectTransform.sizeDelta = Vector2.zero;
 
@@ -124,9 +144,10 @@ namespace Elderglen
         {
             var b = new Btn();
             b.r = UIKit.Rect(parent, "Btn" + glyph, new Vector2(1, 1), new Vector2(1, 1), new Vector2(0.5f, 0.5f), pos, new Vector2(size, size));
-            var back = UIKit.Image(b.r, "Back", UIKit.Circle(128), new Color(0.05f, 0.05f, 0.04f, 0.55f));
+            var backArt = Art.Sprite("UI_Hud_ButtonBack"); var ringArt = Art.Sprite("UI_Hud_ButtonRing");
+            var back = UIKit.Image(b.r, "Back", backArt ?? UIKit.Circle(128), backArt ? Color.white : new Color(0.05f, 0.05f, 0.04f, 0.55f));
             back.rectTransform.anchorMin = Vector2.zero; back.rectTransform.anchorMax = Vector2.one; back.rectTransform.sizeDelta = Vector2.zero;
-            b.ring = UIKit.Image(b.r, "Ring", UIKit.Circle(128, 7), c);
+            b.ring = UIKit.Image(b.r, "Ring", ringArt ?? UIKit.Circle(128, 7), c);
             b.ring.rectTransform.anchorMin = Vector2.zero; b.ring.rectTransform.anchorMax = Vector2.one; b.ring.rectTransform.sizeDelta = Vector2.zero;
             b.icon = UIKit.Image(b.r, "Icon", null, Color.white);
             b.icon.rectTransform.anchorMin = new Vector2(0.15f, 0.15f); b.icon.rectTransform.anchorMax = new Vector2(0.85f, 0.85f); b.icon.rectTransform.sizeDelta = Vector2.zero;
@@ -152,7 +173,8 @@ namespace Elderglen
         {
             if (string.IsNullOrEmpty(name)) return;
             areaText.text = name;
-            areaSub.text = sub ?? "— ✦ —";
+            areaSub.text = sub ?? (areaDivider ? "" : "— ✦ —");
+            if (areaDivider) areaDivider.enabled = sub == null;
             areaTimer = 4f;
         }
 
@@ -208,6 +230,8 @@ namespace Elderglen
             string dungeon = g.CurrentRegion != null ? g.CurrentRegion.DungeonId : null;
             keyGroup.alpha = dungeon != null ? 1 : 0;
             if (dungeon != null) keyText.text = "×" + s.Keys(dungeon);
+            // on a touch screen the minimap takes the corner under the hearts: the keys sit below it
+            ((RectTransform)keyGroup.transform).anchoredPosition = TouchControls.Active ? new Vector2(48, -360) : new Vector2(48, -150);
 
             // buttons
             var p = g.Player;
@@ -274,8 +298,13 @@ namespace Elderglen
             }
             else
             {
-                bg.sprite = UIKit.Circle(64); bg.color = b.ring.color; b.glyph.text = GameInput.Glyph(name);
-                bg.rectTransform.sizeDelta = new Vector2(GameInput.LastDevice == Device.Keyboard && b.glyph.text.Length > 2 ? 56 : 30, 30);
+                string text = GameInput.Glyph(name);
+                bool wide = text.Length > 2;
+                var cap = GameInput.LastDevice == Device.Keyboard ? Art.Sprite(wide ? "UI_Key_Wide" : "UI_Key_Generic") : null;
+                bg.sprite = cap ?? UIKit.Circle(64); bg.color = cap ? Color.white : b.ring.color;
+                b.glyph.text = text;
+                b.glyph.color = cap ? new Color(0.16f, 0.12f, 0.08f) : Color.black;
+                bg.rectTransform.sizeDelta = cap ? (wide ? new Vector2(66, 33) : new Vector2(34, 34)) : new Vector2(GameInput.LastDevice == Device.Keyboard && wide ? 56 : 30, 30);
             }
         }
 

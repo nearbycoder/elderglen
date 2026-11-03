@@ -530,6 +530,45 @@ def hero_clips(body):
     A(keyed("wave", 40, [(0, idle_base), (5, wave_side), (9, wave_a), (13, wave_b), (17, wave_a), (21, wave_b), (25, wave_a), (29, wave_b),
                          (34, wave_side), (40, idle_base)],
             feet=feet_idle, fn=breathe(0.6, 40)))
+    # --- idle life: idle_look and idle_stretch (~3 s each). Both start and end on the exact frame-0
+    # pose of `idle` (same base, same feet, a breathing layer whose period divides the length), so the
+    # game can blend them in and out of the idle loop at any time.
+    import rig_humanoid as RH
+    L_IDLE = 90
+    shift = merge(STAND, {"hips_loc": (0.012, 0, -0.014), "hips": (0, 3, -2.5), "spine": (2, -2, 2), "chest": (-1, -2, 1),
+                          "head": (-3, 3, -1.5), "upper_arm.L": (-3, 4, -24), "upper_arm.R": (-3, -4, 20)})
+    A(keyed("idle_look", L_IDLE, [
+        (0, idle_base),
+        (12, merge(idle_base, {"head": (-2, 26, 2), "neck": (2, 10, 0), "chest": (-1, 5, -1), "spine": (2, 4, -2)})),
+        (28, merge(idle_base, {"head": (0, 30, 5), "neck": (3, 12, 0), "chest": (-1, 6, -1), "spine": (2, 4, -2)})),
+        (40, merge(idle_base, {"head": (-3, 4, 0), "neck": (3, 2, 0)})),
+        (52, merge(shift, {"head": (-4, -18, -2), "neck": (2, -8, 0)})),
+        (66, merge(shift, {"head": (-2, -24, -5), "neck": (3, -10, 0)})),
+        (78, merge(shift, {"head": (-3, -4, 0)})),
+        (L_IDLE, idle_base)], loop=False, feet=feet_idle, fn=breathe(1.0, 45, 1.0)))
+    hands_up = merge(idle_base, {"shoulder.L": (0, 0, 6), "upper_arm.L": (20, 0, 10), "forearm.L": (110, 0, 0), "hand.L": (0, 0, 0)}, FISTS, FIST)
+    over = merge(idle_base, {"hips_loc": (-0.006, 0.0, -0.004), "spine": (-3, 0, 0), "chest": (-4, 0, 0), "neck": (-8, 0, 0), "head": (-14, 0, 0),
+                             "shoulder.L": (0, 0, 8), "upper_arm.L": (30, -20, 125), "forearm.L": (20, 0, 0), "hand.L": (-15, 0, 0)}, FISTS, FIST)
+    over_max = merge(over, {"upper_arm.L": (34, -24, 132), "forearm.L": (6, 0, 0), "hand.L": (-25, 0, 0), "fingers.L": (10, 0, 0), "thumb.L": (10, 0, 0),
+                            "head": (-17, 0, 3), "spine": (-4, 0, -2)})
+    rub = merge(idle_base, {"upper_arm.R": (40, -30, -108), "forearm.R": (100, 0, 0), "hand.R": (-20, 0, 0), "fingers.R": (40, 0, 0),
+                            "head": (6, 8, -6), "neck": (4, 4, 0)})
+    rub2 = merge(rub, {"upper_arm.R": (44, -26, -112), "forearm.R": (96, 0, 0), "hand.R": (-28, 0, 6), "fingers.R": (55, 0, 0), "head": (8, -6, 8), "neck": (5, -3, 0)})
+    roll_sh = merge(idle_base, {"upper_arm.R": (10, -6, 30), "forearm.R": (30, 0, 0), "shoulder.L": (0, 0, 5), "shoulder.R": (0, 0, -5), "head": (-2, 0, 0)})
+    head_tgt = Vector((-0.134 * body.hs, 0.012 * body.hs, body.HC[2] + 0.035 * body.hs))
+
+    def rub_hands(f, pose):
+        # the right hand ruffles the hair behind the right ear (IK), blended in and out of the keyed arm
+        w = ss((f - 40) / 8) * (1 - ss((f - 60) / 10))
+        if w <= 1e-3:
+            return {}
+        fk = RH.ARM.pose.bones["hand.R"].head.copy()
+        return {"R": (fk.lerp(head_tgt, w), (-1.0, 0.0, 0.3))}
+    A(keyed("idle_stretch", L_IDLE, [
+        (0, idle_base), (8, hands_up), (20, over), (32, over_max), (44, rub), (58, rub2), (70, roll_sh),
+        (80, merge(idle_base, {"shoulder.L": (0, 0, -4)})), (L_IDLE, idle_base)],
+        loop=False, feet=feet_idle, fn=breathe(1.0, 90, 1.0), hands=rub_hands))
+
     # clips where the sword may be in hand with the arm hanging/crouched: keep the blade turned out
     def blade_clear(c, twist=55.0, tilt=-28.0, out=8.0):
         c0 = c.fn

@@ -21,6 +21,7 @@ TEX = 1024
 CAM = (0.8, 3.6)
 GLOW = ["eye_glow"]
 SIGMA = 0.02
+UV_MARGIN = 2
 
 P = dict(Hm.WREN, name="Twigling", H=1.62, head_h=0.27, sz=1.1, sx=0.82, girth=0.55, hand=1.15, foot=1.0, arm=1.12,
          eye_r=0.02, head_w=1.05)
@@ -41,7 +42,18 @@ def skeleton():
     return Hm.skeleton(BODY)
 
 
-def strands(a, b, r, n=3, twist=1.6, spread=None, seed=0, taper=0.7):
+CENTRELINES = []     # polylines recorded while building, for the seam-based unwrap (char_bake.seam_unwrap)
+
+
+def rec(pts, mirror=False):
+    """Record a polyline (and its X mirror for limbs) for the UV seams."""
+    pts = np.asarray(pts, float)
+    CENTRELINES.append(pts)
+    if mirror:
+        CENTRELINES.append(pts * np.array((-1.0, 1.0, 1.0)))
+
+
+def strands(a, b, r, n=3, twist=1.6, spread=None, seed=0, taper=0.7, mirror=False):
     a, b = np.asarray(a, float), np.asarray(b, float)
     d = b - a
     L = np.linalg.norm(d)
@@ -60,6 +72,8 @@ def strands(a, b, r, n=3, twist=1.6, spread=None, seed=0, taper=0.7):
             pts.append(a + d * t + (u * math.cos(th) + v * math.sin(th)) * sp)
             rr.append(r * (1 - (1 - taper) * t))
         pts = np.array(pts)
+        if i == 0:
+            rec([a, b], mirror)      # one axis per bundle: the twisted strands unwrap as a single grooved tube
         lo, hi = pts.min(0) - r * 1.5, pts.max(0) + r * 1.5
         parts.append(S.bounded(S.chain(list(pts), rr, k=0.0), lo, hi))
     return S.union(*parts, k=r * 0.4)
@@ -71,27 +85,36 @@ def build(mats):
     hs = b.hs
     lim = []
     seed = 0
+    CENTRELINES.clear()
     # left side limbs (mirrored below)
-    lim.append(strands(b.shoulder, b.elbow, 0.011, 3, seed=1))
-    lim.append(strands(b.elbow, b.wrist, 0.009, 3, seed=2))
-    lim.append(strands(b.hipj, b.knee, 0.013, 3, seed=3))
-    lim.append(strands(b.knee, b.ankle, 0.011, 3, seed=4))
+    lim.append(strands(b.shoulder, b.elbow, 0.011, 3, seed=1, mirror=True))
+    lim.append(strands(b.elbow, b.wrist, 0.009, 3, seed=2, mirror=True))
+    lim.append(strands(b.hipj, b.knee, 0.013, 3, seed=3, mirror=True))
+    lim.append(strands(b.knee, b.ankle, 0.011, 3, seed=4, mirror=True))
     lim.append(S.sphere(b.knee + V3(0, -0.01, 0), 0.028))
     lim.append(S.sphere(b.elbow, 0.022))
     # hand: three long claw twigs + a thumb twig
     hd, n, ts = b.armdir, b.palm_n, b.thumb_side
     palm = S.ellipsoid(b.wrist + hd * 0.035, (0.022, 0.022, 0.03))
     claws = []
+    rec([b.wrist, b.wrist + hd * 0.035], mirror=True)
     for i, off in enumerate((-0.016, 0.0, 0.016)):
         p0 = b.knuckle + ts * off
         p1 = p0 + hd * 0.05 + n * 0.012
         p2 = p1 + hd * 0.04 + n * 0.03
-        claws.append(S.chain([b.wrist + hd * 0.03 + ts * off * 0.5, p0, p1, p2], [0.008, 0.007, 0.005, 0.0012]))
-    thumb = S.chain([b.thumb_base, b.thumb_tip + n * 0.01, b.thumb_tip + n * 0.025 + hd * 0.02], [0.007, 0.005, 0.0012])
+        cp = [b.wrist + hd * 0.03 + ts * off * 0.5, p0, p1, p2]
+        rec(cp, mirror=True)
+        claws.append(S.chain(cp, [0.008, 0.007, 0.005, 0.0012]))
+    tp = [b.thumb_base, b.thumb_tip + n * 0.01, b.thumb_tip + n * 0.025 + hd * 0.02]
+    rec(tp, mirror=True)
+    thumb = S.chain(tp, [0.007, 0.005, 0.0012])
     # feet: splayed roots
-    foot = S.union(*[S.chain([b.ankle, b.ankle + V3(dx, -0.06, -0.05), b.ankle + V3(dx * 1.6, -0.15, -0.08)], [0.014, 0.01, 0.003])
-                     for dx in (-0.025, 0.0, 0.025)],
-                   S.chain([b.ankle, b.ankle + V3(0, 0.05, -0.06), b.ankle + V3(0, 0.08, -0.085)], [0.013, 0.008, 0.003]), k=0.01)
+    toes = [[b.ankle, b.ankle + V3(dx, -0.06, -0.05), b.ankle + V3(dx * 1.6, -0.15, -0.08)] for dx in (-0.025, 0.0, 0.025)]
+    toes.append([b.ankle, b.ankle + V3(0, 0.05, -0.06), b.ankle + V3(0, 0.08, -0.085)])
+    for tpts in toes:
+        rec(tpts, mirror=True)
+    foot = S.union(*[S.chain(tpts, [0.014, 0.01, 0.003]) for tpts in toes[:3]],
+                   S.chain(toes[3], [0.013, 0.008, 0.003]), k=0.01)
     side = S.union(*lim, palm, *claws, thumb, foot, k=0.006)
     limbs = S.mirror_x(side)
     # spine, ribs, pelvis knot
@@ -101,8 +124,12 @@ def build(mats):
         w = 0.085 - 0.01 * abs(j - 1.5)
         for s in (-1, 1):
             pts = [V3(0, 0.045, z + 0.01), V3(s * w, 0.02, z), V3(s * w * 1.05, -0.04, z - 0.015), V3(s * w * 0.4, -0.075, z - 0.03)]
+            rec(pts)
             ribs.append(S.chain(pts, [0.008, 0.007, 0.006, 0.004]))
-    collar = S.chain([b.shoulder * V3(-1, 1, 1), b.neck_base + V3(0, -0.01, -0.03), b.shoulder], [0.011, 0.012, 0.011])
+    cpts = [b.shoulder * V3(-1, 1, 1), b.neck_base + V3(0, -0.01, -0.03), b.shoulder]
+    rec(cpts)
+    collar = S.chain(cpts, [0.011, 0.012, 0.011])
+    rec([b.pelvis + V3(-0.12, 0, 0.01), b.pelvis + V3(0.12, 0, 0.01)])
     pelvis = S.union(S.ellipsoid(b.pelvis + V3(0, 0, 0.01), (0.09, 0.055, 0.05)),
                      S.capsule(b.hipj * V3(-1, 1, 1), b.hipj, 0.025), k=0.03)
     nzp = S.noise(3, 5, 60.0)
@@ -129,7 +156,11 @@ def build(mats):
     inner = S.ellipsoid(HC, (0.088, 0.083, 0.098))
     shell = S.subtract(gourd, inner, *holes, mouth_w, k=0.003)
     glow = S.union(*[S.sphere(e + V3(0, 0.03, 0), 0.016) for e in eyes_c])
-    stem = S.chain([HC + V3(0, 0, 0.15), HC + V3(0.01, 0.005, 0.19), HC + V3(0.03, 0.01, 0.21)], [0.012, 0.009, 0.006])
+    spts = [HC + V3(0, 0, 0.15), HC + V3(0.01, 0.005, 0.19), HC + V3(0.03, 0.01, 0.21)]
+    rec(spts)
+    rec([HC + V3(0, 0, -0.14), HC + V3(0, 0, 0.14)])
+    CENTRELINES[-1] = (CENTRELINES[-1], (0, -1, 0))      # gourd: seam at the back of the head
+    stem = S.chain(spts, [0.012, 0.009, 0.006])
     leaf = S.ellipsoid(HC + V3(0.05, 0.01, 0.2), (0.03, 0.012, 0.004), rot=(0, -20, 10))
     dark_in = S.ellipsoid(HC, (0.085, 0.08, 0.095))
     head = S.union(shell, glow, stem, leaf, S.offset(dark_in, -0.002))
@@ -140,9 +171,33 @@ def build(mats):
     return parts, {}
 
 
+def centrelines():
+    return list(CENTRELINES)
+
+
 def tint(obj, info):
+    """Painterly variation: lighter/darker twigs, warm/cool patches, mossy green at the joints, a
+    warm gradient on the gourd with a green blush by the stem."""
     v = C.verts_np(obj)
-    return np.ones((len(v), 3)) * (0.8 + 0.2 * np.clip(v[:, 2] / 1.5, 0, 1))[:, None]
+    b = BODY
+    t = np.ones((len(v), 3)) * (0.82 + 0.18 * np.clip(v[:, 2] / 1.5, 0, 1))[:, None]
+    low = S.noise(21, 4, 7.0)(v)
+    low2 = S.noise(22, 4, 4.0)(v)
+    t *= (1 + 0.14 * low)[:, None]
+    t[:, 0] *= 1 + 0.07 * low2
+    t[:, 2] *= 1 - 0.09 * low2
+    for J in (b.knee, b.elbow, b.shoulder, b.hipj, b.ankle):
+        for sx in (-1, 1):
+            c = J * V3(sx, 1, 1)
+            w = np.exp(-np.sum(((v - c) / 0.05) ** 2, 1))
+            t *= 1 - 0.55 * w[:, None] * (1 - np.array((0.72, 0.9, 0.5)))
+    HC = b.HC + V3(0, 0, -0.02)
+    d = np.linalg.norm(v - HC, axis=1)
+    head = d < 0.2
+    t[head] *= (1.0 + 0.14 * np.clip((v[head, 2] - HC[2]) / 0.12, -1, 1))[:, None]
+    stem = np.exp(-np.sum(((v - (HC + V3(0, 0, 0.14))) / 0.06) ** 2, 1))
+    t *= 1 - 0.5 * stem[:, None] * (1 - np.array((0.8, 1.0, 0.6)))
+    return t
 
 
 def clips(info):

@@ -1,6 +1,6 @@
 """Diorama renders assembled from the EXPORTED FBX files (so they double as an integration test).
 
-    blender -b -P ArtSource/environment/dioramas.py -- [village] [dungeon] [warden] [field]
+    blender -b -P ArtSource/environment/dioramas.py -- [village] [dungeon] [dungeon_ceiling] [warden] [field] [far]
 
 Writes ArtSource/_renders/environment/_dioramas/*.png
 """
@@ -23,9 +23,10 @@ OUT = os.path.join(C.RENDERS, "_dioramas")
 _cache = {}
 
 
-def place(cat, aid, loc=(0, 0, 0), rot_z=0.0, scale=1.0, lod1=False):
-    """Import an FBX (first time) and place a linked duplicate of its hierarchy."""
-    key = (cat, aid)
+def place(cat, aid, loc=(0, 0, 0), rot_z=0.0, scale=1.0, lod=0, rot=None):
+    """Import an FBX (first time) and place a linked duplicate of its hierarchy. lod=2 shows only the
+    <Id>_LOD2 impostor cards (trees), lod=0 the LOD0 meshes. rot = full Euler (overrides rot_z)."""
+    key = (cat, aid, lod)
     if key not in _cache:
         before = set(bpy.data.objects)
         bpy.ops.import_scene.fbx(filepath=os.path.join(ENV, cat, aid + ".fbx"))
@@ -39,11 +40,14 @@ def place(cat, aid, loc=(0, 0, 0), rot_z=0.0, scale=1.0, lod1=False):
                             if not s.material.name.startswith("_imp"):
                                 s.material.name = "_imp_" + nm
                             s.material = C.get_material(nm)
-                if o.name.startswith("collider") or o.name.split(".")[0].endswith(("_LOD1", "_LOD2")):
+                base = o.name.split(".")[0]
+                hide = o.name.startswith("collider") or base.endswith(("_LOD1", "_LOD2")) if lod == 0 else \
+                    (o.name.startswith("collider") or not base.endswith("_LOD2"))
+                if hide:
                     o.hide_render = True
                     o.hide_viewport = True
         roots = [o for o in objs if o.parent is None]
-        coll = bpy.data.collections.new(f"src_{aid}")
+        coll = bpy.data.collections.new(f"src_{aid}_{lod}")
         for o in objs:
             for c in o.users_collection:
                 c.objects.unlink(o)
@@ -55,7 +59,7 @@ def place(cat, aid, loc=(0, 0, 0), rot_z=0.0, scale=1.0, lod1=False):
     inst.instance_collection = coll
     bpy.context.scene.collection.objects.link(inst)
     inst.location = loc
-    inst.rotation_euler = (0, 0, rot_z)
+    inst.rotation_euler = rot if rot is not None else (0, 0, rot_z)
     inst.scale = (scale, scale, scale)
     return inst
 
@@ -100,7 +104,7 @@ def strip(points, width, mat, z=0.01):
     return ob
 
 
-def scene_base(res=(1600, 900), sun=(55, 0, 40), sun_e=3.5, sky=0.9, fog=0.0):
+def scene_base(res=(1600, 900), sun=(55, 0, 40), sun_e=3.5, sky=0.9, fog=0.0, fog_size=240.0, fog_height=60.0):
     _cache.clear()
     C.reset()
     C.setup_studio(ground=False, sun_angle=sun, sun_strength=sun_e, sky_strength=sky)
@@ -110,7 +114,7 @@ def scene_base(res=(1600, 900), sun=(55, 0, 40), sun_e=3.5, sky=0.9, fog=0.0):
         sc.eevee.taa_render_samples = 96
     if fog > 0:
         # aerial haze: a bounded volume box (a world volume would swallow the sky and the sun)
-        bm = C.bm_box((240, 240, 60), center=(0, 0, 29.9))
+        bm = C.bm_box((fog_size, fog_size, fog_height), center=(0, fog_size * 0.3, fog_height / 2 - 0.1))
         me = bpy.data.meshes.new("haze")
         bm.to_mesh(me)
         bm.free()
@@ -128,10 +132,10 @@ def scene_base(res=(1600, 900), sun=(55, 0, 40), sun_e=3.5, sky=0.9, fog=0.0):
     return sc
 
 
-def camera(loc, target, fov=50):
+def camera(loc, target, fov=50, clip_end=600):
     cam = bpy.data.objects["PreviewCam"]
     cam.data.angle = math.radians(fov)
-    cam.data.clip_end = 600
+    cam.data.clip_end = clip_end
     cam.location = loc
     cam.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
 
@@ -251,6 +255,17 @@ def dungeon():
     place("Foliage", "Mushroom_Glow", (-5.2, -5.0, 0), 0.0)
     place("Foliage", "Mushroom_Glow", (5.1, 1.6, 0), 1.0)
     point_light((-5.0, -4.8, 0.6), 30, (0.3, 1.0, 0.85), 0.3)
+    # dressing pass: rubble, cobweb in the NE corner, moss on the floor and the north wall, the Warden plaque,
+    # a chain from the ceiling, a torn banner on the east wall, a puddle
+    place("Dungeon", "Dng_Rubble_B", (-4.2, -4.0, 0), 0.7)
+    place("Dungeon", "Dng_Rubble_A", (4.6, -4.6, 0), 2.2)
+    place("Dungeon", "Dng_Cobweb_Corner", (6.0, 6.0, 2.3), 0.0)
+    place("Dungeon", "Dng_Moss_Patch_A", (1.5, 2.0, 0), 0.4)
+    place("Dungeon", "Dng_Moss_Patch_B", (-2.6, 5.97, 1.1), rot=(math.pi / 2, 0, 0))
+    place("Dungeon", "Dng_Relief_Stag", (-4.0, 5.98, 1.3), 0.0)
+    place("Dungeon", "Dng_Chain_Hanging", (2.5, -2.0, 6.0), 0.0)
+    place("Dungeon", "Dng_Banner_Torn", (5.92, -2.5, 5.2), -math.pi / 2)
+    place("Dungeon", "Dng_Puddle_A", (1.5, -3.5, 0), 0.0)
     # cool fill from above (moonlight shaft through roots)
     ld = bpy.data.lights.new("shaft", "SPOT")
     ld.energy = 1500
@@ -271,7 +286,7 @@ def dungeon_ceiling():
     for i in (-4, 0, 4):
         for j in (-4, 0, 4):
             place("Dungeon", "Dng_Floor_Stone", (i, j, 0))
-            place("Dungeon", "Dng_Ceiling", (i, j, 6.0), (0.0 if (i + j) % 8 else math.pi / 2) * 0)
+            place("Dungeon", "Dng_Ceiling_Plain" if (i + j) % 8 == 0 else "Dng_Ceiling", (i, j, 6.0), 0.0)
     for x in (-4, 0, 4):
         place("Dungeon", "Dng_Wall_Roots" if x == 4 else "Dng_Wall_Plain", (x, 6, 0), 0.0)
         place("Dungeon", "Dng_Wall_Plain_B" if x else "Dng_Wall_Door", (x, -6, 0), math.pi)
@@ -325,10 +340,12 @@ def warden():
 
 
 def field():
-    scene_base(sun=(60, 0, -60), sun_e=4.0, sky=1.0, fog=0.004)
-    ground(300, "M_TerrainFieldFlowers")
-    # river channel under the bridge (riverbed strip, sunk)
+    """Greenreach: the stone bridge and ruins, the new field dressing along the road, mid-distance trees as
+    LOD2 impostors and the far mountains on the horizon through haze."""
+    scene_base(sun=(60, 0, -60), sun_e=4.0, sky=1.0, fog=0.0025, fog_size=2600, fog_height=320)
+    ground(2600, "M_TerrainFieldFlowers")
     strip([(-3, -80, 0), (-2, -30, 0), (0, 0, 0), (2, 30, 0), (3, 80, 0)], 12.0, "M_TerrainRiverbedSand", -1.6)
+    strip([(-16, -40, 0), (-12, -12, 0), (-9, 8, 0), (-6, 30, 0), (-2, 60, 0)], 3.0, "M_TerrainDirtPath", 0.012)
     place("Field", "StoneBridge", (0, 0, 0), math.pi / 2)
     place("Field", "Ruin_Arch_A", (-18, 14, 0), 0.4)
     place("Field", "Ruin_Arch_B", (-26, 20, 0), 0.2)
@@ -339,10 +356,40 @@ def field():
     place("Field", "StandingStone_B", (24, 22, 0), 1.4)
     place("Field", "Waystone", (17, 24, 0), 3.0)
     place("Field", "Signpost_Field", (-9, -4, 0), 0.6)
+    # dressing: a fence line along the road, the shrine, a wrecked cart, haycocks, a dead tree, boulder and cairn
+    for k in range(4):
+        place("Field", "Fence_Rail_4m", (-19.5 + 0.0, -30 + k * 4.0, 0), math.pi / 2 + 0.08)
+    place("Field", "Fence_Rail_Broken", (-19.5, -14, 0), math.pi / 2 + 0.08)
+    place("Field", "Shrine_Roadside", (-6.5, -20, 0), 0.5)
+    place("Field", "Cart_Broken", (-15, -24, 0), 2.4)
+    place("Field", "Haycock_A", (-30, -22, 0), 0.0)
+    place("Field", "Haycock_A", (-34, -17, 0), 1.0)
+    place("Field", "DeadTree_A", (16, -14, 0), 0.6)
+    place("Field", "Boulder_Mossy_A", (12, 6, 0), 1.2)
+    place("Field", "Cairn_A", (-11, 10, 0), 0.0)
+    place("Field", "Grove_StoneLantern", (-4.5, 34, 0), 0.0)
     place("Trees", "Tree_Field_A", (30, -6, 0), 1.0)
+    place("Trees", "Tree_Oak_B", (-40, 0, 0), 0.5)
+    place("Trees", "Tree_Pine_B", (38, 26, 0), 0.0)
+    place("Trees", "Tree_Pine_A", (34, 34, 0), 1.2)
+    # mid distance: impostors (LOD2) only, where a LODGroup would already have switched
+    rnd = random.Random(4)
+    for k in range(60):
+        x, y = rnd.uniform(-320, 320), rnd.uniform(110, 420)
+        if abs(x) < 25 and y < 140:
+            continue
+        aid = rnd.choice(["Tree_Oak_A", "Tree_Oak_B", "Tree_Oak_C", "Tree_Pine_A", "Tree_Pine_B", "Tree_Field_A", "Tree_Birch_A"])
+        place("Trees", aid, (x, y, 0), rnd.uniform(0, 6), lod=2)
     place("Rocks", "Cliff_C", (-10, 70, 0), 0.0)
     place("Rocks", "Cliff_B", (0, 70.5, 0), 0.05)
     place("Rocks", "Cliff_D", (10, 70, 0), -0.05)
+    # the horizon: far mountains and ridges 650-1150 m out, sunk 15 m into the ground
+    place("Far", "Far_Mountain_A", (-260, 820, -15), 0.3)
+    place("Far", "Far_Mountain_B", (180, 950, -15), 1.2)
+    place("Far", "Far_Mountain_C", (640, 760, -15), 2.3)
+    place("Far", "Far_Ridge_A", (-40, 1120, -15), 0.1)
+    place("Far", "Far_Ridge_A", (-720, 880, -15), 0.4)
+    place("Far", "Far_Mountain_B", (-900, 1050, -15), 0.0)
     rnd = random.Random(3)
     for k in range(80):
         x, y = rnd.uniform(-45, 45), rnd.uniform(-15, 55)
@@ -351,12 +398,40 @@ def field():
         place("Foliage", rnd.choice(["Grass_A", "Grass_B", "Grass_C", "Grass_D", "Flowers_Daisy", "Flowers_Poppy"]), (x, y, 0), rnd.uniform(0, 6))
     for k in range(10):
         place("Foliage", "Reeds_A", (rnd.choice([-6.3, 6.3]) + rnd.uniform(-0.5, 0.5), rnd.uniform(-30, 30), -0.3), rnd.uniform(0, 6))
-    camera((-14, -26, 6), (-4, 12, 2.5), 58)
+    camera((-14, -26, 6), (-4, 12, 2.5), 58, clip_end=3000)
     C.render(os.path.join(OUT, "greenreach_field.png"))
+    camera((-24, -38, 1.7), (-8, -10, 2.5), 55, clip_end=3000)
+    C.render(os.path.join(OUT, "greenreach_road.png"))
+
+
+def far():
+    """The horizon alone: far mountains at 700-1100 m through haze, impostor trees at 120-400 m, a few real
+    trees up close, from eye height."""
+    scene_base(sun=(58, 0, -50), sun_e=3.6, sky=1.0, fog=0.0025, fog_size=2600, fog_height=320)
+    ground(2600, "M_TerrainGrass")
+    place("Far", "Far_Mountain_A", (-220, 780, -15), 0.3)
+    place("Far", "Far_Mountain_B", (240, 900, -15), 1.2)
+    place("Far", "Far_Mountain_C", (680, 720, -15), 2.3)
+    place("Far", "Far_Ridge_A", (-60, 1100, -15), 0.1)
+    place("Far", "Far_Ridge_A", (-760, 860, -15), 0.4)
+    place("Far", "Far_Mountain_B", (-980, 1000, -15), 0.0)
+    rnd = random.Random(11)
+    for k in range(90):
+        x, y = rnd.uniform(-360, 360), rnd.uniform(120, 420)
+        aid = rnd.choice(["Tree_Oak_A", "Tree_Oak_B", "Tree_Oak_C", "Tree_Pine_A", "Tree_Pine_B", "Tree_Field_A", "Tree_Birch_A"])
+        place("Trees", aid, (x, y, 0), rnd.uniform(0, 6), lod=2)
+    place("Trees", "Tree_Oak_B", (-22, 30, 0), 0.5)
+    place("Trees", "Tree_Pine_B", (26, 40, 0), 0.0)
+    place("Trees", "Tree_Field_A", (8, 55, 0), 1.0)
+    for k in range(40):
+        place("Foliage", rnd.choice(["Grass_A", "Grass_B", "GrassPatch_A", "Flowers_Daisy"]), (rnd.uniform(-30, 30), rnd.uniform(5, 60), 0),
+              rnd.uniform(0, 6))
+    camera((0, -10, 1.7), (0, 60, 6), 60, clip_end=3000)
+    C.render(os.path.join(OUT, "far_horizon.png"))
 
 
 if __name__ == "__main__":
-    a = C.args() or ["village", "dungeon", "dungeon_ceiling", "warden", "field"]
+    a = C.args() or ["village", "dungeon", "dungeon_ceiling", "warden", "field", "far"]
     for k in a:
         print("==>", k, flush=True)
         globals()[k]()

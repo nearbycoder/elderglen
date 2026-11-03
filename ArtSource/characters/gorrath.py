@@ -93,6 +93,12 @@ def build(mats):
     return parts, {}
 
 
+def tint(obj, info):
+    """Subtle thorn-red accent on the knees, leg tips and the abdomen's bramble vines, so she reads
+    in the dark arena; plus the shared bramble variation."""
+    return SP.spider_tint(obj, SPD, young=(0.9, 0.98, 0.8), glaze=(1.08, 0.88, 0.94), amt=0.35, knees=(1.32, 0.72, 0.66), knee_amt=0.62)
+
+
 def clips(info):
     sp = SPD
     k = sp.k

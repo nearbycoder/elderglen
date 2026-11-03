@@ -1,0 +1,58 @@
+[
+ {
+  "category": "Far",
+  "id": "Far_Mountain_A",
+  "size": [
+   401.16,
+   403.94,
+   228.21
+  ],
+  "tris": 2580,
+  "objects": [
+   "Far_Mountain_A"
+  ],
+  "notes": "far mountain: footprint 400 m (~360 m wide at z=0), peak 208 m, flat-shaded 2580 tris; the outer skirt sinks to z=-20 (bury it in terrain); vertex colour = rock / scree / snow (snow on the peaks and the +Y = north faces); no collider"
+ },
+ {
+  "category": "Far",
+  "id": "Far_Mountain_B",
+  "size": [
+   401.23,
+   401.57,
+   170.85
+  ],
+  "tris": 2580,
+  "objects": [
+   "Far_Mountain_B"
+  ],
+  "notes": "far mountain: footprint 400 m (~360 m wide at z=0), peak 151 m, flat-shaded 2580 tris; the outer skirt sinks to z=-20 (bury it in terrain); vertex colour = rock / scree / snow (snow on the peaks and the +Y = north faces); no collider"
+ },
+ {
+  "category": "Far",
+  "id": "Far_Mountain_C",
+  "size": [
+   398.44,
+   395.63,
+   194.23
+  ],
+  "tris": 2580,
+  "objects": [
+   "Far_Mountain_C"
+  ],
+  "notes": "far mountain: footprint 400 m (~360 m wide at z=0), peak 174 m, flat-shaded 2580 tris; the outer skirt sinks to z=-20 (bury it in terrain); vertex colour = rock / scree / snow (snow on the peaks and the +Y = north faces); no collider"
+ },
+ {
+  "category": "Far",
+  "id": "Far_Ridge_A",
+  "size": [
+   707.71,
+   267.77,
+   100.79
+  ],
+  "tris": 2016,
+  "objects": [
+   "Far_Ridge_A"
+  ],
+  "notes": "far ridge ~700 m along X, 260 m across, crest up to 81 m, flat-shaded 2016 tris; edges at z=-20 (sink into terrain); vertex colour = rock / scree / snow; no collider"
+ }
+]

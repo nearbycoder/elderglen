@@ -5,6 +5,14 @@ A creature module provides: ID, MATS, UV_DENSITY (optional), GLOW (regions that 
 emissive material M_<Id>_Glow, optional), skeleton() -> [BoneSpec], build(materials) -> (parts,
 info) with parts = [(obj, weight_mode, bones, uvgroup)], clips(info) -> [Clip], tint(obj, info)
 (optional), TEX (atlas size), CAM (preview framing: (target_z, distance)).
+
+Optional extras (wildlife): SHADER ("lit" | "character" | "cutout"), DOUBLE_SIDED, ALPHA_CLIP,
+SMOOTHNESS (manifest entry), AO ((large, small) occlusion distances, metres), NSCALE (normal bake
+cage scale), NORMAL (False skips the normal map), SIGMA (skinning softness), FREE_RECT (atlas
+rectangle for the projected UVs when some faces carry hand-made UVs in a `uvfixed` attribute),
+centrelines() -> polylines for `char_bake.seam_unwrap` (tube-built characters), post_textures(obj,
+albedo, mask) -> (albedo, mask) to paint into the baked images (wing cards with alpha), and
+PREVIEW_YAWS / NO_GROUND for the turnaround.
 """
 import math
 import os
@@ -72,15 +80,37 @@ def build_creature(mod, cid, stage, args):
     glow_idx = [i for i, s in enumerate(body.material_slots) if s.material and s.material.name[2:] in glow]
     mi = np.zeros(len(me.polygons), dtype=np.int32)
     me.polygons.foreach_get("material_index", mi)
-    size = getattr(mod, "TEX", 1024) if "--quick" not in args else 512
-    B.unwrap(body, getattr(mod, "UV_DENSITY", {}), size=size, split_regions=True)
-    alb, mask = B.bake_character(body, cid, size=size)
+    size = getattr(mod, "TEX", 1024) if "--quick" not in args else min(512, getattr(mod, "TEX", 1024))
+    if hasattr(mod, "centrelines"):
+        B.seam_unwrap(body, mod.centrelines(), getattr(mod, "UV_DENSITY", {}), size=size, margin_px=getattr(mod, "UV_MARGIN", 3))
+    else:
+        B.unwrap(body, getattr(mod, "UV_DENSITY", {}), size=size, split_regions=True, free_rect=getattr(mod, "FREE_RECT", None),
+                 angle=getattr(mod, "UV_ANGLE", 80.0), margin_px=getattr(mod, "UV_MARGIN", 4))
+    post = getattr(mod, "post_textures", None)
+    alb, mask = B.bake_character(body, cid, size=size, ao=getattr(mod, "AO", (0.25, 0.03)), post=post)
     nrm = None
-    if high is not None:
+    if high is not None and getattr(mod, "NORMAL", True):
         nrm = B.bake_normal(body, high, cid, size, cage=0.006 * getattr(mod, "NSCALE", 1.0), dist=0.02 * getattr(mod, "NSCALE", 1.0))
+    if high is not None:
         bpy.data.objects.remove(high)
-    B.final_material(body, cid, alb, mask, nrm)
-    B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, nrm, shader="lit", smoothness=0.3))
+    fm = B.final_material(body, cid, alb, mask, nrm)
+    if getattr(mod, "ALPHA_CLIP", 0.0) > 0:
+        # preview-only: alpha-clip the baked albedo like the game's cutout shader does
+        nt = fm.node_tree
+        ti = next(n for n in nt.nodes if n.type == "TEX_IMAGE" and n.image and n.image.filepath.endswith("_albedo.png"))
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        gt = nt.nodes.new("ShaderNodeMath")
+        gt.operation = "GREATER_THAN"
+        gt.inputs[1].default_value = mod.ALPHA_CLIP
+        nt.links.new(ti.outputs["Alpha"], gt.inputs[0])
+        nt.links.new(gt.outputs[0], bsdf.inputs["Alpha"])
+        try:
+            fm.surface_render_method = "DITHERED"
+        except Exception:
+            pass
+        fm.use_backface_culling = False
+    B.manifest_set(f"M_{cid}", B.manifest_entry(alb, mask, nrm, shader=getattr(mod, "SHADER", "lit"), smoothness=getattr(mod, "SMOOTHNESS", 0.3),
+                                                 double_sided=getattr(mod, "DOUBLE_SIDED", False), alpha_clip=getattr(mod, "ALPHA_CLIP", 0.0)))
     if glow_idx:
         gspec = mod.MATS[glow[0]]
         gm = bpy.data.materials.new(f"M_{cid}_Glow")
@@ -121,10 +151,11 @@ def preview(cid, arm, mod, args):
         bpy.data.objects["_prev_ground"].hide_render = True
     sc = bpy.context.scene
     paths = []
-    arm.animation_data.action = bpy.data.actions.get("idle")
-    sc.frame_set(0)
-    for yaw in (0, 45, 90, 180):
-        R.aim(cam, (0, 0, tz), yaw, 12, dist, 50)
+    pa = getattr(mod, "PREVIEW_ACTION", ("idle", 0))
+    arm.animation_data.action = bpy.data.actions.get(pa[0])
+    sc.frame_set(pa[1])
+    for yaw in getattr(mod, "PREVIEW_YAWS", (0, 45, 90, 180)):
+        R.aim(cam, (0, 0, tz), yaw, getattr(mod, "PREVIEW_PITCH", 12), dist, 50)
         paths.append(R.render(os.path.join(C.RENDER_OUT, f"_c_{cid}_{yaw}.png")))
     R.sheet(paths, os.path.join(C.RENDER_OUT, f"{cid}_turn.png"), 4)
     if "--nosheets" in args:

@@ -16,6 +16,7 @@ TEX = 512
 CAM = (0.1, 1.0)
 GLOW = ["eye_glow"]
 SIGMA = 0.012
+UV_MARGIN = 2
 V3 = lambda *a: np.array(a, float)
 SPD = SP.Spider(span=0.45, body_h=0.13, thick=1.0)
 
@@ -82,6 +83,14 @@ def build(mats):
             o = C.build_part(C.Part(f"leg{i}{sfx}", fld, l2, h2, "bramble", step=0.0012 * k, regions=reg, tris=330, sym=False), mats)
             parts.append((o, "env", [f"leg{i}_1.{sfx}", f"leg{i}_2.{sfx}", f"leg{i}_3.{sfx}", "body"], 0))
     return parts, {}
+
+
+def centrelines():
+    return SP.spider_centrelines(SPD)
+
+
+def tint(obj, info):
+    return SP.spider_tint(obj, SPD, young=(0.85, 1.0, 0.7), glaze=(1.12, 0.86, 0.96), amt=0.5)
 
 
 def clips(info):

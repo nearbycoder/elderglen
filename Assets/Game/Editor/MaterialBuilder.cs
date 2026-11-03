@@ -195,14 +195,32 @@ namespace Elderglen.EditorTools
             wm.SetColor("_ShallowColor", Hex("#3a5a3a")); wm.SetColor("_DeepColor", Hex("#0d1f14")); wm.SetFloat("_DepthRange", 0.8f);
             wm.renderQueue = (int)RenderQueue.Transparent - 50;
 
-            // grass
-            var g = Get("Grass", "Elderglen/Grass");
-            g.SetColor("_RootColor", Hex("#1d3810")); g.SetColor("_TipColor", Hex("#78a443")); g.SetColor("_DryColor", Hex("#a7a85e"));
-            g.enableInstancing = true;
-            var gf = Get("GrassField", "Elderglen/Grass");
-            gf.SetColor("_RootColor", Hex("#253f12")); gf.SetColor("_TipColor", Hex("#88ad4c")); gf.SetColor("_DryColor", Hex("#b5aa66"));
-            var gg = Get("GrassGrove", "Elderglen/Grass");
-            gg.SetColor("_RootColor", Hex("#173018")); gg.SetColor("_TipColor", Hex("#6f9f52")); gg.SetColor("_DryColor", Hex("#9fb07a"));
+            // grass: painted card tufts from the GrassCards atlas, tinted per region
+            var cards = T($"{Tex}env/T_GrassCards_albedo.png");
+            Material Meadow(string name, Color root, Color tip, Color dry, float cutoff = 0.42f)
+            {
+                var gm = Get(name, "Elderglen/Grass");
+                gm.SetTexture("_MainTex", cards);
+                gm.SetColor("_RootTint", root); gm.SetColor("_TipTint", tip); gm.SetColor("_DryTint", dry);
+                gm.SetFloat("_Cutoff", cutoff);
+                gm.enableInstancing = true;
+                EditorUtility.SetDirty(gm);
+                return gm;
+            }
+            Meadow("Grass", new Color(0.56f, 0.64f, 0.46f), new Color(0.96f, 1.0f, 0.9f), new Color(1.0f, 0.96f, 0.72f));
+            Meadow("GrassField", new Color(0.56f, 0.64f, 0.44f), new Color(0.95f, 1.0f, 0.88f), new Color(1.0f, 0.95f, 0.7f));
+            Meadow("GrassGrove", new Color(0.46f, 0.56f, 0.46f), new Color(0.82f, 0.94f, 0.8f), new Color(0.9f, 0.92f, 0.72f));
+            // ambient life: drifting leaves (one atlas cell per particle) and the creature stand-ins
+            var leaf = Lit("FxLeaf", "#ffffff", 0.25f, 0f, "env/T_LeafOak", 1f);
+            leaf.EnableKeyword("_ALPHATEST_ON"); leaf.SetFloat("_Cutoff", 0.5f); leaf.SetFloat("_Cull", 0); leaf.SetFloat("_Wrap", 0.6f); leaf.SetFloat("_Translucency", 0.6f);
+            leaf.renderQueue = (int)RenderQueue.AlphaTest;
+            Lit("BirdBody", "#8a6a48", 0.25f);
+            Lit("ButterflyWing", "#f0a030", 0.3f).SetFloat("_Cull", 0);
+            Lit("DragonflyWing", "#cfe8ff", 0.8f).SetFloat("_Cull", 0);
+            Lit("FishBody", "#7a8a70", 0.6f);
+            var far = Get("FarMountain", "Elderglen/Horizon");
+            far.SetColor("_BaseColor", Color.white); far.SetFloat("_Haze", 0.34f); far.SetFloat("_HazeHeight", 140f);
+            EditorUtility.SetDirty(far);
         }
 
         // ------------------------------------------------------------------ auto materials

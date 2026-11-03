@@ -40,6 +40,7 @@ Shader "Elderglen/Lit"
         #pragma shader_feature_local _ALPHATEST_ON
         #pragma shader_feature_local _WIND
         #pragma shader_feature_local_fragment _EMISSION
+        #pragma multi_compile _ LOD_FADE_CROSSFADE
         ENDHLSL
 
         Pass

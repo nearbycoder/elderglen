@@ -18,7 +18,8 @@ namespace Elderglen
             {
                 fixedTime = 0.63f, fogMul = 1.1f, fogFalloff = 0.16f, fogHeight = 0f, fogStart = 10f, fogMax = 0.8f,
                 tint = new Color(1f, 0.93f, 0.8f), fogTint = new Color(0.95f, 0.95f, 0.85f), cloudCover = 0.55f, bloom = 0.95f, saturation = 4f,
-                exposure = 0.2f, vignette = 0.3f,
+                exposure = 0.2f, vignette = 0.3f, clouds = 0.15f,
+                lift = new Color(0.97f, 1.0f, 1.03f), gain = new Color(1.05f, 1.0f, 0.9f),
             };
             musicDay = "warden_grove"; ambDay = "amb_wind_grove";
             SaveSpawn = "entry"; RespawnSpawn = "entry";
@@ -170,9 +171,28 @@ namespace Elderglen
                 Kit.Shaft(root, new Vector3(Mathf.Cos(a) * 18f - 6f, 34f, Mathf.Sin(a) * 14f + 2f), new Vector3(0.3f, -1f, 0.2f), 40f, 4f + (i % 3) * 1.5f, new Color(1f, 0.88f, 0.6f, 0.11f));
             }
             Ambient.Motes(root, new Vector3(0, 2, 10), 40f, 220);
-            GrassField.Create(root, hf, new Rect(-46, -60, 92, 100), 6f,
+            // stone lanterns light the way in from the south
+            foreach (var lp in new[] { new Vector2(-5.5f, -44), new Vector2(5.5f, -40), new Vector2(-5.5f, -34), new Vector2(5.5f, -28), new Vector2(-6f, -22), new Vector2(6.5f, -18) })
+            {
+                var sl = Prim.Place("Grove_StoneLantern", root, P(lp.x, lp.y), lp.x < 0 ? 90 : 270, 1f, true, Surface.Stone);
+                if (!sl) continue;
+                var lsock = Kit.Find(sl.transform, "socket_light");
+                var lg = new GameObject("LanternLight"); lg.transform.SetParent(lsock ? lsock : sl.transform, false);
+                if (!lsock) lg.transform.localPosition = new Vector3(0, 1.3f, 0);
+                var l = lg.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, 0.78f, 0.45f); l.range = 7f; l.intensity = 1.6f; l.shadows = LightShadows.None;
+                lg.AddComponent<Flicker>();
+                Fx.Fire(lsock ? lsock : sl.transform, lsock ? Vector3.zero : new Vector3(0, 1.3f, 0), 0.3f, false);
+            }
+            // life under the great trees
+            var life = new System.Random(37);
+            Wildlife.Birds(root, Wildlife.TreePerches(root, hf.H, life, 100), 8, 21);
+            Wildlife.Butterflies(root, Wildlife.FlowerSpots(root, 60), 5, 22);
+            Wildlife.Squirrels(root, Wildlife.TreeBases(root), 2, 23);
+            Wildlife.Leaves(root, new Vector3(0, 0, 8), 34f, 26f, 60, new Color(0.7f, 0.62f, 0.28f));
+            Horizon.Build(root, 760f, 8);
+            GrassField.Create(root, hf, new Rect(-46, -60, 92, 100), 3.8f,
                 (x, z) => (Mathf.Abs(x) < 3.5f && z < 18) || new Vector2(x, z - 30).magnitude < 13f ? 0 : Mathf.Clamp01(Mathf.InverseLerp(46f, 36f, new Vector2(x, z).magnitude)) * 0.8f,
-                (x, z) => 0.6f + HeightField.Noise(x, z, 0.08f, 2, 3f) * 0.3f, (x, z) => 0.15f, Art.Mat("GrassGrove"), 5);
+                (x, z) => 0.6f + HeightField.Noise(x, z, 0.08f, 2, 3f) * 0.3f, (x, z) => 0.15f, Art.Mat("GrassGrove"), 5, 0.25f);
         }
 
         GameObject PhWarden(Transform t)

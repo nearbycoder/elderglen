@@ -13,12 +13,16 @@ OUT = os.path.join(REPO, "ArtSource", "materials", "characters.json")
 
 HUMANOIDS = {"Wren", "Ysolde", "Tamsin", "Pell", "Kit", "Bram", "Lia"}
 ENEMIES = {"Snapvine", "Podspitter", "Duskwing", "Twigling", "Thornling", "Barkknight", "Gorrath"}
+# wildlife: soft wrap lighting + rim (the `character` shader); winged insects are alpha-clipped cards
+WILDLIFE = {"Bird_Sparrow", "Bird_Jay", "Fish_Trout", "Squirrel_A", "Deer_Doe", "FenBody"}
+CUTOUT = {"Butterfly_A": 0.4, "Butterfly_B": 0.4, "Dragonfly_A": 0.4}
 GLOW = {  # emissive second materials: id -> (emission colour, strength)
     "Podspitter": ("#ffa020", 4.0), "Duskwing": ("#d8ff40", 5.0), "Twigling": ("#a0ff40", 5.0),
     "Thornling": ("#ff9a20", 5.0), "Barkknight": ("#ffc840", 5.0), "Gorrath": ("#ff9418", 6.0),
-    "YsoldeStaff": ("#b8ff70", 3.0),
+    "YsoldeStaff": ("#b8ff70", 3.0), "FenBody": ("#fff0c0", 4.0),
 }
-SMOOTH = {"Wayblade": 0.55, "BramAxe": 0.45}
+SMOOTH = {"Wayblade": 0.55, "BramAxe": 0.45, "Fish_Trout": 0.55, "Dragonfly_A": 0.6, "Butterfly_A": 0.25, "Butterfly_B": 0.25,
+          "Bird_Sparrow": 0.25, "Bird_Jay": 0.25, "Squirrel_A": 0.2, "Deer_Doe": 0.25, "FenBody": 0.3}
 
 
 def rel(p):
@@ -48,9 +52,12 @@ def main():
         if cid == "FenWings":
             data["M_FenWings"] = entry("cutout", alb, None, 0.4, "#fff4dc", 0.6, True, 0.4)
             continue
-        shader = "character" if cid in HUMANOIDS else "lit"
+        shader = "character" if cid in HUMANOIDS or cid in WILDLIFE else "lit"
         nrm = os.path.join(TEX, f"T_{cid}_normal.png")
         nrm = nrm if os.path.exists(nrm) else None
+        if cid in CUTOUT:
+            data[f"M_{cid}"] = entry("cutout", alb, mask, SMOOTH.get(cid, 0.3), double=True, clip=CUTOUT[cid], normal=nrm)
+            continue
         data[f"M_{cid}"] = entry(shader, alb, mask, SMOOTH.get(cid, 0.35 if cid in HUMANOIDS else 0.3), normal=nrm)
         if cid in GLOW:
             col, s = GLOW[cid]

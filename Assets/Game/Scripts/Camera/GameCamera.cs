@@ -32,7 +32,7 @@ namespace Elderglen
             go.transform.SetParent(transform, false);
             Cam = go.AddComponent<Camera>();
             Cam.nearClipPlane = 0.12f;
-            Cam.farClipPlane = 1200f;
+            Cam.farClipPlane = 2200f;   // the mountain horizon sits 600–1600 m out
             Cam.fieldOfView = defaultFov;
             Cam.clearFlags = CameraClearFlags.Skybox;
             go.AddComponent<AudioListener>();

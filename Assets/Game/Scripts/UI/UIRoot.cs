@@ -94,7 +94,7 @@ namespace Elderglen
         int sel;
         bool menu, shown;
         float repeat;
-        Image logo;
+        Image logo, cursor;
         TextMeshProUGUI titleText, subText, buildText;
 
         public void Build(Transform canvas)
@@ -123,6 +123,23 @@ namespace Elderglen
                 subText.rectTransform.anchorMin = subText.rectTransform.anchorMax = new Vector2(0.5f, 0.6f);
                 subText.rectTransform.sizeDelta = new Vector2(1200, 80);
                 UIKit.Shadow(subText, 3, 0.7f);
+            }
+            var divider = Art.Sprite("UI_Divider");
+            if (divider)
+            {
+                var dv = UIKit.Image(root, "Divider", divider, new Color(1, 1, 1, 0.9f));
+                dv.preserveAspect = true;
+                dv.rectTransform.anchorMin = dv.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+                dv.rectTransform.sizeDelta = new Vector2(620, 40);
+            }
+            var cursorArt = Art.Sprite("UI_Cursor_Leaf");
+            if (cursorArt)
+            {
+                cursor = UIKit.Image(root, "Cursor", cursorArt, Color.white);
+                cursor.preserveAspect = true;
+                cursor.rectTransform.anchorMin = cursor.rectTransform.anchorMax = new Vector2(0.5f, 0.34f); cursor.rectTransform.pivot = new Vector2(1, 0.5f);
+                cursor.rectTransform.sizeDelta = new Vector2(44, 44);
+                cursor.enabled = false;
             }
             press = UIKit.Text(root, "Press", "", 40, UIKit.Cream, true, TextAlignmentOptions.Center);
             press.rectTransform.anchorMin = press.rectTransform.anchorMax = new Vector2(0.5f, 0.22f);
@@ -187,6 +204,7 @@ namespace Elderglen
                 if (i < labels.Count) items[i].text = labels[i];
             }
             press.gameObject.SetActive(!menu);
+            if (cursor) cursor.enabled = menu;
         }
 
         void Update()
@@ -215,6 +233,11 @@ namespace Elderglen
             {
                 items[i].color = i == sel ? UIKit.Gold : UIKit.Cream;
                 items[i].rectTransform.localScale = Vector3.one * (i == sel ? 1.08f + Mathf.Sin(t * 4) * 0.02f : 1f);
+            }
+            if (cursor)
+            {
+                float w = items[sel].GetPreferredValues(items[sel].text).x * 1.08f;
+                cursor.rectTransform.anchoredPosition = new Vector2(-w * 0.5f - 18f + Mathf.Sin(t * 5f) * 3f, -sel * 60);
             }
             if (GameInput.SubmitDown()) { AudioManager.Sfx("ui_select"); actions[sel](); }
             if (GameInput.Cancel.WasPressedThisFrame()) { menu = false; Refresh(); AudioManager.Sfx("ui_back"); }

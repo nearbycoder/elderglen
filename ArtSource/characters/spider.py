@@ -79,6 +79,51 @@ class Spider:
         return f, th
 
 
+def spider_centrelines(sp):
+    """Polylines for char_bake.seam_unwrap: the body axis (seam on the belly), the legs, the fangs."""
+    k = sp.k
+    out = [(np.array([sp.body_c + V3(0, -0.12, 0) * k, sp.body_c, sp.abd_c, sp.abd_c + V3(0, sp.abd_r[1] * 1.1, 0)]), (0, 0, 1))]
+    for i, (hip, knee, foot, tip) in sp.legs.items():
+        mid = (hip + knee) * 0.5 + V3(0, 0, 0.01 * k)
+        pts = np.array([hip, mid, knee, (knee + foot) * 0.5, foot, tip])
+        out.append(pts)
+        out.append(pts * V3(-1, 1, 1))
+    for sx in (-1, 1):
+        out.append(np.array([sp.body_c + V3(sx * 0.025, -0.08, -0.01) * k, sp.body_c + V3(sx * 0.024, -0.105, -0.03) * k, sp.body_c + V3(sx * 0.016, -0.11, -0.055) * k]))
+    return out
+
+
+def spider_tint(obj, sp, young=(0.85, 1.0, 0.7), glaze=(1.12, 0.86, 0.96), amt=0.5, knees=(1.2, 0.72, 0.66), knee_amt=0.0):
+    """Painterly colour variation for bramble spiders: greener young shoots towards the leg tips, a
+    purple-red glaze over the top of the abdomen, low-frequency warm/cool patches, and optionally
+    a thorn-red accent on the knees and the abdomen's vines (Gorrath)."""
+    k = sp.k
+    v = C.verts_np(obj)
+    t = np.ones((len(v), 3))
+    low = S.noise(31, 4, 5.0 / k)(v)
+    t *= (1 + 0.1 * low)[:, None]
+    tipness = np.zeros(len(v))
+    kneeness = np.zeros(len(v))
+    for i, (hip, knee, foot, tip) in sp.legs.items():
+        for sx in (-1, 1):
+            m = V3(sx, 1, 1)
+            a, b_ = knee * m, tip * m
+            ab = b_ - a
+            u = np.clip(((v - a) @ ab) / max(float(ab @ ab), 1e-9), 0, 1)
+            d = np.linalg.norm(v - a - u[:, None] * ab, axis=1)
+            near = np.exp(-(d / (0.05 * k)) ** 2)
+            tipness = np.maximum(tipness, near * u)
+            kneeness = np.maximum(kneeness, np.exp(-(np.linalg.norm(v - a, axis=1) / (0.045 * k)) ** 2))
+    t *= 1 - amt * tipness[:, None] * (1 - np.array(young))
+    top = np.clip((v[:, 2] - sp.abd_c[2]) / sp.abd_r[2], 0, 1) * np.exp(-np.sum(((v - sp.abd_c) / (sp.abd_r * 1.3)) ** 2, 1))
+    t *= 1 - amt * top[:, None] * (1 - np.array(glaze))
+    if knee_amt > 0:
+        t *= 1 - knee_amt * kneeness[:, None] * (1 - np.array(knees))
+        vine = np.clip(S.noise(33, 5, 3.0 / k)(v) - 0.25, 0, 1) * np.exp(-np.sum(((v - sp.abd_c) / (sp.abd_r * 1.25)) ** 2, 1))
+        t *= 1 - knee_amt * 1.2 * np.clip(vine, 0, 1)[:, None] * (1 - np.array(knees))
+    return t
+
+
 def gait_ik(sp, period, stride, lift, side_sway=0.0, speed=1.0, ground=0.0, mirror_r=True, fixed=None, pole_z=1.0, active=None):
     """IK targets for a tetrapod gait in place (feet slide back, then lift and swing forward)."""
     groups = {(1, "L"): 0.0, (2, "R"): 0.0, (3, "L"): 0.0, (4, "R"): 0.0,

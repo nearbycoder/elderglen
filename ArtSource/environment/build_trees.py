@@ -2,7 +2,8 @@
 
     blender -b -P ArtSource/environment/build_trees.py -- [asset ids...]
 
-Trees carry <Id>_LOD0 / <Id>_LOD1 meshes plus a `collider` (trunk only). Leaves are alpha cards
+Trees carry <Id>_LOD0 / <Id>_LOD1 meshes, an <Id>_LOD2 impostor (two crossed cards textured with a
+baked front + side view, env_impostor.py) plus a `collider` (trunk only). Leaves are alpha cards
 (foliage shader, wind in vertex colour); bark is lit with baked AO in vertex colour.
 """
 import math
@@ -15,6 +16,7 @@ import bmesh  # noqa: E402
 from mathutils import Quaternion, noise  # noqa: E402
 
 import env_core as C  # noqa: E402
+import env_impostor as I  # noqa: E402
 import env_materials as EM  # noqa: E402
 import env_plants as P  # noqa: E402
 
@@ -136,52 +138,72 @@ def broadleaf(asset_id, seed, height, preset="oak", bark="M_BarkOak", leaf="M_Le
             b.add(card, leaf, uv="keep", wind=C.wind_tree(0, crown_h, rad, cd["phase"], 0.8), normal_center=crown_c)
         ob = b.build(ao_dist=2.0, ao_samples=16 if lod == 0 else 8)
         objs.append(ob)
+    lod2 = I.bake_impostor(objs[0], asset_id)
     trunk = branches[0]
     col_pts = [p for p in trunk.pts[: max(2, len(trunk.pts) * 2 // 3)]]
     col = C.collider_from_bm(C.bm_tube(col_pts, [trunk_r * 1.05] * len(col_pts), segs=8), "collider")
     tris = C.tri_count([objs[0]])
-    C.finish_asset(objs + [col], CAT, asset_id,
-                   notes=notes or f"{preset} tree, {len(cards)} leaf cards, LOD0 {tris} tris, LOD1 {C.tri_count([objs[1]])} tris",
+    C.finish_asset(objs + [lod2, col], CAT, asset_id,
+                   notes=(notes or f"{preset} tree, {len(cards)} leaf cards, LOD0 {tris} tris, LOD1 {C.tri_count([objs[1]])} tris")
+                   + f"; LOD2 = 2 crossed impostor cards (M_Impostor_{asset_id})",
                    render_kw=dict(pitch=10))
 
 
 # ============================================================================ pine
 
 def pine(asset_id, seed, height, trunk_r=0.35):
+    """Conifer: whorls of drooping branches carrying needle sprays (three cards per station plus a
+    hanging tip spray). The tiers taper towards the top, but every whorl is a little longer or
+    shorter than its neighbours and the branches droop unevenly, so the silhouette is a soft, ragged
+    cone instead of stacked rings; the two lowest whorls are half bare (dead, needle-less branches)
+    and the lower trunk carries a couple of broken stubs."""
     rnd = random.Random(seed)
     Pp = dict(P.TREE_PRESETS["pine"])
     Pp["segs"] = [14, 3]
     branches = []
     P.grow(rnd, V((0, 0, 0)), V((0, 0, 1)), height, trunk_r, 0, Pp, branches)
     trunk = branches[0]
-    # rebuild children as whorls with length tapering towards the top -> conical silhouette
     branches = [trunk]
-    whorls = int(height / 0.9)
+    bare = []
+    whorls = int(height / 0.85)
     for w in range(whorls):
-        t = 0.2 + 0.78 * w / whorls
+        t = 0.15 + 0.8 * w / whorls
         z = height * t
         nb = rnd.randint(4, 6)
         az0 = rnd.random() * math.tau
-        L = (1 - t) * height * 0.32 + 0.4
+        tier = 0.86 + 0.28 * (noise.noise(V((seed * 0.37, w * 0.73, 1.5))) * 0.5 + 0.5)
+        L0 = ((1 - t) ** 0.85 * height * 0.3 + 0.45) * tier
         for k in range(nb):
-            a = az0 + k / nb * math.tau + rnd.uniform(-0.3, 0.3)
-            d = V((math.cos(a), math.sin(a), rnd.uniform(-0.25, 0.15)))
+            a = az0 + k / nb * math.tau + rnd.uniform(-0.35, 0.35)
+            L = L0 * rnd.uniform(0.8, 1.12)
+            dead = w < 2 and rnd.random() < 0.5
+            if dead:
+                L *= rnd.uniform(0.35, 0.6)
+            droop = rnd.uniform(-0.3, 0.08) - 0.2 * (1 - t)
+            droop = max(droop, (1.3 - z) / L + 0.14)          # tips stay above z = 1.3 so the needle cards around them clear the ground
+            d = V((math.cos(a), math.sin(a), droop))
             base = V((0, 0, z))
-            pts = [base + d * (L * i / 3) + V((0, 0, -0.12 * L * (i / 3) ** 2)) for i in range(4)]
+            pts = [base + d * (L * i / 3) + V((0, 0, -0.14 * L * (i / 3) ** 2)) for i in range(4)]
             r0 = max(0.02, trunk_r * (1 - t) * 0.35)
-            branches.append(P.Branch(pts, [r0, r0 * 0.7, r0 * 0.4, 0.01], 1))
+            br = P.Branch(pts, [r0, r0 * 0.7, r0 * 0.4, 0.01], 1)
+            (bare if dead else branches).append(br)
+    for k in range(2):      # broken stubs on the lower trunk
+        z = height * rnd.uniform(0.12, 0.3)
+        a = rnd.uniform(0, math.tau)
+        d = V((math.cos(a), math.sin(a), rnd.uniform(-0.2, 0.3))).normalized()
+        bare.append(P.Branch([V((0, 0, z)), V((0, 0, z)) + d * 0.35, V((0, 0, z)) + d * 0.55], [0.06, 0.045, 0.02], 1))
     cards = []
     for br in branches[1:]:
         d = (br.pts[-1] - br.pts[0])
         L = d.length
         d.normalize()
-        n = max(1, int(L / 0.4))
+        n = max(1, int(L / 0.34))
         phase = rnd.random()
+        side = d.cross(V((0, 0, 1))).normalized()
         for i in range(n):
             t = (i + 0.7) / n
             p = br.pts[0].lerp(br.pts[-1], t)
-            s = min(1.9, 0.9 + L * 0.4) * rnd.uniform(0.85, 1.1)
-            side = d.cross(V((0, 0, 1))).normalized()
+            s = min(2.0, 1.0 + L * 0.42) * rnd.uniform(0.85, 1.12)
             for tilt in (-0.5, 0.5):
                 nrm = (V((0, 0, 1)) + side * tilt + V((rnd.gauss(0, .2), rnd.gauss(0, .2), 0))).normalized()
                 cards.append(dict(c=p + d * s * 0.25, s=s, rect=EM.ATLAS4[rnd.randrange(4)], n=nrm, up=d, roll=0.0, phase=phase))
@@ -189,6 +211,10 @@ def pine(asset_id, seed, height, trunk_r=0.35):
             nrm = (side + V((0, 0, 0.35)) + V((rnd.gauss(0, .1), rnd.gauss(0, .1), 0))).normalized()
             cards.append(dict(c=p + d * s * 0.25 - V((0, 0, s * 0.08)), s=s * 0.85, rect=EM.ATLAS4[rnd.randrange(4)], n=nrm, up=d,
                               roll=0.0, phase=phase))
+        # a spray hanging below the branch tip: fuller, softer tiers
+        nrm = (V((0, 0, 1)) + V((rnd.gauss(0, .3), rnd.gauss(0, .3), 0))).normalized()
+        cards.append(dict(c=br.pts[-1] - V((0, 0, 0.25)), s=min(1.8, 0.9 + L * 0.35), rect=EM.ATLAS4[rnd.randrange(4)], n=nrm, up=d,
+                          roll=rnd.uniform(-0.4, 0.4), phase=phase))
     # top tuft
     for k in range(5):
         a = k / 5 * math.tau
@@ -204,6 +230,9 @@ def pine(asset_id, seed, height, trunk_r=0.35):
         if lod == 0:
             for i, br in enumerate(branches[1:]):
                 b.add(C.bm_tube(br.pts, br.radii, segs=4, cap_start=False, uv_metres=1.0, tip_point=True), "M_BarkOak", uv="keep")
+        for i, br in enumerate(bare if lod == 0 else bare[::2]):
+            b.add(C.bm_tube(br.pts, br.radii, segs=5, cap_start=False, uv_metres=1.0, tip_point=True), "M_BarkPine", uv="keep",
+                  tint=(0.8, 0.78, 0.74))
         use = cards if lod == 0 else cards[::2]
         sc = 1.0 if lod == 0 else 1.3
         for cd in use:
@@ -211,10 +240,12 @@ def pine(asset_id, seed, height, trunk_r=0.35):
                   "M_PineNeedles", uv="keep", wind=C.wind_tree(0, height, height * 0.3, cd["phase"], 0.4),
                   normal_fn=lambda co, h=height: (co.x, co.y, max(0.3, (co.z - h * 0.4) / h) * 2 + 0.5), normal_blend=0.6)
         objs.append(b.build(ao_dist=1.5, ao_samples=12 if lod == 0 else 6))
+    lod2 = I.bake_impostor(objs[0], asset_id)
     col_pts = [V((0, 0, 0)), V((0, 0, height * 0.6))]
     col = C.collider_from_bm(C.bm_tube(col_pts, [trunk_r * 1.2, trunk_r * 0.6], segs=8), "collider")
-    C.finish_asset(objs + [col], CAT, asset_id,
-                   notes=f"pine, {len(cards)} needle cards, LOD0 {C.tri_count([objs[0]])} tris, LOD1 {C.tri_count([objs[1]])} tris",
+    C.finish_asset(objs + [lod2, col], CAT, asset_id,
+                   notes=f"pine, {len(cards)} needle cards, {len(bare)} bare lower branches/stubs, LOD0 {C.tri_count([objs[0]])} tris, "
+                         f"LOD1 {C.tri_count([objs[1]])} tris; LOD2 = 2 crossed impostor cards (M_Impostor_{asset_id})",
                    render_kw=dict(pitch=8))
 
 
@@ -333,10 +364,12 @@ def giant(asset_id, seed, height=34.0, trunk_r=2.6, lean=(0.04, 0.02)):
         b0.add(strip, "M_HangingRoots", uv="keep", wind=lambda co, pz=p.z, L=L: (min(1, (pz - co.z) / L), 0.3, 0.2))
     o0 = b0.build(ao_dist=6.0, ao_samples=16)
     o1 = b1.build(ao_dist=6.0, ao_samples=8)
+    lod2 = I.bake_impostor(o0, asset_id)
     cols = [C.collider_from_bm(C.bm_tube(tpts[:12], [r * 0.92 for r in trad[:12]], segs=12), "collider")]
-    C.finish_asset([o0, o1] + cols, CAT, asset_id,
+    C.finish_asset([o0, o1, lod2] + cols, CAT, asset_id,
                    notes=f"giant ancient tree (trunk {trunk_r * 2:.1f} m diameter at chest height ~{trad[2] * 2:.1f} m, {zmax:.0f} m tall), "
-                         f"LOD0 {C.tri_count([o0])} tris, LOD1 {C.tri_count([o1])} tris; buttress roots reach ~9 m; collider = trunk only",
+                         f"LOD0 {C.tri_count([o0])} tris, LOD1 {C.tri_count([o1])} tris; buttress roots reach ~9 m; collider = trunk only; "
+                         f"LOD2 = 2 crossed impostor cards (M_Impostor_{asset_id})",
                    render_kw=dict(pitch=8, fov=45), figure=(trunk_r + 7, -trunk_r - 4))
 
 

@@ -18,6 +18,20 @@
  },
  {
   "category": "Dungeon",
+  "id": "Dng_Banner_Torn",
+  "size": [
+   1.07,
+   0.09,
+   3.08
+  ],
+  "tris": 844,
+  "objects": [
+   "Dng_Banner_Torn"
+  ],
+  "notes": "torn cloth banner 0.8 x 3.0 m (M_BannerTorn: leaf emblem, ragged hem) on an iron rod; pivot at the top centre (rod at z=-0.03, hanging rings at z=0), cloth faces -Y and is double-sided; wind in vertex colour (0 at the rod, 0.7 at the hem); no collider"
+ },
+ {
+  "category": "Dungeon",
   "id": "Dng_BossArena",
   "size": [
    26.0,
@@ -106,6 +120,34 @@
  },
  {
   "category": "Dungeon",
+  "id": "Dng_Ceiling_Plain",
+  "size": [
+   4.0,
+   4.0,
+   0.55
+  ],
+  "tris": 752,
+  "objects": [
+   "Dng_Ceiling_Plain"
+  ],
+  "notes": "plain ceiling tile 4 x 4 m (same pivot and grid as Dng_Ceiling: underside at z=0, place at the wall top 6.0 m): thin 0.25 m soffit + the stone rib along X at y=0 hanging 0.32 m, nothing else; mix with Dng_Ceiling. No collider"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Chain_Hanging",
+  "size": [
+   0.25,
+   0.2,
+   2.48
+  ],
+  "tris": 2458,
+  "objects": [
+   "Dng_Chain_Hanging"
+  ],
+  "notes": "iron chain 2.5 m: ceiling plate + ring at the top (pivot, z=0), interlocking links, a hook at the bottom (tip at z~-2.47); no collider"
+ },
+ {
+  "category": "Dungeon",
   "id": "Dng_Chest_Big",
   "size": [
    1.65,
@@ -137,6 +179,20 @@
    "socket_item"
   ],
   "notes": "small treasure chest 0.95 x 0.6 x 0.70 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.3, z=0.5); open = rotate about X by -100 deg. socket_item = where the item appears"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Cobweb_Corner",
+  "size": [
+   1.3,
+   1.25,
+   1.14
+  ],
+  "tris": 20,
+  "objects": [
+   "Dng_Cobweb_Corner"
+  ],
+  "notes": "cobweb for a 90 deg inner corner: pivot on the corner line at mounting height (~2 m); wall faces = the planes y=0 (looking -Y) and x=0 (looking -X), the room is the -X/-Y quadrant; sheets reach 1.3 m along each wall, 0.42 m up and 0.6 m down; no collider"
  },
  {
   "category": "Dungeon",
@@ -323,6 +379,34 @@
  },
  {
   "category": "Dungeon",
+  "id": "Dng_Moss_Patch_A",
+  "size": [
+   1.67,
+   1.98,
+   0.0
+  ],
+  "tris": 4,
+  "objects": [
+   "Dng_Moss_Patch_A"
+  ],
+  "notes": "flat moss card(s) 1.5 m (+ a 0.7 m satellite), MossPatch atlas cells (0, 2), raised 6 mm above z=0 (lay on a floor; rotate 90 deg about X for a wall); no collider"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Moss_Patch_B",
+  "size": [
+   1.4,
+   1.87,
+   0.0
+  ],
+  "tris": 4,
+  "objects": [
+   "Dng_Moss_Patch_B"
+  ],
+  "notes": "flat moss card(s) 1.4 m (+ a 0.6 m satellite), MossPatch atlas cells (1, 3), raised 6 mm above z=0 (lay on a floor; rotate 90 deg about X for a wall); no collider"
+ },
+ {
+  "category": "Dungeon",
   "id": "Dng_Pillar",
   "size": [
    1.51,
@@ -413,6 +497,20 @@
  },
  {
   "category": "Dungeon",
+  "id": "Dng_Puddle_A",
+  "size": [
+   1.6,
+   1.66,
+   0.0
+  ],
+  "tris": 84,
+  "objects": [
+   "Dng_Puddle_A"
+  ],
+  "notes": "flat dark reflective puddle ~2 m across (M_Puddle, smoothness 0.96), 5 mm above the floor, lighter towards the rim; no collider"
+ },
+ {
+  "category": "Dungeon",
   "id": "Dng_PushBlock",
   "size": [
    2.05,
@@ -443,6 +541,21 @@
  },
  {
   "category": "Dungeon",
+  "id": "Dng_Relief_Stag",
+  "size": [
+   2.0,
+   0.2,
+   2.4
+  ],
+  "tris": 5404,
+  "objects": [
+   "Dng_Relief_Stag",
+   "collider"
+  ],
+  "notes": "carved wall plaque 2.0 x 2.4 m, 0.15 m deep: the Antlered Warden's head in relief (antlers, eyes with rims) over the leaf emblem, bevelled frame; pivot = bottom centre of the BACK face (y=0), carved face looks -Y; mount flush on a Dng_Wall_Plain inner face"
+ },
+ {
+  "category": "Dungeon",
   "id": "Dng_RootColumn_A",
   "size": [
    4.61,
@@ -470,6 +583,36 @@
    "collider"
   ],
   "notes": "giant root column 6.0 m tall, ~2.0 m thick, flared base/top (floor-to-ceiling); pivot at the floor"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Rubble_A",
+  "size": [
+   1.93,
+   1.75,
+   0.89
+  ],
+  "tris": 6020,
+  "objects": [
+   "Dng_Rubble_A",
+   "collider"
+  ],
+  "notes": "pile of broken masonry ~1.5 m across, ~0.7 m tall (dust mound buried under chipped blocks and chunks, two carved cornice fragments, grit); collider = convex hull (walkable mound)"
+ },
+ {
+  "category": "Dungeon",
+  "id": "Dng_Rubble_B",
+  "size": [
+   2.64,
+   3.0,
+   0.96
+  ],
+  "tris": 9676,
+  "objects": [
+   "Dng_Rubble_B",
+   "collider"
+  ],
+  "notes": "pile of broken masonry ~2.5 m across, ~0.9 m tall (dust mound buried under chipped blocks and chunks, two carved cornice fragments, grit); collider = convex hull (walkable mound)"
  },
  {
   "category": "Dungeon",

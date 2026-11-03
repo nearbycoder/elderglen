@@ -77,6 +77,8 @@ namespace Elderglen
             color.contrast.Override(m.contrast);
             color.postExposure.Override(m.exposure);
             vignette.intensity.Override(m.vignette);
+            lgg.lift.Override(new Vector4(m.lift.r, m.lift.g, m.lift.b, 0f));
+            lgg.gain.Override(new Vector4(m.gain.r, m.gain.g, m.gain.b, 0f));
         }
 
         /// <summary>Soft background blur for dialogue close-ups and menus. focus: distance in metres kept sharp.</summary>

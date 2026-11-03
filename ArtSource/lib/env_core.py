@@ -1035,7 +1035,7 @@ def frame_camera(objs, yaw=-35.0, pitch=18.0, fov=32.0, margin=1.12, target=None
     """Point the preview camera at the bounding sphere of `objs` from the front (-Y) quarter."""
     pts = []
     for o in objs:
-        if o.type == "MESH" and not o.name.startswith("collider"):
+        if o.type == "MESH" and not o.name.startswith("collider") and not o.name.endswith("_LOD2"):   # impostor cards are hidden
             pts += [o.matrix_world @ V(c) for c in o.bound_box]
     if not pts:
         pts = [V((0, 0, 0))]

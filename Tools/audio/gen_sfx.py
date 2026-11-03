@@ -335,6 +335,70 @@ def low_health(_):
     return mix(b1, (0.17, b2), length=n_of(d))
 
 
+# ----------------------------------------------------------------------------- wildlife
+
+@sfx("bird_chirp", 4, peak=-9)
+def bird_chirp(v):
+    """A songbird phrase: two to four quick whistled notes with upward or downward slides."""
+    rng = dsp.rng
+    n = [2, 3, 4, 3][v]
+    base = [3300, 2900, 3800, 3100][v]
+    parts = []
+    tt = 0.0
+    for i in range(n):
+        d = rng.uniform(0.05, 0.11)
+        f0 = base * rng.uniform(0.85, 1.15)
+        f1 = f0 * rng.uniform(0.8, 1.35)
+        tone_t = t(d)
+        f = f0 * (f1 / f0) ** (tone_t / d)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        y = np.sin(ph) + 0.25 * np.sin(2 * ph)
+        y *= env_points(d, [(0, 0), (0.008, 1), (d * 0.7, 0.8), (d, 0)])
+        parts.append((tt, y))
+        tt += d + rng.uniform(0.03, 0.09)
+    x = mix(*parts)
+    return bandpass(x, 1500, 9000)
+
+
+@sfx("bird_flap", 2, peak=-14)
+def bird_flap(v):
+    rng = dsp.rng
+    parts = []
+    tt = 0.0
+    for i in range(4 + v):
+        d = 0.07
+        y = bandpass(noise(d, "pink"), 300, 2500) * env_points(d, [(0, 0), (0.01, 1), (0.04, 0.4), (d, 0)])
+        parts.append((tt, y * rng.uniform(0.7, 1.0)))
+        tt += 0.085 + v * 0.01
+    return mix(*parts)
+
+
+@sfx("fish_plop", 2, peak=-12)
+def fish_plop(v):
+    d = 0.35
+    f = 420 - v * 60
+    tone_t = t(0.12)
+    fr = f * 0.5 ** (tone_t / 0.12) * 1.6
+    ph = 2 * np.pi * np.cumsum(fr) / SR
+    blip = np.sin(ph) * env_points(0.12, [(0, 0), (0.004, 1), (0.12, 0)])
+    spray = bandpass(noise(d), 1200, 7000) * env_points(d, [(0, 0), (0.02, 0.8), (0.12, 0.3), (d, 0)])
+    return mix(blip, (0.01, spray * 0.5))
+
+
+@sfx("squirrel_chitter", 2, peak=-12)
+def squirrel_chitter(v):
+    rng = dsp.rng
+    parts = []
+    tt = 0.0
+    for i in range(5 + v * 2):
+        d = 0.04
+        y = bandpass(noise(d, "white"), 2500, 6500) * env_points(d, [(0, 0), (0.004, 1), (d, 0)])
+        y += np.sin(2 * np.pi * (2800 + i * 120) * t(d)) * env_exp(d, 0.012, 0.001) * 0.4
+        parts.append((tt, y * rng.uniform(0.7, 1.0)))
+        tt += 0.055
+    return mix(*parts)
+
+
 # ----------------------------------------------------------------------------- pickups
 
 @sfx("glimmer_pickup", 2, stereo=True, room=0.25)

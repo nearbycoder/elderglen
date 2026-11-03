@@ -41,9 +41,11 @@ namespace Elderglen
 
             // left stick
             var stickArea = UIKit.Rect(root, "StickArea", new Vector2(0, 0), new Vector2(0, 0), new Vector2(0.5f, 0.5f), new Vector2(250, 250), new Vector2(300, 300));
-            var ring = UIKit.Image(stickArea, "Ring", UIKit.Circle(256, 8), new Color(1, 1, 1, 0.35f));
+            var baseArt = Art.Sprite("UI_Touch_StickBase");
+            var ring = UIKit.Image(stickArea, "Ring", baseArt ?? UIKit.Circle(256, 8), baseArt ? Color.white : new Color(1, 1, 1, 0.35f));
             ring.rectTransform.anchorMin = Vector2.zero; ring.rectTransform.anchorMax = Vector2.one; ring.rectTransform.sizeDelta = Vector2.zero;
-            var knob = UIKit.Image(stickArea, "Knob", UIKit.Circle(128), new Color(1, 1, 1, 0.55f));
+            var knobArt = Art.Sprite("UI_Touch_StickKnob");
+            var knob = UIKit.Image(stickArea, "Knob", knobArt ?? UIKit.Circle(128), knobArt ? Color.white : new Color(1, 1, 1, 0.55f));
             knob.rectTransform.sizeDelta = new Vector2(120, 120);
             knob.raycastTarget = true;
             var st = knob.gameObject.AddComponent<OnScreenStick>();
@@ -70,7 +72,8 @@ namespace Elderglen
         TB Btn(string label, string path, Vector2 pos, float size, Color c)
         {
             var r = UIKit.Rect(root, "Btn" + label, new Vector2(1, 0), new Vector2(1, 0), new Vector2(0.5f, 0.5f), pos, new Vector2(size, size));
-            var img = UIKit.Image(r, "Bg", UIKit.Circle(128), new Color(c.r, c.g, c.b, 0.45f));
+            var face = Art.Sprite("UI_Touch_Button");
+            var img = UIKit.Image(r, "Bg", face ?? UIKit.Circle(128), face ? Color.Lerp(c, Color.white, 0.35f) : new Color(c.r, c.g, c.b, 0.45f));
             img.rectTransform.anchorMin = Vector2.zero; img.rectTransform.anchorMax = Vector2.one; img.rectTransform.sizeDelta = Vector2.zero;
             img.raycastTarget = true;
             var icon = UIKit.Image(r, "Icon", null, Color.white);
@@ -81,6 +84,8 @@ namespace Elderglen
             t.characterSpacing = 0;
             t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = size * (label.Length > 2 ? 0.2f : 0.32f);
             UIKit.Shadow(t);
+            var glyphArt = label switch { "LOCK" => Art.Sprite("UI_Touch_Lock"), "GUARD" => Art.Sprite("UI_Touch_Shield"), _ => null };
+            if (glyphArt) { icon.sprite = glyphArt; icon.enabled = true; t.text = ""; }
             var b = img.gameObject.AddComponent<OnScreenButton>();
             b.controlPath = path;
             buttonRects.Add(r);
@@ -103,6 +108,14 @@ namespace Elderglen
             img.raycastTarget = true;
             var t = UIKit.Text(r, "L", label, 28, Color.white, true, TextAlignmentOptions.Center);
             t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one; t.rectTransform.sizeDelta = Vector2.zero;
+            var topArt = label == "II" ? Art.Sprite("UI_Touch_Pause") : label == "Fen" ? Art.Sprite("UI_Icon_Fen") : null;
+            if (topArt)
+            {
+                var ic = UIKit.Image(r, "Icon", topArt, Color.white);
+                ic.preserveAspect = true;
+                ic.rectTransform.anchorMin = new Vector2(0.2f, 0.12f); ic.rectTransform.anchorMax = new Vector2(0.8f, 0.88f); ic.rectTransform.sizeDelta = Vector2.zero;
+                t.text = "";
+            }
             img.gameObject.AddComponent<OnScreenButton>().controlPath = path;
             buttonRects.Add(r);
         }
@@ -138,7 +151,7 @@ namespace Elderglen
             bool want = ForceShow || (Application.isMobilePlatform || Time.unscaledTime - lastTouch < 10f) && GameInput.LastDevice == Device.Touch;
             if (Application.isMobilePlatform && Gamepad.all.Count <= 1 && GameInput.LastDevice != Device.Keyboard) want = true;
             var g = Game.Instance;
-            bool inGame = g && (g.Mode == GameMode.Playing || g.Mode == GameMode.Dialogue);
+            bool inGame = g && g.Mode == GameMode.Playing && !UIRoot.Instance.Dialogue.Open;
             Active = want;
             if (want && inGame && Game.Save != null)
             {

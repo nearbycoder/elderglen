@@ -114,6 +114,107 @@ Changed materials: `M_BarkAncient` now uses `T_BarkAncient_*` at 2.4 m per tile 
 was renamed. Footprints, pivots and sockets of existing assets are unchanged except `Warden_Statue` (eye sockets on the
 visible eyes) and `StoneBridge` (lower arch: same deck, same ends).
 
+## Dressing pass (2026-11-03, second pass)
+
+Driven by the in-game audit sheets (`Screenshots/audit/u_1..3.jpg`): the field read as an empty lawn with a flat
+horizon, the pines as near-black cones, the dungeon rooms as bare brick boxes, and far trees had no cheap LOD.
+
+### Pines
+
+- `T_PineNeedles` regenerated: the old atlas averaged 0.21/0.33/0.21 (near black); the new sprays are mid-green with
+  pale yellow-green new-growth tips, needles drawn as two-tone tapered strokes with a lit edge, mean 0.34/0.55/0.27
+  (the oak atlas is 0.32/0.47/0.17). `M_PineNeedles` is a `foliage` manifest material like the other leaves, so Unity's
+  material builder gives it the same wrap/translucency; the darkness was the texture.
+- `Tree_Pine_A/B` re-grown: every whorl is a little longer or shorter than its neighbours (noise per tier) and the
+  branches droop unevenly (never below z = 0.5), a hanging spray below each branch tip fills the tiers, the two lowest
+  whorls are half bare (dead branches) and the lower trunk has two broken stubs. Heights unchanged (12.1 / 18.1 m).
+
+### Tree impostors (`<Id>_LOD2`, all nine trees)
+
+- `ArtSource/lib/env_impostor.py` bakes the LOD0 mesh from the front (-Y) and the side (-X) with an orthographic camera
+  under a uniform white world, specular off, fully rough, raytracing off: the result is the pure albedo (oak impostor
+  0.33/0.45/0.18 vs. the oak atlas 0.32/0.47/0.17). `Tools/textures/impostor_post.py` composes
+  `T_Impostor_<Id>_{albedo,normal,mask}.png` (1024^2): tall trees side by side (512 x 1024 cells), wide crowns stacked
+  (1024 x 512). Colour is dilated into the transparent texels, the alpha is slightly fattened so mip levels keep the canopy
+  above the 0.5 clip, the normal map bends out from the trunk axis (red) and away from the crown centre (green), the mask
+  carries a canopy-density AO.
+- `<Id>_LOD2` = two crossed vertical cards (XZ and YZ planes) sized EXACTLY like the framed region, bottom at the tree's
+  base, so the LOD1 -> LOD2 switch keeps height and width (checked side by side in `_audit/_impostor/<Id>.png`, made by
+  `impostor_check.py`). The cards carry white `Col` and custom normals bent up and out of the trunk (so both sides light
+  alike). Materials `M_Impostor_<Id>` are `cutout` (alpha clip 0.5, double-sided, lit, **no wind**).
+- The cell is 1:2, so a tree whose silhouette is squarer than that leaves empty texture (Tree_Pine_A uses 62 % of its
+  cell's height). The preview camera ignores `_LOD2` so the tree previews are framed on the real tree.
+
+### Far horizon (`Environment/Far/`, new category `far` in `build_all.sh`)
+
+| Id | Footprint | Peak | Tris | Notes |
+|---|---|---|---|---|
+| `Far_Mountain_A` | 400 m (~360 m wide at z=0) | 208 m | 2580 | one dominant peak + a shoulder |
+| `Far_Mountain_B` | 400 m | 151 m | 2580 | twin peaks |
+| `Far_Mountain_C` | 400 m | 174 m | 2580 | sharp peak, two low satellites |
+| `Far_Ridge_A` | 708 x 268 m | 81 m | 2016 | long ridge along X, seven bumps |
+
+Pivot = base centre at z=0; the outer 14 % of the footprint sinks to z = -20 (bury it in terrain). Flat-shaded radial
+heightfields: smooth-max of conical peaks, two octaves of ridged noise that grow with height (craggy tops, smooth
+foot). `M_FarMountain` = lit, `T_FarRock` (512^2, pale neutral strata) tiled at 40 m; the colour is vertex colour:
+blue-grey rock, warmer scree on the mid slopes, snow above ~55 % of the peak height and lower on the north faces
+(north = Blender +Y = Unity +Z), the buried skirt dark. No colliders. Seen in `_dioramas/far_horizon.png` and
+`greenreach_field.png` at 650-1150 m through haze.
+
+### Field dressing (`Environment/Field/`, `build_field_props.py`)
+
+| Id | Size | Pivot | Objects / sockets | Notes |
+|---|---|---|---|---|
+| `Fence_Rail_4m` | 4.5 x 1.2 x 1.5 m | base centre | `collider` | rustic split-rail fence along X, posts at x=+-2 (1.3 m), three rails through the posts, rail ends overhang 0.2 m so sections butt |
+| `Fence_Rail_Broken` | 5.4 x 1.7 x 1.5 m | base centre | `collider` (standing post), `collider_fallen` (low box) | collapsed section: -X post stands, +X post snapped, rails on the ground / drooping |
+| `Shrine_Roadside` | 1.7 x 1.3 x 1.6 m | base centre | `collider`, `socket_light` (0, -0.13, 0.55) | stone wayside shrine: niche 0.36 x 0.44 m in the -Y face (floor z=0.4) with a candle, the leaf-and-antler emblem carved above it, mossy stone gable roof, stones and tufts |
+| `DeadTree_A` | 6.2 x 4.4 x 7.3 m | base centre | `collider` (trunk) | bare gnarled dead tree: twisted fluted trunk, six reaching limbs, broken stubs, surface roots; `M_BarkDead` (silvered) |
+| `Cart_Broken` | 3.3 x 3.4 x 1.4 m | base centre (handles -Y) | `collider` (hull) | hand cart tipped onto its bare axle end, +X wheel lying beside it, snapped shaft, missing plank, moss |
+| `Haycock_A` | 2.5 x 2.3 x 2.0 m | base centre | `collider` | 1.6 m hay heap around a pole (`M_Hay`), loose straw at the foot |
+| `Boulder_Mossy_A` | 3.6 x 3.3 x 2.1 m | base centre | `collider` (hull) | mossy boulder (moss decided by height + north side, not per-face noise), small stones |
+| `Cairn_A` | 0.6 x 0.5 x 1.0 m | base centre | `collider` | eight stacked flat stones + a marker stone (1.0 m; the brief's 1.2 m is reached with the marker on uneven ground) |
+| `Grove_StoneLantern` | 1.3 x 1.0 x 1.8 m | base centre | `collider`, `socket_light` (0, 0, 1.31) | mossy octagonal stone lantern: light chamber 1.13-1.49 m open on four sides, six-sided roof |
+
+### Village charm (`Environment/Village/`, `build_village_props.py`)
+
+| Id | Size | Pivot | Objects / sockets | Notes |
+|---|---|---|---|---|
+| `Flowerbox` | 1.0 x 0.34 x 0.73 m (box 0.9 x 0.26 x 0.22) | bottom of the BACK face (y=0 = wall; hangs towards -Y) | - | window box on iron brackets, soil, five flower cards (Flowers atlas), trailing leaves; no collider |
+| `Birdhouse_Post` | 0.46 x 0.37 x 2.4 m | base centre | `collider` | post 1.85 m + shingled birdhouse (hole and perch facing -Y) |
+| `Beehive_Skep` | 0.62 x 0.62 x 0.75 m | base centre | `collider` | coiled straw dome (`M_Hay`) over a solid straw shell on a three-legged stand, entrance facing -Y |
+| `Cart_Hay` | 1.5 x 3.1 x 1.6 m | base centre (handles -Y) | `collider` (body), `collider_shafts` | intact hand cart with a roped, lumpy hay load and straw sticking out |
+| `Washtub` | 0.73 x 0.74 x 0.65 m | base centre | `collider` | staved tub 0.7 m across, two hoops, soapy water (`M_Puddle`), ridged washboard leaning on the +Y rim |
+
+### Dungeon dressing (`Environment/Dungeon/`, `build_dungeon_dressing.py`)
+
+| Id | Size | Pivot | Objects | Notes |
+|---|---|---|---|---|
+| `Dng_Ceiling_Plain` | 4 x 4 x 0.55 m | underside centre (same grid as `Dng_Ceiling`) | - | thin soffit + the rib along X only (no joists, roots, curtains); mix with `Dng_Ceiling` |
+| `Dng_Rubble_A` / `_B` | 1.9 x 1.8 x 0.9 m / 2.6 x 3.0 x 1.0 m | base centre | `collider` (hull, walkable mound) | dust mound buried under chipped blocks of every size, two carved cornice chunks, grit; damp wall tint, moss in the hollows |
+| `Dng_Cobweb_Corner` | 1.3 x 1.3 x 1.1 m | the corner line at mounting height (~2 m) | - | wall faces = planes y=0 (looking -Y) and x=0 (looking -X), room in the -X/-Y quadrant; top sheet, diagonal sheet, wall sheets, strands (`M_Cobweb`) |
+| `Dng_Moss_Patch_A` / `_B` | 1.7 x 2.0 m / 1.4 x 1.9 m | centre of the main card | - | big card + small satellite from the MossPatch atlas, 6 mm above z=0 (floor); rotate 90 deg about X for a wall (`M_MossPatch`, cutout) |
+| `Dng_Relief_Stag` | 2.0 x 0.2 x 2.4 m | bottom centre of the BACK face (y=0) | `collider` (thin box) | the Antlered Warden's head in relief (tapered neck, muzzle, brow, swept ears, rimmed eyes, antlers) over the leaf emblem in a bevelled frame; mount flush on a `Dng_Wall_Plain` inner face (the wall pivot + height). Stylised, not a portrait |
+| `Dng_Chain_Hanging` | 0.25 x 0.2 x 2.5 m | top (ceiling plate) | - | plate + ring, interlocking links, a hook at the bottom |
+| `Dng_Banner_Torn` | 1.1 x 0.1 x 3.1 m (cloth 0.8 x 3 m) | top centre (rod at z=-0.03, rings at z=0) | - | `M_BannerTorn` (foliage shader: torn hem, holes, leaf-and-antler emblem baked in the 512 x 2048 texture), cloth faces -Y, double-sided, wind weight 0 at the rod to 0.7 at the hem |
+| `Dng_Puddle_A` | 1.6 x 1.7 m | centre | - | irregular dark reflective disc 5 mm above the floor (`M_Puddle`, smoothness 0.96), lighter towards the rim |
+
+### Textures and materials added
+
+`T_FarRock` (512^2), `T_Hay` (loose golden straw, no moss; `M_Hay` 1 m), `T_MossPatch` (2x2 blobs), `T_BannerTorn`
+(512 x 2048), nine `T_Impostor_<Tree>` sets. Materials: `M_FarMountain`, `M_Hay`, `M_BarkDead`, `M_Puddle`,
+`M_MossPatch`, `M_BannerTorn`, `M_Impostor_<Tree>` x 9. No existing material was renamed or re-textured.
+
+### Shared helpers (`env_arch.py`)
+
+`emblem_relief` (the leaf-and-antler emblem as a raised relief on any surface: shrine, plaque), `relief_poly`,
+`spoked_wheel`, `hand_cart` (intact / broken, used by `Cart_Hay` and `Cart_Broken`), `split_rail`; `plank` takes `moss`.
+
+### Dioramas
+
+`greenreach_field.png` / `greenreach_road.png` (field dressing along the road, LOD2 trees at 110-420 m, mountains at
+650-1150 m), `far_horizon.png`, `dungeon_room.png` (rubble, corner cobweb, moss on floor and wall, the plaque, chain,
+banner, puddle), `dungeon_ceiling_inside.png` (plain and rooted ceiling tiles mixed).
+
 ## Verification
 
 - `ArtSource/environment/_logs/verify.md`: every FBX re-imported into a clean Blender scene. It checks sizes against the export log
@@ -126,7 +227,11 @@ visible eyes) and `StoneBridge` (lower arch: same deck, same ends).
 ## Known issues / next steps
 
 - Tree canopies are 3-card clumps with spherical normals: no edge-on slivers, but up close they still read as cards
-  (alpha-clipped leaves). A billboard/impostor LOD2 for distant trees is not done yet. Giant tree LOD0 is ~20k tris.
+  (alpha-clipped leaves). Giant tree LOD0 is ~20k tris. The `_LOD2` impostors are two crossed cards: seen from straight
+  above they show their X, and the cross is visible at the LOD switch distance if it is set too close (keep LOD2 for
+  <= 8 % screen height).
+- The far mountains are stylised flat-shaded cones; their foot ring (the sunk skirt) must be buried in terrain.
+  `Dng_Relief_Stag` is a stylised bust, not a portrait of the Warden statue.
 - Cliff modules have flat end caps. Overlap neighbouring modules by about 0.6 m, or tuck the ends into terrain or another cliff.
 - The Warden is still metaball-sculpted under the carving: from the ground it reads as a carved stag, but from straight in
   front at head height the muzzle is a little long/soft. LOD0 is ~45k tris (the landmark of the slice); LOD1 ~11k.

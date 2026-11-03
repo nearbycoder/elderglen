@@ -8,6 +8,7 @@ float4 _EGFogColor;      // rgb: fog colour, a: max opacity
 float4 _EGFogParams;     // x: density, y: height falloff, z: base height, w: start distance
 float4 _EGSunDir;        // xyz: direction TO the sun, w: sun scatter strength
 float4 _EGSunColor;      // rgb: sun colour (inscatter)
+float4 _EGClouds;        // x: shadow strength (0 = none), y: scale (1/m), z: scroll speed, w: coverage threshold
 
 float EGHash(float2 p)
 {
@@ -26,6 +27,16 @@ float EGNoise(float2 p)
     float c = EGHash(i + float2(0, 1));
     float d = EGHash(i + float2(1, 1));
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
+}
+
+// Soft shadows of drifting clouds over the land (1 = sunlit, lower = under a cloud).
+half EGCloudShadow(float3 posWS)
+{
+    if (_EGClouds.x <= 0.001) return 1;
+    float2 p = posWS.xz * _EGClouds.y + _EGWind.xy * (_Time.y * _EGClouds.z);
+    float n = EGNoise(p) * 0.55 + EGNoise(p * 2.1 + 3.7) * 0.3 + EGNoise(p * 4.3 + 9.1) * 0.15;
+    half c = smoothstep(_EGClouds.w - 0.1, _EGClouds.w + 0.2, n);
+    return 1 - c * _EGClouds.x;
 }
 
 // Sway for foliage. weight: 0 at root, 1 at tips (vertex colour R); phase: vertex colour G; flutter: vertex colour B.

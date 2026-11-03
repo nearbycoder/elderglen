@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_BannerTorn
+    second: {fileID: 2100000, guid: c19d6dd1ec5f8238a99e5d9584869489, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_BarkAncient
     second: {fileID: 2100000, guid: 8dc4e85fa6d4a400f8ad37ecdae626d2, type: 2}
   - first:
@@ -14,6 +19,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_BarkBirch
     second: {fileID: 2100000, guid: ad998f0412b670600af48b882f348da4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_BarkDead
+    second: {fileID: 2100000, guid: 6d3ba6b44e4dbf1bf9baf0475154906f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -42,6 +52,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Bird_Jay
+    second: {fileID: 2100000, guid: 91a128720a2cf01a9a894cee4b5fac3f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Bird_Sparrow
+    second: {fileID: 2100000, guid: 1c0199559d27ff6f0a2ceed0889fe62f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Bram
     second: {fileID: 2100000, guid: b8e13342d232e8121a39b78965705ccc, type: 2}
   - first:
@@ -49,6 +69,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_BramAxe
     second: {fileID: 2100000, guid: 2026ab0c4214aecff8f3e1a8f9b72b25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Butterfly_A
+    second: {fileID: 2100000, guid: e6fc219b5671ec71299d3db67b6730d2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Butterfly_B
+    second: {fileID: 2100000, guid: 4bea34be77e6227bb803490d9350555e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -97,6 +127,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Deer_Doe
+    second: {fileID: 2100000, guid: 1b10c7bd59fbcfe0793df95924fb7a60, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Dragonfly_A
+    second: {fileID: 2100000, guid: 93ac37984ba016bc286109d29c9722d4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Duskwing
     second: {fileID: 2100000, guid: 277db2f00f1321378bb01bcda859d1e0, type: 2}
   - first:
@@ -122,6 +162,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_FarMountain
+    second: {fileID: 2100000, guid: d99992b159f92f8d380e712c32652ebf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_FenBody
+    second: {fileID: 2100000, guid: 86868cd2c7107662cb5ac927ce290228, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_FenBody_Glow
+    second: {fileID: 2100000, guid: 9454f7694508c114fa225d6d2ebcc64f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_FenWings
     second: {fileID: 2100000, guid: 9b42e7f1bce19ac62a4ef9926cf66474, type: 2}
   - first:
@@ -129,6 +184,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Fern
     second: {fileID: 2100000, guid: a54dc1472080c1194ac4563ad08987e3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Fish_Trout
+    second: {fileID: 2100000, guid: 9979bc8cfe5c47fb49c48c3fb5349122, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -187,6 +247,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Hay
+    second: {fileID: 2100000, guid: 49d475f0c8287fbdca04357081a5135b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_HeartGold
     second: {fileID: 2100000, guid: 1488fb3781903dc73813dc7e0e9abcac, type: 2}
   - first:
@@ -194,6 +259,51 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_HeartRed
     second: {fileID: 2100000, guid: 07e3001f817cd3e94b46c2e0c1abdb14, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Birch_A
+    second: {fileID: 2100000, guid: 90ea336849e786f62abb9f801ad88a6e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Field_A
+    second: {fileID: 2100000, guid: 1bfa809d1adea6edabded4dddd8bce0c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Giant_A
+    second: {fileID: 2100000, guid: 7a411f7997dc89482878a1c2e52723b0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Giant_B
+    second: {fileID: 2100000, guid: 71579c568235008b19753524662889d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Oak_A
+    second: {fileID: 2100000, guid: b632d68da95ca1c4b954f740b0a2699e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Oak_B
+    second: {fileID: 2100000, guid: 084034a4fee560eb49de0e9ae91e86f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Oak_C
+    second: {fileID: 2100000, guid: 1fb62cefadff5b1cda7bb950eedc7b4d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Pine_A
+    second: {fileID: 2100000, guid: 5f4a4d7892e4aacf2bae2dd69ad7dcd3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Impostor_Tree_Pine_B
+    second: {fileID: 2100000, guid: 4a20dc8e57dc3d8b0bb111834295143b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -244,6 +354,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Moss
     second: {fileID: 2100000, guid: 11c9143d358738d53b6073c0834ccef6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_MossPatch
+    second: {fileID: 2100000, guid: c66814997e7beaf1cb338a170d706cc2, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -302,6 +417,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Puddle
+    second: {fileID: 2100000, guid: 76d5a14b91086620dad28d7adfc10461, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_ReedPipe
     second: {fileID: 2100000, guid: 55a23c68011604e9b8114202abfd2a33, type: 2}
   - first:
@@ -354,6 +474,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_SpiritGlow
     second: {fileID: 2100000, guid: 2473ef492bb50417e82788d091606938, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Squirrel_A
+    second: {fileID: 2100000, guid: a95a0d4e1926cc560895f657d0e1772a, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

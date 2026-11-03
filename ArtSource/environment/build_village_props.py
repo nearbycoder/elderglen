@@ -11,9 +11,12 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh  # noqa: E402
+from mathutils import Matrix  # noqa: E402
+
 import env_arch as A  # noqa: E402
 import env_core as C  # noqa: E402
 import env_materials as EM  # noqa: E402
+import env_plants as P  # noqa: E402
 from build_village import barrel, crate, glimmer_bm, make_sockets, pot  # noqa: E402
 
 V = C.V
@@ -598,6 +601,170 @@ def woodpile(asset_id="Woodpile"):
     done([ob, col], asset_id, "firewood stack 1.4 x 0.9 x 0.8 m")
 
 
+# ----------------------------------------------------------------------------- village charm (dressing pass)
+
+def flowerbox(asset_id="Flowerbox", w=0.9, seed=241):
+    """Window box: pivot at the BACK face (y=0 is the wall), the box hangs towards -Y on two iron brackets."""
+    A.seed(seed)
+    rnd = random.Random(seed)
+    b = C.Builder(asset_id)
+    d, h = 0.26, 0.22
+    A.plank(b, (-w / 2, -d + 0.015, h / 2), (w / 2, -d + 0.015, h / 2), h, 0.03, "M_WoodGreen", up=(0, -1, 0))
+    A.plank(b, (-w / 2, -0.015, h / 2), (w / 2, -0.015, h / 2), h - 0.02, 0.03, "M_WoodGreen", up=(0, -1, 0))
+    for x in (-w / 2 + 0.015, w / 2 - 0.015):
+        A.plank(b, (x, -d, h / 2), (x, 0, h / 2), h, 0.03, "M_WoodGreen", up=(1, 0, 0))
+    A.plank(b, (-w / 2, -d / 2, 0.02), (w / 2, -d / 2, 0.02), d - 0.04, 0.03, "M_WoodDark")
+    for x in (-w / 3, w / 3):
+        A.log(b, (x, -0.01, -0.02), (x, -d + 0.02, -0.02), 0.012, "M_Iron", segs=5)
+        A.log(b, (x, -0.01, -0.2), (x, -d + 0.03, -0.03), 0.01, "M_Iron", segs=5)
+    soil = C.bm_box((w - 0.05, d - 0.05, 0.03), center=(0, -d / 2, h - 0.05))
+    b.add(soil, "M_TerrainForestFloor", smooth=False, tint=(0.6, 0.5, 0.4))
+    for k in range(5):
+        x = -w / 2 + 0.12 + (w - 0.24) * k / 4 + rnd.uniform(-0.03, 0.03)
+        a = rnd.uniform(-0.6, 0.6)
+        nrm = V((math.sin(a) * 0.5, -math.cos(a), 0)).normalized()
+        b.add(C.bm_card((x, -d / 2 + rnd.uniform(-0.04, 0.04), h - 0.04), 0.36, 0.34, EM.ATLAS4[rnd.randrange(4)], normal=nrm, bend=0.03,
+                        segs_v=2), "M_Flowers", uv="keep", wind=C.wind_grass(0.34, rnd.random(), 0.35),
+              normal_fn=lambda co: (0, -0.5, 1), normal_blend=0.6)
+    for k in range(4):
+        x = -w / 2 + 0.15 + (w - 0.3) * k / 3
+        top = V((x, -d - 0.01, h - 0.02))
+        strip = P.bm_strip([top, top + V((0, -0.06, -0.12)), top + V((0.03, -0.05, -0.3))], [0.14, 0.13, 0.08], EM.ATLAS4[rnd.randrange(4)],
+                           side=V((1, 0, 0)))
+        b.add(strip, "M_LeafBroad", uv="keep", wind=lambda co: (0.25, 0.3, 0.3), normal_fn=lambda co: (0, -1, 0.4), normal_blend=0.6)
+    ob = b.build(ao_dist=0.3)
+    done([ob], asset_id, f"window box {w} m wide, 0.26 m deep, 0.22 m tall: pivot at the bottom of the BACK face (y=0 = the wall, the "
+                         "box hangs towards -Y on two iron brackets); flowers from the Flowers atlas, trailing leaves; no collider",
+         pitch=16, ground=False)
+
+
+def birdhouse_post(asset_id="Birdhouse_Post", seed=251):
+    A.seed(seed)
+    b = C.Builder(asset_id)
+    A.post(b, (0, 0, 0), 1.85, 0.06, "M_WoodDark", 0.01)
+    bx, by, bz, z0 = 0.26, 0.24, 0.28, 1.82
+    house = C.bm_extrude([(-by / 2, z0), (by / 2, z0), (by / 2, z0 + bz), (0, z0 + bz + 0.12), (-by / 2, z0 + bz)], -bx / 2, bx / 2)
+    house.transform(Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1))))
+    C.box_uv(house, EM.metres("M_Wood"), (0.2, 0.4))
+    b.add(house, "M_Wood", uv="keep", smooth=False, tint=A.jitter_tint(0.06))
+    hole = C.bm_cyl(0.035, 0.012, segs=12)
+    C.transform(hole, loc=(0, -by / 2 - 0.004, z0 + bz * 0.62), rot=(math.pi / 2, 0, 0))
+    b.add(hole, "M_WoodDark", smooth=False, tint=(0.08, 0.07, 0.06), ao=False)
+    A.log(b, (0, -by / 2, z0 + bz * 0.4), (0, -by / 2 - 0.07, z0 + bz * 0.38), 0.008, "M_WoodDark", segs=5)
+    A.gable_roof(b, -bx / 2, bx / 2, -by / 2, by / 2, z0 + bz - 0.01, 0.13, mat="M_Shingles", thick=0.03, overhang=0.05, sag=0.0)
+    ob = b.build(ao_dist=0.4)
+    col = C.collider_box((0.3, 0.3, 2.25), (0, 0, 1.125))
+    done([ob, col], asset_id, "post 1.85 m with a shingled birdhouse on top (entrance and perch facing -Y), 2.25 m overall", pitch=8,
+         figure=(0.8, -0.5))
+
+
+def beehive_skep(asset_id="Beehive_Skep", seed=261):
+    A.seed(seed)
+    rnd = random.Random(seed)
+    b = C.Builder(asset_id)
+    for k in range(3):
+        a = k / 3 * math.tau + 0.5
+        A.log(b, (math.cos(a) * 0.2, math.sin(a) * 0.2, -0.02), (math.cos(a) * 0.2, math.sin(a) * 0.2, 0.2), 0.03, "M_WoodDark", segs=6)
+    b.add(C.bm_cyl(0.3, 0.05, segs=14, center=(0, 0, 0.19), bevel=0.01), "M_Wood", smooth=30)
+    # solid straw dome under the coils (no see-through gaps), then the coils of straw rope on top of it
+    dome = C.bm_lathe([(0.26, 0.24), (0.275, 0.4), (0.24, 0.56), (0.15, 0.68), (0.0, 0.73)], segs=20, uv_metres=EM.metres("M_Hay"),
+                      close_bottom=True, close_top=False)
+    b.add(dome, "M_Hay", uv="keep", smooth=True, tint=(0.8, 0.78, 0.72))
+    z, k = 0.25, 0
+    while z < 0.7:
+        f = (z - 0.25) / 0.47
+        r = 0.28 * math.sqrt(max(0.03, 1 - f ** 2.2))
+        ring = [V((math.cos(a) * r, math.sin(a) * r, z + 0.004 * math.sin(a * 3 + k))) for a in [i * math.tau / 20 for i in range(21)]]
+        rr = 0.03 * (1 - 0.3 * f)
+        b.add(C.bm_tube(ring, [rr] * 21, segs=7, cap_start=False, cap_end=False, uv_metres=EM.metres("M_Hay"), rough=0.06, seed=seed + k,
+                        flat=0.75), "M_Hay", uv="keep", smooth=True, tint=A.jitter_tint(0.06))
+        z += rr * 1.3
+        k += 1
+    b.add(C.bm_sphere(0.045, (0, 0, z - rr * 1.55 + 0.015), (1, 1, 0.75), subd=2), "M_Hay", smooth=True)   # cap knob on the top coil
+    hole = C.bm_box((0.07, 0.02, 0.035), center=(0, -0.275, 0.3))
+    b.add(hole, "M_WoodDark", smooth=False, tint=(0.08, 0.07, 0.06), ao=False)
+    ob = b.build(ao_dist=0.3)
+    col = C.collider_from_bm(C.bm_cyl(0.3, 0.75, segs=10), "collider")
+    done([ob, col], asset_id, "straw bee skep (coiled straw dome 0.56 m across, entrance facing -Y) on a three-legged stand, 0.76 m overall",
+         pitch=14, figure=(0.7, -0.5))
+
+
+def cart_hay(asset_id="Cart_Hay", seed=271):
+    A.seed(seed)
+    rnd = random.Random(seed)
+    b = C.Builder(asset_id)
+    A.hand_cart(b, rnd, broken=False)
+    z_bed = 0.65
+    hay = C.bm_sphere(1.0, (0, 0.05, z_bed + 0.34), (0.66, 0.95, 0.42), subd=3)
+    C.noise_displace(hay, 0.13, 3.0, seed)
+    C.noise_displace(hay, 0.04, 9.0, seed + 1)
+    b.add(hay, "M_Hay", smooth=True)
+    for k in range(22):     # straw sticking out of the heap
+        a = rnd.uniform(0, math.tau)
+        el = rnd.uniform(0.1, 1.2)
+        d = V((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
+        p = V((0, 0.05, z_bed + 0.34)) + V((d.x * 0.62, d.y * 0.9, d.z * 0.4))
+        b.add(C.bm_card(p - d * 0.12, 0.28, 0.3, EM.ATLAS4[1], normal=V((-d.y, d.x, 0)).normalized() if abs(d.z) < 0.95 else (1, 0, 0),
+                        up=d, bend=0.04), "M_GrassCards", uv="keep", wind=C.wind_grass(0.3, rnd.random(), 0.15),
+              normal_fn=lambda co: (0, 0, 1), normal_blend=0.7)
+    A.rope(b, (-0.66, 0.1, z_bed + 0.1), (0.66, 0.0, z_bed + 0.1), -0.72, 0.014, 14)
+    ob = b.build(ao_dist=0.6)
+    cols = [C.collider_box((1.5, 1.8, 1.3), (0, 0.05, 0.65), "collider"), C.collider_box((0.8, 1.3, 0.25), (0, -1.45, 0.6), "collider_shafts")]
+    done([ob] + cols, asset_id, "intact wooden hand cart ~3 m (handles towards -Y) loaded with a roped heap of hay; collider = body, "
+                                "collider_shafts = the handles", figure=(-1.5, -1.2))
+
+
+def washtub(asset_id="Washtub", seed=281):
+    A.seed(seed)
+    b = C.Builder(asset_id)
+    r0, r1, h = 0.3, 0.35, 0.4
+    staves = 16
+    for k in range(staves):
+        a0 = k / staves * math.tau
+        a1 = (k + 0.94) / staves * math.tau
+        bm = bmesh.new()
+        uvl = bm.loops.layers.uv.verify()
+        rows = []
+        for (rr, z) in ((r0, 0.0), (r1, h + 0.02)):
+            rows.append([bm.verts.new((math.cos(a) * rr, math.sin(a) * rr, z)) for a in (a0, a1)] +
+                        [bm.verts.new((math.cos(a) * (rr - 0.022), math.sin(a) * (rr - 0.022), z)) for a in (a1, a0)])
+        for j in range(4):
+            bm.faces.new((rows[0][j], rows[0][(j + 1) % 4], rows[1][(j + 1) % 4], rows[1][j]))
+        bm.faces.new(list(reversed(rows[0])))
+        bm.faces.new(rows[1])
+        for f in bm.faces:
+            for loop in f.loops:
+                co = loop.vert.co
+                loop[uvl].uv = (co.z / 1.5 + k * 0.37, (math.atan2(co.y, co.x) * r0) / 1.5)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        b.add(bm, "M_Wood", uv="keep", smooth=30, tint=A.jitter_tint(0.07))
+    b.add(C.bm_cyl(r0 - 0.01, 0.03, segs=16, center=(0, 0, 0.02)), "M_WoodDark", smooth=30)
+    for z in (0.08, 0.33):
+        rr = r0 + (r1 - r0) * z / h + 0.012
+        pts = [V((math.cos(a) * rr, math.sin(a) * rr, z)) for a in [i * math.tau / 24 for i in range(25)]]
+        b.add(C.bm_tube(pts, [0.014] * 25, segs=4, cap_start=False, cap_end=False, flat=0.4), "M_Iron", uv="box", smooth=True)
+    wr = r0 + (r1 - r0) * 0.3 / h - 0.025
+    water = bmesh.new()
+    ring = [water.verts.new((math.cos(a) * wr, math.sin(a) * wr, 0.3)) for a in [i * math.tau / 20 for i in range(20)]]
+    water.faces.new(ring)
+    b.add(water, "M_Puddle", smooth=False, ao=False, tint=(1.3, 1.4, 1.5))
+    # washboard leaning against the +Y rim
+    p0, p1 = V((0, 0.02, 0.04)), V((0, 0.33, 0.58))
+    dd = (p1 - p0).normalized()
+    nrm = V((0, -dd.z, dd.y))
+    for x in (-0.12, 0.12):
+        A.plank(b, p0 + V((x, 0, 0)), p1 + V((x, 0, 0)), 0.04, 0.03, "M_WoodDark", up=nrm)
+    A.plank(b, p0 + V((0, 0, 0)) + dd * 0.05, p1 - dd * 0.05, 0.22, 0.015, "M_Wood", up=nrm)
+    for i in range(9):
+        q = p0 + dd * (0.12 + i * 0.045) + nrm * 0.012
+        A.log(b, q - V((0.1, 0, 0)), q + V((0.1, 0, 0)), 0.008, "M_WoodDark", segs=5)
+    A.plank(b, p1 - dd * 0.02 + nrm * 0.0, p1 + dd * 0.08 + nrm * 0.0, 0.22, 0.03, "M_WoodDark", up=nrm)
+    ob = b.build(ao_dist=0.3)
+    col = C.collider_from_bm(C.bm_cyl(r1, h, segs=12), "collider")
+    done([ob, col], asset_id, "wooden washtub 0.7 m across, 0.4 m tall (staves, two iron hoops, soapy water surface = M_Puddle) with a "
+                              "ridged washboard leaning on the +Y rim", pitch=22, figure=(0.7, -0.5))
+
+
 ASSETS = {
     "Ladder_3m": lambda: ladder("Ladder_3m", 3.0),
     "Ladder_5m": lambda: ladder("Ladder_5m", 5.0),
@@ -629,4 +796,9 @@ ASSETS = {
     "Bench": lambda: bench(),
     "Table": lambda: table(),
     "Woodpile": lambda: woodpile(),
+    "Flowerbox": lambda: flowerbox(),
+    "Birdhouse_Post": lambda: birdhouse_post(),
+    "Beehive_Skep": lambda: beehive_skep(),
+    "Cart_Hay": lambda: cart_hay(),
+    "Washtub": lambda: washtub(),
 }

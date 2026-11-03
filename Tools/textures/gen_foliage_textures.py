@@ -10,6 +10,8 @@ Atlas layouts (the Blender generators use the same cells, see ArtSource/lib/env_
   2x1 cells (512 x 1024 each, left/right):             Fern, Reeds, HangingRoots
   single tile (tiles in both directions):              Vines
   single (not tiling):                                  Cobweb
+  2x2 moss blobs (floor / wall moss cards):            MossPatch
+  512 x 2048 strip (0.8 x 3 m torn banner):            BannerTorn
 Cluster/clump cards have their stem base at the bottom centre of each cell.
 """
 import math
@@ -20,8 +22,8 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from env_texlib import (Canvas, ROOT, ao_from_height, blur, dilate_rgb, fbm, hexrgb, hsv_jitter, lerp,
-                        normal_from_height, save_set, smoothstep, to_u8)
+from env_texlib import (Canvas, ROOT, ao_from_height, blade_outline, blur, dilate_rgb, fbm, fft_noise, hexrgb, hsv_jitter,
+                        leaf_outline, lerp, norm01, normal_from_height, poisson_points, ramp, save_set, smoothstep, to_u8)
 
 N = 1024
 PREV = os.path.join(ROOT, "ArtSource", "_renders", "environment", "textures")
@@ -202,40 +204,55 @@ def leaves(name, shape, palette, seed, n_leaves, Lr, Wr, twig="#4a3a2a"):
 
 
 def pine():
+    """Needle sprays over a brown twig skeleton. Needles are MID-green (the old atlas averaged a
+    near-black 0.21/0.33/0.21 and the pines read as black cones in-game), drawn as two-tone tapered
+    strokes with a lit edge and a pale yellow-green tip, lighter towards the spray ends (new growth),
+    so the needle structure reads at a few metres instead of a smudge."""
     rng = np.random.default_rng(301)
     cv = new_canvas()
-    cv.set_base("rgb", np.ones((N, N, 3), np.float32) * hexrgb("#24402c"))
-    pal = ["#2c4a2e", "#36583a", "#40663e", "#2a4430", "#4a7044"]
+    cv.set_base("rgb", np.ones((N, N, 3), np.float32) * hexrgb("#3d7038"))
+    pal = ["#3b7638", "#448a42", "#4f9848", "#3a6c36", "#5aa650", "#467f3c"]
+    tipc = hexrgb("#b4dc70")
     for cx, cy in CELLS4:
         size = 480
         # a spray: main twig from bottom centre up, side twigs, needles fanning off every twig
         main = branch_points(rng, cx, cy + size * 0.48, cx + rng.uniform(-30, 30), cy - size * 0.45, 10, 0.05)
-        twigs = [main]
-        for k in range(8):
-            t = 0.12 + 0.75 * k / 8
+        twigs = [(main, 0.6)]
+        for k in range(9):
+            t = 0.1 + 0.78 * k / 9
             sx, sy = main[int(t * (len(main) - 1))]
             side = 1 if k % 2 == 0 else -1
-            L = size * (0.42 - 0.3 * t) * rng.uniform(0.8, 1.1)
-            twigs.append(branch_points(rng, sx, sy, sx + side * L, sy - L * 0.45, 5, 0.05))
+            L = size * (0.44 - 0.3 * t) * rng.uniform(0.8, 1.1)
+            twigs.append((branch_points(rng, sx, sy, sx + side * L, sy - L * 0.5, 5, 0.05), 1.0 - t * 0.5))
         needles = []
-        for tw in twigs:
-            for i in range(len(tw) - 1):
+        for tw, young in twigs:
+            n_seg = len(tw) - 1
+            for i in range(n_seg):
                 (x0, y0), (x1, y1) = tw[i], tw[i + 1]
                 d = math.atan2(y1 - y0, x1 - x0)
-                for k in range(16):
+                tipness = ((i + 1) / n_seg) ** 2 * young      # needles near a twig's end are the palest (new growth)
+                for k in range(14):
                     t = rng.random()
                     px, py = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-                    a = d + rng.choice([-1, 1]) * rng.uniform(0.5, 1.1)
-                    L = rng.uniform(26, 44)
+                    a = d + rng.choice([-1, 1]) * rng.uniform(0.45, 1.05)
+                    L = rng.uniform(30, 48)
                     depth = rng.random()
-                    col = hsv_jitter(hexrgb(pal[rng.integers(len(pal))]), rng, 0.02, 0.1, 0.15) * (0.7 + 0.45 * depth)
-                    needles.append((depth, (px, py), (px + math.cos(a) * L, py + math.sin(a) * L), col))
-        for tw in twigs:
-            cv.line(tw, 4.0, {"rgb": hexrgb("#5a3e28"), "h": 0.4, "a": 1.0})
+                    col = hsv_jitter(hexrgb(pal[rng.integers(len(pal))]), rng, 0.02, 0.1, 0.12) * (0.8 + 0.35 * depth)
+                    col = col * (1 - 0.4 * tipness) + tipc * (0.4 * tipness)
+                    needles.append((depth, (px, py), a, L, np.clip(col, 0, 1)))
+        for tw, _ in twigs:
+            cv.line(tw, 4.5, {"rgb": hexrgb("#6a4a30"), "h": 0.4, "a": 1.0})
         needles.sort(key=lambda n: n[0])
-        for depth, p0, p1, col in needles:
-            cv.line([p0, p1], 2.6, {"rgb": np.clip(col, 0, 1), "h": 0.4 + depth * 0.5, "a": 1.0})
-            cv.line([p0, ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)], 1.2, {"rgb": np.clip(col * 1.3, 0, 1)})
+        for depth, (px, py), a, L, col in needles:
+            ex, ey = px + math.cos(a) * L, py + math.sin(a) * L
+            mx, my = px + math.cos(a) * L * 0.55, py + math.sin(a) * L * 0.55
+            # needle body: darker base half, lighter outer half, pale tip, lit edge along one side
+            cv.line([(px, py), (mx, my)], 3.4, {"rgb": np.clip(col * 0.8, 0, 1), "h": 0.45 + depth * 0.4, "a": 1.0})
+            cv.line([(mx, my), (ex, ey)], 2.8, {"rgb": col, "h": 0.5 + depth * 0.45, "a": 1.0})
+            cv.line([(px + math.cos(a) * L * 0.8, py + math.sin(a) * L * 0.8), (ex, ey)], 1.6,
+                    {"rgb": np.clip(col * 0.5 + tipc * 0.55, 0, 1), "h": 0.6 + depth * 0.4})
+            nx, ny = -math.sin(a) * 1.1, math.cos(a) * 1.1
+            cv.line([(px + nx, py + ny), (mx + nx, my + ny)], 1.0, {"rgb": np.clip(col * 1.3, 0, 1)})
     finish(cv, "PineNeedles", 0.3, 4.0, cells=(2, 2))
 
 
@@ -578,12 +595,147 @@ def cobweb():
     finish(cv, "Cobweb", 0.5, 1.0, preview_bg="#202428")
 
 
+def _sample(a, x, y):
+    n = a.shape[0]
+    return a[int(y) % n, int(x) % n]
+
+
+def moss_patch():
+    """2x2 atlas of moss blobs (alpha cards laid flat on dungeon floors / walls): cushions of tiny
+    shoots with a ragged, feathered outline. Cells 0/1 = big round patches, 2/3 = smaller, more broken."""
+    rng = np.random.default_rng(381)
+    cv = new_canvas()
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    amask = np.zeros((N, N), np.float32)
+    for ci, (cx, cy) in enumerate(CELLS4):
+        R = 215 if ci < 2 else 165
+        for k in range(4 if ci < 2 else 6):          # overlapping lobes -> irregular outline
+            a = rng.random() * 6.28
+            r = 0.0 if k == 0 else R * rng.uniform(0.3, 0.55)
+            lx, ly = cx + math.cos(a) * r, cy + math.sin(a) * r
+            lr = R * (0.72 if k == 0 else rng.uniform(0.35, 0.58))
+            d = np.sqrt((xx - lx) ** 2 + (yy - ly) ** 2)
+            amask = np.maximum(amask, np.clip(1.3 - d / lr, 0, 1))
+    wob = fbm(N, 14, 4, 0.5, 382)
+    amask = np.clip(amask - (wob - 0.5) * 0.8, 0, 1)
+    a_bin = amask > 0.45
+    cv.set_base("a", a_bin.astype(np.float32))
+    cush = fbm(N, 10, 5, 0.55, 383)
+    base = ramp(cush, [(0, "#1c2a10"), (0.5, "#30481a"), (0.8, "#4a6424"), (1, "#647c34")])
+    cv.set_base("rgb", base)
+    cv.set_base("h", cush * 0.45 * a_bin)
+    items = []
+    for x, y in poisson_points(N, 4.5, 384):
+        if not a_bin[int(y) % N, int(x) % N]:
+            continue
+        hv = float(_sample(cush, x, y))
+        col = hsv_jitter(lerp(hexrgb("#3c5c1c"), hexrgb("#86a040"), hv), rng, 0.04, 0.15, 0.22)
+        items.append((hv + rng.random() * 0.3, x, y, col))
+    items.sort(key=lambda t: t[0])
+    for hv, x, y, col in items:
+        for k in range(5):
+            a = rng.random() * 6.28
+            cv.poly(blade_outline(x, y, rng.uniform(3, 6), 1.6, a, 0.0, 3),
+                    {"rgb": col * rng.uniform(0.8, 1.1), "h": min(1, 0.45 + hv * 0.55), "a": 1.0})
+    finish(cv, "MossPatch", 0.1, 4.0, cells=(2, 2))
+
+
+def banner_torn():
+    """Torn hanging cloth banner, 0.8 x 3 m -> a 512 x 2048 RGBA strip: green cloth with a gold
+    leaf-and-antler emblem (the Warden's mark), a dark sleeve at the top, gold hem stripes, a ragged
+    torn lower edge with loose threads, a few holes and grime towards the bottom."""
+    Hh, W = 2048, 512
+    rng = np.random.default_rng(391)
+    cv = Canvas(Hh, 1, layers=("rgb", "h", "a"), wrap=False)      # square canvas, the strip is cropped out at the end
+    x0 = (Hh - W) // 2
+    yy, xx = np.mgrid[0:Hh, 0:Hh].astype(np.float32)
+    weave = (np.sin(xx * 0.9) * 0.5 + 0.5) * (np.sin(yy * 0.9) * 0.5 + 0.5)
+    slub = fft_noise(Hh, 6, 120, 0.6, 392, aniso=(6.0, 1.0))
+    tone = fbm(Hh, 3, 5, 0.5, 393)
+    base = ramp(norm01(tone * 0.6 + slub * 0.4), [(0, "#38662a"), (0.5, "#487a34"), (1, "#5a8c3e")])
+    base = base * (0.9 + 0.12 * weave[..., None])
+    cv.set_base("rgb", base)
+    cv.set_base("h", 0.5 + (weave - 0.5) * 0.15)
+    # alpha strip with a torn hem (per-column noise profile with tongues), side nicks and holes
+    a = np.zeros((Hh, Hh), np.float32)
+    a[:, x0:x0 + W] = 1.0
+    prof = fbm(Hh, 3, 4, 0.55, 394)[0, :]
+    prof2 = fbm(Hh, 12, 3, 0.5, 395)[3, :]
+    hem = Hh - 60 - (prof * 300 + prof2 * 90)
+    cut = yy > hem[None, :]
+    a[cut] = 0.0
+    holes = fbm(Hh, 6, 4, 0.5, 396)
+    hole_m = (holes > 0.78) & (yy > Hh * 0.55)
+    a[hole_m] = 0.0
+    for k in range(7):                                    # nicks in the side edges
+        y = rng.uniform(Hh * 0.3, Hh * 0.95)
+        d = rng.uniform(18, 55)
+        side = rng.choice([-1, 1])
+        ex = x0 if side < 0 else x0 + W
+        tri = [(ex, y - d * 1.3), (ex + side * 0 + (d if side < 0 else -d), y), (ex, y + d * 1.3)]
+        cv.poly(tri, {"a": 0.0})
+    cv.set_base("a", np.clip(a, 0, 1))
+    # loose threads hanging below the hem
+    for k in range(40):
+        x = x0 + rng.uniform(4, W - 4)
+        y = hem[int(x) % Hh] - 6
+        L = rng.uniform(20, 90)
+        cv.line([(x, y), (x + rng.uniform(-8, 8), y + L)], 1.6, {"a": 1.0, "rgb": hexrgb("#3c6a2e"), "h": 0.5})
+    # sleeve at the top, gold stripes, emblem
+    cv.poly([(x0, 0), (x0 + W, 0), (x0 + W, 70), (x0, 70)], {"rgb": hexrgb("#2a4a20"), "h": 0.55})
+    gold, gold_d = hexrgb("#d8ac42"), hexrgb("#9a7428")
+    for y in (92, 1330, 1370):
+        cv.poly([(x0 + 12, y - 7), (x0 + W - 12, y - 7), (x0 + W - 12, y + 7), (x0 + 12, y + 7)], {"rgb": gold_d, "h": 0.6})
+        cv.poly([(x0 + 12, y - 5), (x0 + W - 12, y - 5), (x0 + W - 12, y + 3), (x0 + 12, y + 3)], {"rgb": gold, "h": 0.65})
+    ecx, ecy = Hh / 2, 640
+    leaf = leaf_outline(ecx, ecy + 250, 500, 250, -math.pi / 2, tip=0.85, steps=14)
+    cv.poly(leaf, {"rgb": gold_d, "h": 0.62})
+    inner = [(ecx + (px - ecx) * 0.86, (ecy + 250) + (py - (ecy + 250)) * 0.9) for px, py in leaf]
+    cv.poly(inner, {"rgb": gold, "h": 0.68})
+    cv.line([(ecx, ecy + 240), (ecx, ecy - 230)], 9, {"rgb": gold_d, "h": 0.6})
+    for k in range(1, 6):
+        t = k / 6
+        by = ecy + 240 - 470 * t
+        wv = 110 * math.sin(math.pi * t ** 0.85) * (1 - 0.1 * t)
+        for sgn in (-1, 1):
+            cv.line([(ecx, by), (ecx + sgn * wv, by - 55)], 5, {"rgb": gold_d, "h": 0.6})
+    for s in (-1, 1):                                     # antlers curling up either side of the leaf
+        beam = [(ecx + s * 120, ecy + 180), (ecx + s * 175, ecy + 40), (ecx + s * 215, ecy - 110), (ecx + s * 205, ecy - 250),
+                (ecx + s * 165, ecy - 330)]
+        cv.line(beam, 16, {"rgb": gold_d, "h": 0.62})
+        cv.line([(px - s * 2, py - 2) for px, py in beam], 10, {"rgb": gold, "h": 0.68})
+        for (bx, by), (tx, ty) in (((beam[1]), (ecx + s * 120, ecy - 70)), ((beam[2]), (ecx + s * 275, ecy - 200)),
+                                   ((beam[3]), (ecx + s * 150, ecy - 300))):
+            cv.line([(bx, by), (tx, ty)], 12, {"rgb": gold_d, "h": 0.62})
+            cv.line([(bx - s * 2, by - 2), (tx - s * 2, ty - 2)], 7, {"rgb": gold, "h": 0.68})
+    rgb = cv.get("rgb")
+    h = cv.get("h")
+    al = cv.get("a")
+    streak = fft_noise(Hh, 3, 40, 0.7, 397, aniso=(1.0, 12.0))
+    grime = smoothstep(0.5, 0.9, streak) * smoothstep(0.45, 1.0, yy / Hh)
+    rgb = rgb * (1 - grime[..., None] * 0.35)
+    rgb = rgb * (0.78 + 0.22 * ao_from_height(h, 4, 1.0)[..., None])
+    rgb, h, al = rgb[:, x0:x0 + W], h[:, x0:x0 + W], al[:, x0:x0 + W]
+    rgb = dilate_rgb(rgb, al)
+    alpha = np.clip(blur(al, 0.5), 0, 1)
+    normal = normal_from_height(blur(h, 0.8), 3.0)
+    ao = ao_from_height(h, 4, 1.0)
+    save_set("env", "BannerTorn", rgb, height=h, normal=normal, ao=ao, smooth=np.full(h.shape, 0.08, np.float32),
+             metal=np.zeros(h.shape, np.float32), alpha=alpha)
+    from PIL import Image
+    bg = hexrgb("#4a4e52")
+    comp = rgb * alpha[..., None] + bg * (1 - alpha[..., None])
+    os.makedirs(PREV, exist_ok=True)
+    Image.fromarray(to_u8(comp)).resize((128, 512)).save(os.path.join(PREV, "foliage_BannerTorn.png"))
+
+
 SETS = {
     "LeafOak": lambda: leaves("LeafOak", "oak", ["#3e6a22", "#4a7a28", "#567f2c", "#355e20", "#62882e", "#6e8e30"], 201, 120, (0.11, 0.17), 0.6),
     "LeafBroad": lambda: leaves("LeafBroad", "broad", ["#45722a", "#528030", "#5e8c34", "#3c6626", "#6a9638"], 211, 110, (0.11, 0.17), 0.5),
     "LeafBirch": lambda: leaves("LeafBirch", "birch", ["#6a8c30", "#7a9a36", "#88a63e", "#5e8030", "#96ac46"], 221, 80, (0.1, 0.15), 0.7, "#5a4a3a"),
     "PineNeedles": pine, "Fern": fern, "GrassCards": grass_cards, "Flowers": flowers, "Reeds": reeds,
     "HangingRoots": hanging_roots, "Vines": vines, "Cobweb": cobweb,
+    "MossPatch": moss_patch, "BannerTorn": banner_torn,
 }
 
 

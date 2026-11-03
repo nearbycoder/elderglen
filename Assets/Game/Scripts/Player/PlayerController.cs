@@ -39,7 +39,7 @@ namespace Elderglen
         Vector3 mantleFrom, mantleTo;
         float fallStartY;
         Vector3 moveWorld;          // stick in world space (camera relative)
-        float idleTime;
+        float idleTime, nextFidget = 8f;
         bool sprintTurn;
 
         void Awake()
@@ -193,6 +193,14 @@ namespace Elderglen
             }
             if (sp > 0.25f) idleTime = 0;
             if (SwordDrawn && !targeting && idleTime > 6f && !charging) Sheathe();
+            // left alone, Wren looks around or stretches
+            if (!targeting && !SwordDrawn && !charging && idleTime > nextFidget)
+            {
+                nextFidget = idleTime + 7f + Random.value * 8f;
+                string f = Random.value < 0.65f ? "idle_look" : "idle_stretch";
+                if (Vis.HasClip(f)) Vis.Play(f, 0.35f);
+            }
+            if (idleTime < 0.1f) nextFidget = 6f + Random.value * 6f;
         }
 
         void UpdateShielding(float dt, bool playing)

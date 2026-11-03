@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 LOGS = os.path.join(HERE, "_logs")
 OUT = os.path.join(ROOT, "docs", "progress", "environment.md")
 
-ORDER = ["Foliage", "Trees", "Rocks", "Village", "Warden", "Field", "Dungeon", "Pickups"]
+ORDER = ["Foliage", "Trees", "Rocks", "Village", "Warden", "Field", "Dungeon", "Far", "Pickups"]
 
 HEADER = """# Environment workstream: progress log
 
@@ -37,8 +37,8 @@ the export logs.
   grass shade softly. Keep "Normals: Import" in the model importer, not "Calculate".
 - `collider` / `collider_*` meshes are simplified collision (no material). Hide their renderers and use them as MeshColliders
   (convex where possible). Some assets have several (`collider_post0`, `collider_doors`, ...).
-- `<Id>_LOD0` / `<Id>_LOD1`: build a LODGroup (suggested transitions: LOD0 to 35% screen height,
-  LOD1 to 4%, then cull; trees and cliffs can cull at 1-2%).
+- `<Id>_LOD0` / `<Id>_LOD1` / `<Id>_LOD2`: build a LODGroup (suggested transitions: LOD0 to 35% screen height,
+  LOD1 to 8%, trees: LOD2 = two crossed impostor cards to 1%, then cull; cliffs cull at 1-2%).
 - Empties `socket_*` mark attachment points: `socket_light` (flame / light source; extras are
   `socket_light_1`, ...), `socket_smoke` (chimney top), plus asset-specific ones listed in the notes.
 - Child objects with their own pivot are used for moving parts (`wheel`, `door_L`/`door_R`, `lid`, `door`, ...).
@@ -48,11 +48,13 @@ the export logs.
 | Set | Path | Notes |
 |---|---|---|
 | Terrain layers (7) | `Assets/Game/Art/Textures/terrain/T_Terrain{Grass,FieldFlowers,ForestFloor,DirtPath,Cobble,Rock,RiverbedSand}_{albedo,normal,mask}.png` | 1024^2, seamless. TerrainLayer tileSize: Grass/FieldFlowers/ForestFloor/DirtPath/Cobble **3 m**, Rock **6 m**, RiverbedSand **2.5 m**. The mask B channel holds height, useful for height-blended terrain layers. |
-| Surfaces (21) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkAncient,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment}_*` | 1024^2, seamless (EndGrain is a single disc), except **BarkAncient and StoneCarved at 2048^2** (seen close up: giant trees / stump houses / Stump_Island, and the Warden + all worked stone). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
-| Foliage atlases (11) | `Assets/Game/Art/Textures/env/T_{LeafOak,LeafBroad,LeafBirch,PineNeedles,Fern,GrassCards,Flowers,Reeds,HangingRoots,Vines,Cobweb}_*` | RGBA albedo (alpha clip 0.5), colour dilated into transparent texels. 2x2 or 2x1 atlases. |
+| Surfaces (23) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkAncient,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Hay,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment,FarRock}_*` | 1024^2, seamless (EndGrain is a single disc), except **BarkAncient and StoneCarved at 2048^2** (seen close up: giant trees / stump houses / Stump_Island, and the Warden + all worked stone) and **FarRock at 512^2** (horizon mountains, tiled at 40 m). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
+| Foliage atlases (13) | `Assets/Game/Art/Textures/env/T_{LeafOak,LeafBroad,LeafBirch,PineNeedles,Fern,GrassCards,Flowers,Reeds,HangingRoots,Vines,Cobweb,MossPatch,BannerTorn}_*` | RGBA albedo (alpha clip 0.5), colour dilated into transparent texels. 2x2 or 2x1 atlases; BannerTorn is a 512 x 2048 strip. |
+| Tree impostors (9) | `Assets/Game/Art/Textures/env/T_Impostor_{Tree_Oak_A,Tree_Oak_B,Tree_Oak_C,Tree_Birch_A,Tree_Field_A,Tree_Pine_A,Tree_Pine_B,Tree_Giant_A,Tree_Giant_B}_*` | 1024^2 RGBA, baked from the LOD0 meshes (front + side view, flat white light): albedo (dilated), a normal map bending out from the trunk axis, mask with a canopy-density AO. Used by `<Id>_LOD2`. |
 
 Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/gen_terrain.py`,
-`gen_env_textures.py`, `gen_foliage_textures.py`, `gen_ui.py`.
+`gen_env_textures.py`, `gen_foliage_textures.py`, `gen_ui.py`; the impostors are baked by `ArtSource/lib/env_impostor.py`
+inside `build_trees.py` and composed by `Tools/textures/impostor_post.py`.
 """
 
 DUNGEON_GRID = """

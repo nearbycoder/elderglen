@@ -12,6 +12,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh  # noqa: E402
 from mathutils import Matrix, noise  # noqa: E402
 
@@ -570,12 +571,15 @@ ASSETS = {
 
 
 def main():
-    want = C.args() or list(ASSETS)
+    import build_field_props as FP  # noqa: E402   (field dressing: fences, shrine, dead tree, cart, haycock, boulder, cairn, lantern)
+    ALL = dict(ASSETS)
+    ALL.update(FP.ASSETS)
+    want = C.args() or list(ALL)
     C.reset()
     C.setup_studio()
     for k in want:
         print("==>", k, flush=True)
-        ASSETS[k]()
+        ALL[k]()
     C.write_log(CAT)
     C.contact_sheet(CAT, cols=5, cell=300)
 

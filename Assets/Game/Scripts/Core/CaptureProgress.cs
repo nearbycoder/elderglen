@@ -534,6 +534,21 @@ namespace Elderglen
             yield return Drain(30f);
         }
 
+        IEnumerator ProbeCritter<T>(string label, float dist, float up) where T : Critter
+        {
+            var pl = Game.Instance.Player.transform;
+            T best = null; float bd = float.MaxValue;
+            foreach (var c in FindObjectsByType<T>(FindObjectsSortMode.None))
+            {
+                float d = Vector3.Distance(c.transform.position, pl.position);
+                if (d < bd) { bd = d; best = c; }
+            }
+            if (!best) { Debug.Log($"[EG] probe {label}: none found"); yield break; }
+            Vector3 p = best.transform.position;
+            Debug.Log($"[EG] probe {label}: at {p} ({bd:0.0} m from the hero)");
+            yield return Probe(p + new Vector3(dist * 0.7f, up, -dist * 0.7f), p, label);
+        }
+
         IEnumerator ProbeTour()
         {
             yield return WaitForPlay();
@@ -552,11 +567,24 @@ namespace Elderglen
             Vector3 b = Ground(new Vector3(14, 0, 20));
             yield return Probe(b + new Vector3(-10, 4f, -14), b + new Vector3(8, -1f, 6), "river");
             yield return Probe(Ground(new Vector3(60, 0, 10)) + new Vector3(0, 1.6f, 0), Ground(new Vector3(40, 0, 18)), "river_low");
+            Vector3 hill = Ground(new Vector3(-60, 0, 100));
+            yield return Probe(hill + new Vector3(0, 3f, 0), hill + new Vector3(60, 0, -80), "field_horizon");
+            yield return ProbeCritter<DeerBehaviour>("deer", 5f, 1.2f);
+            yield return Probe(Ground(new Vector3(-10, 0, 40)) + new Vector3(0, 0.9f, 0), Ground(new Vector3(0, 0, 50)) + new Vector3(0, 0.5f, 0), "field_grass_close");
+            Game.Save.timeOfDay = 0.75f; yield return Wait(1.5f);
+            yield return Probe(hill + new Vector3(0, 2.2f, 0), hill + new Vector3(-30, 2, -60), "field_sunset_ground");
+            Game.Save.timeOfDay = 0.95f; yield return Wait(1.5f);
+            yield return Probe(hill + new Vector3(0, 2.2f, 0), hill + new Vector3(30, 1, -60), "field_night_ground");
+            Game.Save.timeOfDay = 0.4f; yield return Wait(1f);
             yield return Travel("mossbrook", "wren_house", 0.5f);
             var pl = Game.Instance.Player.transform;
             Vector3 v = pl.position;
             yield return Probe(v - pl.forward * 2f + Vector3.up * 1.7f, v + pl.forward * 8f, "grass");
             yield return Probe(v + pl.right * 3f + Vector3.up * 1.2f, v - pl.right * 6f + pl.forward * 4f, "grass_side");
+            yield return ProbeCritter<Flutterer>("butterfly", 0.45f, 0.12f);
+            yield return ProbeCritter<Bird>("bird", 0.7f, 0.2f);
+            yield return ProbeCritter<FishSwimmer>("fish", 1.2f, 0.9f);
+            yield return ProbeCritter<Squirrel>("squirrel", 1.4f, 0.4f);
             // the new kit pieces and the houses from all sides
             yield return Probe(new Vector3(31, 2.5f, 44), new Vector3(40, -0.5f, 54), "island");
             Vector3 fb = Ground(new Vector3(9.6f, 0, 17.6f));

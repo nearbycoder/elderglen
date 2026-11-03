@@ -9,7 +9,7 @@ namespace Elderglen.EditorTools
         public static void Bounds()
         {
             var sb = new System.Text.StringBuilder();
-            foreach (var id in new[] { "Sheath", "Wayblade", "BarkShield", "Dng_Wall_Plain", "Dng_Wall_Roots", "Dng_Ceiling", "Stump_Island", "Ruin_Tower", "Footbridge_Long" })
+            foreach (var id in new[] { "Far_Mountain_A", "Far_Mountain_B", "Far_Mountain_C", "Far_Ridge_A", "Tree_Pine_A", "Tree_Oak_A", "DeadTree_A", "Shrine_Roadside" })
             {
                 var go = Load(id);
                 if (!go) { sb.AppendLine(id + ": missing"); continue; }
@@ -27,6 +27,34 @@ namespace Elderglen.EditorTools
         {
             var guid = AssetDatabase.FindAssets(id + " t:Model").FirstOrDefault(g => System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)) == id);
             return guid == null ? null : AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+        }
+
+        public static void TexCheck()
+        {
+            var sb = new System.Text.StringBuilder();
+            string path = "Assets/Game/Art/Textures/env/T_GrassCards_albedo.png";
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            sb.AppendLine($"load {path}: {(t ? t.name + " " + t.width : "NULL")} main {AssetDatabase.LoadMainAssetAtPath(path)?.GetType().Name}");
+            var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Resources/Materials/GrassField.mat");
+            sb.AppendLine($"mat {(m ? m.shader.name : "NULL")} tex {(m && m.GetTexture("_MainTex") ? m.GetTexture("_MainTex").name : "NULL")} has {m?.HasProperty("_MainTex")}");
+            System.IO.File.WriteAllText("Logs/texcheck.txt", sb.ToString());
+            EditorApplication.Exit(0);
+        }
+
+        public static void TexSet()
+        {
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Game/Art/Textures/env/T_GrassCards_albedo.png");
+            var sb = new System.Text.StringBuilder();
+            foreach (var n in new[] { "Grass", "GrassField", "GrassGrove" })
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>($"Assets/Game/Resources/Materials/{n}.mat");
+                m.SetTexture("_MainTex", t);
+                EditorUtility.SetDirty(m);
+                sb.AppendLine($"{n}: set, now {(m.GetTexture("_MainTex") ? m.GetTexture("_MainTex").name : "NULL")} keywords [{string.Join(",", m.shaderKeywords)}] props {m.shader.GetPropertyCount()}");
+            }
+            AssetDatabase.SaveAssets();
+            System.IO.File.WriteAllText("Logs/texset.txt", sb.ToString());
+            EditorApplication.Exit(0);
         }
 
         public static void Sockets()

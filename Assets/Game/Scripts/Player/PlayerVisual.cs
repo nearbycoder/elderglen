@@ -35,6 +35,7 @@ namespace Elderglen
         float oneShotEnd;
 
         public bool HasRealModel => anim != null;
+        public bool HasClip(string n) => anim != null && anim.Has(n);
         public Vector3 HandPoint => sockWeapon ? sockWeapon.position : transform.position + transform.right * 0.3f + Vector3.up * 0.9f;
 
         static readonly Dictionary<string, string[]> Fallbacks = new()

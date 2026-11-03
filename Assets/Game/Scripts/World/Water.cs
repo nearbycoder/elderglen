@@ -82,6 +82,65 @@ namespace Elderglen
         }
     }
 
+    public static class AmbientDust
+    {
+        /// <summary>Slow warm dust turning in a shaft of light (indoors).</summary>
+        public static ParticleSystem Dust(Transform parent, Vector3 center, float radius, int max)
+        {
+            var go = new GameObject("Dust");
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            var ps = go.AddComponent<ParticleSystem>();
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = Art.Mat("FxAdditive");
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var m = ps.main;
+            m.loop = true;
+            m.startLifetime = new ParticleSystem.MinMaxCurve(5f, 9f);
+            m.startSpeed = new ParticleSystem.MinMaxCurve(0.02f, 0.12f);
+            m.startSize = new ParticleSystem.MinMaxCurve(0.015f, 0.04f);
+            m.startColor = new Color(1f, 0.92f, 0.7f) * 0.7f;
+            m.maxParticles = max;
+            m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = max / 7f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(radius * 2, 5.5f, radius * 2);
+            var noise = ps.noise; noise.enabled = true; noise.strength = 0.25f; noise.frequency = 0.4f; noise.scrollSpeed = 0.15f;
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.25f), new GradientAlphaKey(1, 0.75f), new GradientAlphaKey(0, 1) });
+            col.color = new ParticleSystem.MinMaxGradient(g);
+            ps.Play();
+            return ps;
+        }
+
+        /// <summary>Water dripping from a ceiling: thin drops falling to the floor.</summary>
+        public static ParticleSystem Drips(Transform parent, Vector3 top, float spread)
+        {
+            var go = new GameObject("Drips");
+            go.transform.SetParent(parent, false);
+            go.transform.position = top;
+            var ps = go.AddComponent<ParticleSystem>();
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            r.sharedMaterial = Art.Mat("FxAlpha");
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = 0.03f; r.lengthScale = 2f;
+            var m = ps.main;
+            m.loop = true;
+            m.startLifetime = 1.12f;
+            m.startSpeed = 0.2f;
+            m.startSize = new ParticleSystem.MinMaxCurve(0.02f, 0.035f);
+            m.startColor = new Color(0.8f, 0.9f, 1f, 0.7f);
+            m.maxParticles = 12;
+            m.gravityModifier = 0.9f;
+            m.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = 0.9f;
+            var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(spread, 0.05f, spread);
+            ps.Play();
+            return ps;
+        }
+    }
+
     public class MoteColor : MonoBehaviour
     {
         ParticleSystem ps;

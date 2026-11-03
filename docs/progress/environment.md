@@ -22,8 +22,8 @@ the export logs.
   grass shade softly. Keep "Normals: Import" in the model importer, not "Calculate".
 - `collider` / `collider_*` meshes are simplified collision (no material). Hide their renderers and use them as MeshColliders
   (convex where possible). Some assets have several (`collider_post0`, `collider_doors`, ...).
-- `<Id>_LOD0` / `<Id>_LOD1`: build a LODGroup (suggested transitions: LOD0 to 35% screen height,
-  LOD1 to 4%, then cull; trees and cliffs can cull at 1-2%).
+- `<Id>_LOD0` / `<Id>_LOD1` / `<Id>_LOD2`: build a LODGroup (suggested transitions: LOD0 to 35% screen height,
+  LOD1 to 8%, trees: LOD2 = two crossed impostor cards to 1%, then cull; cliffs cull at 1-2%).
 - Empties `socket_*` mark attachment points: `socket_light` (flame / light source; extras are
   `socket_light_1`, ...), `socket_smoke` (chimney top), plus asset-specific ones listed in the notes.
 - Child objects with their own pivot are used for moving parts (`wheel`, `door_L`/`door_R`, `lid`, `door`, ...).
@@ -33,11 +33,13 @@ the export logs.
 | Set | Path | Notes |
 |---|---|---|
 | Terrain layers (7) | `Assets/Game/Art/Textures/terrain/T_Terrain{Grass,FieldFlowers,ForestFloor,DirtPath,Cobble,Rock,RiverbedSand}_{albedo,normal,mask}.png` | 1024^2, seamless. TerrainLayer tileSize: Grass/FieldFlowers/ForestFloor/DirtPath/Cobble **3 m**, Rock **6 m**, RiverbedSand **2.5 m**. The mask B channel holds height, useful for height-blended terrain layers. |
-| Surfaces (21) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkAncient,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment}_*` | 1024^2, seamless (EndGrain is a single disc), except **BarkAncient and StoneCarved at 2048^2** (seen close up: giant trees / stump houses / Stump_Island, and the Warden + all worked stone). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
-| Foliage atlases (11) | `Assets/Game/Art/Textures/env/T_{LeafOak,LeafBroad,LeafBirch,PineNeedles,Fern,GrassCards,Flowers,Reeds,HangingRoots,Vines,Cobweb}_*` | RGBA albedo (alpha clip 0.5), colour dilated into transparent texels. 2x2 or 2x1 atlases. |
+| Surfaces (23) | `Assets/Game/Art/Textures/env/T_{BarkOak,BarkAncient,BarkBirch,BarkPine,RootBark,Wood,EndGrain,StoneBlocks,StoneFloor,StoneCarved,Moss,Shingles,Thatch,Hay,Plaster,Rope,Cloth,Iron,Gold,Clay,Leather,Parchment,FarRock}_*` | 1024^2, seamless (EndGrain is a single disc), except **BarkAncient and StoneCarved at 2048^2** (seen close up: giant trees / stump houses / Stump_Island, and the Warden + all worked stone) and **FarRock at 512^2** (horizon mountains, tiled at 40 m). UVs are authored in real metres per material, so the manifest tiling stays [1,1]. |
+| Foliage atlases (13) | `Assets/Game/Art/Textures/env/T_{LeafOak,LeafBroad,LeafBirch,PineNeedles,Fern,GrassCards,Flowers,Reeds,HangingRoots,Vines,Cobweb,MossPatch,BannerTorn}_*` | RGBA albedo (alpha clip 0.5), colour dilated into transparent texels. 2x2 or 2x1 atlases; BannerTorn is a 512 x 2048 strip. |
+| Tree impostors (9) | `Assets/Game/Art/Textures/env/T_Impostor_{Tree_Oak_A,Tree_Oak_B,Tree_Oak_C,Tree_Birch_A,Tree_Field_A,Tree_Pine_A,Tree_Pine_B,Tree_Giant_A,Tree_Giant_B}_*` | 1024^2 RGBA, baked from the LOD0 meshes (front + side view, flat white light): albedo (dilated), a normal map bending out from the trunk axis, mask with a canopy-density AO. Used by `<Id>_LOD2`. |
 
 Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/gen_terrain.py`,
-`gen_env_textures.py`, `gen_foliage_textures.py`, `gen_ui.py`.
+`gen_env_textures.py`, `gen_foliage_textures.py`, `gen_ui.py`; the impostors are baked by `ArtSource/lib/env_impostor.py`
+inside `build_trees.py` and composed by `Tools/textures/impostor_post.py`.
 
 ## Foliage (23 assets): `Assets/Game/Art/Environment/Foliage/`
 
@@ -76,15 +78,15 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Stump_A` | 2.07 x 1.96 x 0.89 | 476 | Stump_A, collider | tree stump r 0.45 m, h 0.55 m |
 | `Stump_B` | 3.67 x 3.43 x 1.32 | 530 | Stump_B, collider | tree stump r 0.8 m, h 0.9 m |
 | `Stump_Island` | 6.96 x 6.85 x 2.94 | 6888 | Stump_Island, collider, socket_chest | Training Grove stump island: flat sawn top at exactly z=2.5 (top ~2.9 m across), foot ~3.6 m wide, buttress roots reach ~4.0 m from the centre; pivot = base centre. collider = flat-topped cylinder r 1.41 m, top at 2.5 (land on it / place the chest); socket_chest at (0, 0.2, 2.5) (chest base, chest front facing -Y) |
-| `Tree_Birch_A` | 7.85 x 7.21 x 11.99 | 4534 | Tree_Birch_A_LOD0, Tree_Birch_A_LOD1, collider | birch tree, 798 leaf cards, LOD0 4534 tris, LOD1 1535 tris |
-| `Tree_Field_A` | 8.03 x 9.26 x 7.43 | 5779 | Tree_Field_A_LOD0, Tree_Field_A_LOD1, collider | lone field tree: wide spreading crown |
-| `Tree_Giant_A` | 37.54 x 39.53 x 37.65 | 20794 | Tree_Giant_A_LOD0, Tree_Giant_A_LOD1, collider | giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 32 m tall), LOD0 20794 tris, LOD1 6558 tris; buttress roots reach ~9 m; collider = trunk only |
-| `Tree_Giant_B` | 42.34 x 36.69 x 40.03 | 21213 | Tree_Giant_B_LOD0, Tree_Giant_B_LOD1, collider | giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 36 m tall), LOD0 21213 tris, LOD1 7016 tris; buttress roots reach ~9 m; collider = trunk only |
-| `Tree_Oak_A` | 7.37 x 7.20 x 6.95 | 4650 | Tree_Oak_A_LOD0, Tree_Oak_A_LOD1, collider | oak tree, 702 leaf cards, LOD0 4650 tris, LOD1 1621 tris |
-| `Tree_Oak_B` | 8.20 x 7.38 x 8.59 | 4149 | Tree_Oak_B_LOD0, Tree_Oak_B_LOD1, collider | oak tree, 612 leaf cards, LOD0 4149 tris, LOD1 1453 tris |
-| `Tree_Oak_C` | 7.99 x 9.12 x 11.21 | 6469 | Tree_Oak_C_LOD0, Tree_Oak_C_LOD1, collider | oak tree, 1038 leaf cards, LOD0 6469 tris, LOD1 2252 tris |
-| `Tree_Pine_A` | 9.51 x 9.50 x 12.13 | 3994 | Tree_Pine_A_LOD0, Tree_Pine_A_LOD1, collider | pine, 908 needle cards, LOD0 3994 tris, LOD1 1116 tris |
-| `Tree_Pine_B` | 11.76 x 12.44 x 18.12 | 7184 | Tree_Pine_B_LOD0, Tree_Pine_B_LOD1, collider | pine, 2027 needle cards, LOD0 7184 tris, LOD1 2236 tris |
+| `Tree_Birch_A` | 7.62 x 7.64 x 12.63 | 4534 | Tree_Birch_A_LOD0, Tree_Birch_A_LOD1, Tree_Birch_A_LOD2, collider | birch tree, 798 leaf cards, LOD0 4534 tris, LOD1 1475 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Birch_A) |
+| `Tree_Field_A` | 7.62 x 9.04 x 7.50 | 5779 | Tree_Field_A_LOD0, Tree_Field_A_LOD1, Tree_Field_A_LOD2, collider | lone field tree: wide spreading crown; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Field_A) |
+| `Tree_Giant_A` | 46.42 x 41.80 x 35.23 | 20790 | Tree_Giant_A_LOD0, Tree_Giant_A_LOD1, Tree_Giant_A_LOD2, collider | giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 30 m tall), LOD0 20790 tris, LOD1 6526 tris; buttress roots reach ~9 m; collider = trunk only; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Giant_A) |
+| `Tree_Giant_B` | 43.31 x 36.77 x 40.26 | 21201 | Tree_Giant_B_LOD0, Tree_Giant_B_LOD1, Tree_Giant_B_LOD2, collider | giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 37 m tall), LOD0 21201 tris, LOD1 7014 tris; buttress roots reach ~9 m; collider = trunk only; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Giant_B) |
+| `Tree_Oak_A` | 7.21 x 6.92 x 7.58 | 4650 | Tree_Oak_A_LOD0, Tree_Oak_A_LOD1, Tree_Oak_A_LOD2, collider | oak tree, 702 leaf cards, LOD0 4650 tris, LOD1 1621 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Oak_A) |
+| `Tree_Oak_B` | 8.73 x 7.92 x 8.17 | 4149 | Tree_Oak_B_LOD0, Tree_Oak_B_LOD1, Tree_Oak_B_LOD2, collider | oak tree, 612 leaf cards, LOD0 4149 tris, LOD1 1453 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Oak_B) |
+| `Tree_Oak_C` | 8.09 x 9.33 x 9.68 | 6469 | Tree_Oak_C_LOD0, Tree_Oak_C_LOD1, Tree_Oak_C_LOD2, collider | oak tree, 1038 leaf cards, LOD0 6469 tris, LOD1 2252 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Oak_C) |
+| `Tree_Pine_A` | 9.51 x 10.63 x 12.27 | 4775 | Tree_Pine_A_LOD0, Tree_Pine_A_LOD1, Tree_Pine_A_LOD2, collider | pine, 1242 needle cards, 7 bare lower branches/stubs, LOD0 4775 tris, LOD1 1580 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Pine_A) |
+| `Tree_Pine_B` | 11.77 x 12.33 x 18.24 | 9324 | Tree_Pine_B_LOD0, Tree_Pine_B_LOD1, Tree_Pine_B_LOD2, collider | pine, 2918 needle cards, 6 bare lower branches/stubs, LOD0 9324 tris, LOD1 3221 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Pine_B) |
 
 ## Rocks (17 assets): `Assets/Game/Art/Environment/Rocks/`
 
@@ -108,21 +110,25 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Rock_Small_B` | 0.59 x 0.50 x 0.47 | 320 | Rock_Small_B | rock ~0.6 m |
 | `Rock_Small_C` | 0.43 x 0.27 x 0.14 | 320 | Rock_Small_C | rock ~0.3 m |
 
-## Village (37 assets): `Assets/Game/Art/Environment/Village/`
+## Village (42 assets): `Assets/Game/Art/Environment/Village/`
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
 | `BannerPole` | 0.97 x 0.14 x 4.45 | 219 | BannerPole, collider | banner pole 4.2 m with a green leaf banner hanging on +X |
 | `Barrel` | 0.65 x 0.65 x 0.85 | 1276 | Barrel, collider | barrel r 0.3 m, h 0.85 m (liftable/breakable prop) |
 | `Barrel_Small` | 0.49 x 0.49 x 0.60 | 1276 | Barrel_Small, collider | barrel r 0.22 m, h 0.6 m (liftable/breakable prop) |
+| `Beehive_Skep` | 0.62 x 0.62 x 0.75 | 4486 | Beehive_Skep, collider | straw bee skep (coiled straw dome 0.56 m across, entrance facing -Y) on a three-legged stand, 0.76 m overall |
 | `Bench` | 1.80 x 0.40 x 0.60 | 180 | Bench, collider | log bench 1.8 m, seat height 0.54 m (sit point at z=0.54) |
+| `Birdhouse_Post` | 0.46 x 0.37 x 2.40 | 608 | Birdhouse_Post, collider | post 1.85 m with a shingled birdhouse on top (entrance and perch facing -Y), 2.25 m overall |
 | `Bunting_6m` | 6.01 x 0.04 x 0.74 | 310 | Bunting_6m | bunting 6.0 m: pivot at the middle of the line, end points at x=+-3.0 z=0 (attach to posts/houses); flags carry wind vertex colours if Unity uses a cloth/foliage shader |
+| `Cart_Hay` | 1.53 x 3.09 x 1.62 | 3952 | Cart_Hay, collider, collider_shafts | intact wooden hand cart ~3 m (handles towards -Y) loaded with a roped heap of hay; collider = body, collider_shafts = the handles |
 | `Crate` | 0.61 x 0.61 x 0.61 | 880 | Crate, collider | crate 0.6 m cube (breakable/liftable) |
 | `Crate_Large` | 0.91 x 0.91 x 0.91 | 1008 | Crate_Large, collider | crate 0.9 m cube (breakable/liftable) |
 | `Deck_Platform` | 4.18 x 4.66 x 3.75 | 2956 | Deck_Platform, collider, collider_rail_E, collider_rail_N, collider_rail_W | raised deck 4.0 x 4.0 m at 2.6 m on posts, railing on 3 sides, open front (-Y) with a ladder at y=-2.55; attach rope bridges to the open sides by removing rails in Unity if needed |
 | `Deck_Walkway_4m` | 4.00 x 1.60 x 0.21 | 1320 | Deck_Walkway_4m, collider | plank walkway 4.0 m (X) x 1.5 m, top at z=0 (pivot), joists below |
 | `Fence_2m` | 2.15 x 0.15 x 1.30 | 208 | Fence_2m, collider | fence segment 2.0 m along X (posts at x=+-1.0) |
 | `Fence_Picket_2m` | 2.14 x 0.18 x 1.30 | 1056 | Fence_Picket_2m, collider | fence segment 2.0 m along X (posts at x=+-1.0) |
+| `Flowerbox` | 0.99 x 0.34 x 0.73 | 460 | Flowerbox | window box 0.9 m wide, 0.26 m deep, 0.22 m tall: pivot at the bottom of the BACK face (y=0 = the wall, the box hangs towards -Y on two iron brackets); flowers from the Flowers atlas, trailing leaves; no collider |
 | `Footbridge` | 5.20 x 1.63 x 1.73 | 3200 | Footbridge, collider, collider_rail_L, collider_rail_R | arched footbridge 5.0 m along X x 1.5 m; deck top z=0 at the ends (x=+-2.5), rises 0.55 m at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R |
 | `Footbridge_Long` | 7.20 x 1.73 x 1.79 | 4520 | Footbridge_Long, collider, collider_rail_L, collider_rail_R | arched footbridge 7.0 m along X x 1.6 m; deck top z=0 at the ends (x=+-3.5), rises 0.6 m at the middle; collider = walkable deck surface (single-sided, faces up), collider_rail_L/R |
 | `House_Stilt_A` | 5.30 x 6.30 x 7.98 | 18036 | House_Stilt_A, collider, collider_house, collider_post0, collider_post1, collider_post2, collider_post3, collider_post4, socket_light, socket_smoke | stilt house: deck 4.8 x 5.1 m at 2.7 m (porch on -Y), house 4.2 x 3.6 m, door at y=-1.80; ladder at x=1.9, y=-3.9 (climbable, lean 0.3) |
@@ -146,6 +152,7 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Table` | 1.81 x 0.80 x 0.97 | 822 | Table, collider | plank table 1.8 x 0.8 m, top at 0.78 m |
 | `TrainingDummy` | 1.10 x 0.49 x 1.96 | 1308 | TrainingDummy, collider | training dummy (1.8 m): straw body on a post with a target; Kit's swing_practice prop |
 | `VillageGate` | 6.40 x 1.70 x 6.47 | 4496 | VillageGate, collider_doors, collider_post_L, collider_post_R, door_L, door_R, socket_light, socket_light_1 | village gate: opening 3.6 m wide, 4.6 m to the lintel; children door_L/door_R pivot at their hinge (x=+-1.74, y=0.05), rotate around Z (open towards +Y = into the village? flip in Unity as needed); collider_doors = remove when open; lanterns socket_light/_1 |
+| `Washtub` | 0.73 x 0.74 x 0.65 | 1154 | Washtub, collider | wooden washtub 0.7 m across, 0.4 m tall (staves, two iron hoops, soapy water surface = M_Puddle) with a ridged washboard leaning on the +Y rim |
 | `WaterWheel` | 1.90 x 4.97 x 4.53 | 3256 | WaterWheel, collider, wheel | water-wheel: child `wheel` pivots on the axle at z=1.90 and turns around X; wheel radius 1.7 m, 0.9 m wide; flume runs back along +Y at z~3.9; base sits in the brook (water surface ~0.3 m) |
 | `Well` | 2.80 x 2.05 x 3.09 | 5804 | Well, collider | stone well (r 1 m, rim 0.9 m) with roof, crank and bucket |
 | `Woodpile` | 1.29 x 0.90 x 0.78 | 792 | Woodpile, collider | firewood stack 1.4 x 0.9 x 0.8 m |
@@ -158,10 +165,18 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Warden_Rubble_B` | 2.93 x 3.37 x 1.11 | 440 | Warden_Rubble_B, collider | tumbled plinth blocks ~3 m cluster |
 | `Warden_Statue` | 15.73 x 18.66 x 21.79 | 42232 | Warden_Statue_LOD0, Warden_Statue_LOD1, collider, collider_plinth_L, collider_plinth_R, collider_plinth_lintel, collider_stag_body, collider_stag_neck, socket_entrance, socket_eye_L, socket_eye_R, socket_light, socket_spirit | Antlered Warden statue: plinth ~13.6 x 13.6 m, top at z=4.0; stag faces -Y; head top ~12.9 m, antler tips ~14.5 m. Dungeon doorway 3.2 x 3.6 m in the plinth's -Y face (centre x=0, y~-6.8), steps descend inside; sockets: socket_entrance (door threshold, trigger/teleport), socket_eye_L/R (glow FX), socket_spirit (Warden voice/spirit FX), socket_light (warm light over the door). LOD0 42232 tris, LOD1 11400 tris. |
 
-## Field (16 assets): `Assets/Game/Art/Environment/Field/`
+## Field (25 assets): `Assets/Game/Art/Environment/Field/`
 
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
+| `Boulder_Mossy_A` | 3.62 x 3.27 x 2.05 | 1624 | Boulder_Mossy_A, collider | mossy boulder ~3 m wide, 2 m tall (moss on the top and shaded sides), small stones around it; collider = convex hull |
+| `Cairn_A` | 0.58 x 0.51 x 0.98 | 720 | Cairn_A, collider | cairn: 8 flat stones stacked to ~1.0 m with a marker stone on top |
+| `Cart_Broken` | 3.34 x 3.44 x 1.44 | 3348 | Cart_Broken, collider | abandoned wooden hand cart ~3 m (handles towards -Y), tipped onto its bare axle end: the +X wheel is off and lies beside it, a shaft snapped, a bed plank missing, moss on the boards; collider = convex hull |
+| `DeadTree_A` | 6.23 x 4.40 x 7.30 | 2532 | DeadTree_A, collider | bare gnarled dead tree (twisted fluted trunk, 6 reaching limbs, broken stubs, surface roots), silvered dead-wood material M_BarkDead; collider = trunk |
+| `Fence_Rail_4m` | 4.52 x 1.15 x 1.53 | 274 | Fence_Rail_4m, collider | rustic split-rail fence 4 m along X (posts at x=+-2, 1.3 m tall, three rails through the posts, rail ends overhang 0.2 m so sections butt together) |
+| `Fence_Rail_Broken` | 5.42 x 1.72 x 1.52 | 320 | Fence_Rail_Broken, collider, collider_fallen | collapsed 4 m split-rail section: the -X post stands (x=-2), the +X post is snapped, its top and two rails lie on the ground, one rail still sits in the standing post; collider = standing post, collider_fallen = low box over the fallen pile |
+| `Grove_StoneLantern` | 1.26 x 0.97 x 1.82 | 484 | Grove_StoneLantern, collider, socket_light | mossy stone lantern 1.8 m: octagonal base and post, light chamber (0.36 m cube, open on four sides) at 1.13-1.49 m with socket_light inside (0, 0, 1.31), six-sided roof with upturned eaves |
+| `Haycock_A` | 2.46 x 2.34 x 1.98 | 368 | Haycock_A, collider | hay heap 1.6 m tall (1.6 m across) around a pole, loose straw at the foot |
 | `Pillar_A` | 1.28 x 1.26 x 4.82 | 838 | Pillar_A, collider | stone column r 0.42 m, intact 4.2 m |
 | `Pillar_Broken_A` | 3.60 x 2.52 x 2.43 | 582 | Pillar_Broken_A, collider | stone column r 0.42 m, broken at 2.4 2.4 m with fallen drums |
 | `Pillar_Broken_B` | 2.95 x 3.08 x 1.29 | 490 | Pillar_Broken_B, collider | stone column r 0.42 m, broken at 1.3 1.3 m with fallen drums |
@@ -172,6 +187,7 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Ruin_Wall_A` | 5.02 x 2.25 x 2.20 | 2700 | Ruin_Wall_A, collider | ruined dry-stone wall 5.0 m along X, up to 2.6 m tall, 0.7 m thick |
 | `Ruin_Wall_B` | 3.52 x 1.85 x 1.37 | 1728 | Ruin_Wall_B, collider | ruined dry-stone wall 3.5 m along X, up to 1.8 m tall, 0.7 m thick |
 | `Ruin_Wall_C` | 6.00 x 2.38 x 3.49 | 4212 | Ruin_Wall_C, collider | ruined dry-stone wall 6.0 m along X, up to 3.2 m tall, 0.8 m thick |
+| `Shrine_Roadside` | 1.70 x 1.27 x 1.63 | 1442 | Shrine_Roadside, collider, socket_light | stone wayside shrine 1.6 m (base 1.0 x 0.8 m): niche 0.36 x 0.44 m in the -Y face (floor at z=0.4) with a candle, socket_light at the flame; the leaf-and-antler emblem carved above the niche; mossy stone gable roof |
 | `Signpost_Field` | 2.00 x 1.32 x 2.96 | 932 | Signpost_Field, collider | field signpost 2.8 m with three arrow boards and a little shingle cap |
 | `StandingStone_A` | 1.19 x 0.75 x 3.13 | 1294 | StandingStone_A, collider | standing stone 3.2 m |
 | `StandingStone_B` | 1.55 x 1.02 x 4.14 | 1294 | StandingStone_B, collider | standing stone 4.2 m |
@@ -179,7 +195,7 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `StoneBridge` | 17.83 x 3.75 x 4.83 | 12346 | StoneBridge, collider, collider_body, collider_parapet_L, collider_parapet_R | single-arch stone bridge along X: 17 m long, 3.6 m wide, clear span 12.0 m (river), deck ends at z=0 (x=+-8.5), deck crown +0.9 m; arch springs at z=-2.6; collider = walkable deck + parapets |
 | `Waystone` | 0.99 x 0.69 x 2.72 | 1306 | Waystone, collider | standing stone 2.8 m; glowing runes on the -Y face (waystone) |
 
-## Dungeon (40 assets): `Assets/Game/Art/Environment/Dungeon/`
+## Dungeon (50 assets): `Assets/Game/Art/Environment/Dungeon/`
 
 ### Dungeon grid (DESIGN 3.5)
 
@@ -201,12 +217,16 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
 |---|---|---|---|---|
 | `Dng_Arch` | 4.00 x 0.63 x 6.00 | 3528 | Dng_Arch, collider, collider_R, collider_top | arch wall piece 4 x 6 x 0.6 m with a 3.0 m wide round-arched opening (spring 3.4 m); same pivot as walls (fits the wall grid) |
+| `Dng_Banner_Torn` | 1.07 x 0.09 x 3.08 | 844 | Dng_Banner_Torn | torn cloth banner 0.8 x 3.0 m (M_BannerTorn: leaf emblem, ragged hem) on an iron rod; pivot at the top centre (rod at z=-0.03, hanging rings at z=0), cloth faces -Y and is double-sided; wind in vertex colour (0 at the rod, 0.7 at the hem); no collider |
 | `Dng_BossArena` | 26.00 x 26.11 x 16.50 | 16921 | Dng_BossArena, ceiling_web, collider, collider_wall_0, collider_wall_1, collider_wall_10, collider_wall_11, collider_wall_12, collider_wall_13, collider_wall_14, collider_wall_15, collider_wall_16, collider_wall_19, collider_wall_2, collider_wall_20, collider_wall_21, collider_wall_22, collider_wall_23, collider_wall_3, collider_wall_4, collider_wall_5, collider_wall_6, collider_wall_7, collider_wall_8, collider_wall_9, socket_boss_ceiling, socket_boss_floor, socket_entrance, walls | BOSS ARENA (Gorrath's lair): round chamber 24 m across, walls 12 m, webbed dome to ~15.5 m. Objects: Dng_BossArena (floor with amber rune seal + thorny roots), children `walls` (ring with the -Y entrance, 2.4 x 3.2 m at y=-12) and `ceiling_web` (root ribs + M_Cobweb sheets, hide for top-down cameras). Sockets: socket_boss_ceiling (Gorrath's ceiling perch), socket_boss_floor (drop point), socket_entrance. |
 | `Dng_Brazier` | 1.10 x 1.10 x 1.13 | 1284 | Dng_Brazier, collider, embers, socket_light | standing iron brazier 1.12 m (lightable with the Ember Branch): socket_light above the bowl; child `embers` (glowing coals) - hide when unlit |
 | `Dng_Bridge_Wood` | 4.60 x 2.17 x 1.35 | 1824 | Dng_Bridge_Wood, collider | wooden plank bridge 4.0 m (X) x 2.0 m over a pit; deck top z=0, pivot centre; rope rails |
 | `Dng_Ceiling` | 4.04 x 4.00 x 2.26 | 2144 | Dng_Ceiling | ceiling tile 4 x 4 m for laying edge to edge over a room: underside at z=0 (pivot) -> place at the wall top (6.0 m); thin 0.25 m soffit, a stone rib along X at y=0 and joists along Y hang up to 0.32 m below, periodic roots cross the tile edges seamlessly, root curtains hang to ~-2 m. No collider (ceilings are out of reach) |
+| `Dng_Ceiling_Plain` | 4.00 x 4.00 x 0.55 | 752 | Dng_Ceiling_Plain | plain ceiling tile 4 x 4 m (same pivot and grid as Dng_Ceiling: underside at z=0, place at the wall top 6.0 m): thin 0.25 m soffit + the stone rib along X at y=0 hanging 0.32 m, nothing else; mix with Dng_Ceiling. No collider |
+| `Dng_Chain_Hanging` | 0.25 x 0.20 x 2.48 | 2458 | Dng_Chain_Hanging | iron chain 2.5 m: ceiling plate + ring at the top (pivot, z=0), interlocking links, a hook at the bottom (tip at z~-2.47); no collider |
 | `Dng_Chest_Big` | 1.65 x 1.06 x 1.11 | 3154 | Dng_Chest_Big, collider, lid, socket_item | BIG ornate treasure chest 1.5 x 0.95 x 1.05 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.475, z=0.75); open = rotate about X by -100 deg. socket_item = where the item appears |
 | `Dng_Chest_Small` | 1.05 x 0.70 x 0.75 | 2402 | Dng_Chest_Small, collider, lid, socket_item | small treasure chest 0.95 x 0.6 x 0.70 m, front -Y. Child `lid` pivots on the hinge (back top edge, y=0.3, z=0.5); open = rotate about X by -100 deg. socket_item = where the item appears |
+| `Dng_Cobweb_Corner` | 1.30 x 1.25 x 1.14 | 20 | Dng_Cobweb_Corner | cobweb for a 90 deg inner corner: pivot on the corner line at mounting height (~2 m); wall faces = the planes y=0 (looking -Y) and x=0 (looking -X), the room is the -X/-Y quadrant; sheets reach 1.3 m along each wall, 0.42 m up and 0.6 m down; no collider |
 | `Dng_Corner_Pillar` | 1.31 x 1.31 x 6.01 | 1856 | Dng_Corner_Pillar, collider | corner pillar 1 x 1 x 6 m: pivot at the grid corner (covers wall-end seams for inner and outer corners) |
 | `Dng_Door_Bars` | 2.30 x 0.06 x 3.15 | 576 | Dng_Door_Bars, collider | barred iron gate 2.4 x 3.2 m (rises into the wall: animate +Z); same pivot as doors |
 | `Dng_Door_Boss` | 2.40 x 0.52 x 3.72 | 2900 | Dng_Door_Boss, collider, lock | BOSS door 2.4 x 3.2 m: gold filigree, antler crest; child `lock` (big ornate lock with a glowing amber gem, pivot at its centre) - animate/hide on boss-key use, then slide the door up |
@@ -219,16 +239,22 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Dng_HangingRoots_A` | 2.05 x 2.00 x 4.03 | 270 | Dng_HangingRoots_A | hanging roots cluster: pivot at the top (attach to the ceiling), hangs down to -4 m; root cards sway |
 | `Dng_HangingRoots_B` | 2.06 x 2.16 x 2.94 | 282 | Dng_HangingRoots_B | hanging roots cluster: pivot at the top (attach to the ceiling), hangs down to -3 m; root cards sway |
 | `Dng_Ledge` | 4.00 x 1.40 x 1.39 | 292 | Dng_Ledge, collider | wall ledge 4 m wide x 1.4 m deep, walkable top at z=0; pivot on the wall's inner face line (y=0) - place at the wall pivot plus the desired height; corbels underneath |
+| `Dng_Moss_Patch_A` | 1.67 x 1.98 x 0.00 | 4 | Dng_Moss_Patch_A | flat moss card(s) 1.5 m (+ a 0.7 m satellite), MossPatch atlas cells (0, 2), raised 6 mm above z=0 (lay on a floor; rotate 90 deg about X for a wall); no collider |
+| `Dng_Moss_Patch_B` | 1.40 x 1.87 x 0.00 | 4 | Dng_Moss_Patch_B | flat moss card(s) 1.4 m (+ a 0.6 m satellite), MossPatch atlas cells (1, 3), raised 6 mm above z=0 (lay on a floor; rotate 90 deg about X for a wall); no collider |
 | `Dng_Pillar` | 1.51 x 1.52 x 6.01 | 572 | Dng_Pillar, collider | free-standing octagonal pillar 6.0 m |
 | `Dng_Pillar_Roots` | 1.52 x 1.52 x 6.01 | 986 | Dng_Pillar_Roots, collider | free-standing octagonal pillar 6.0 m wrapped in roots |
 | `Dng_Platform_2m` | 4.00 x 4.13 x 2.01 | 1072 | Dng_Platform_2m, collider | solid platform block 4 x 4 m, top at z=2.0 (pivot bottom centre); stack or sink into floors |
 | `Dng_Platform_4m` | 4.00 x 4.13 x 4.01 | 1136 | Dng_Platform_4m, collider | solid platform block 4 x 4 m, top at z=4.0 (pivot bottom centre); stack or sink into floors |
 | `Dng_Pot_A` | 0.46 x 0.46 x 0.48 | 790 | Dng_Pot_A, collider | breakable dungeon pot r 0.22 m, h 0.48 m (liftable/throwable) |
 | `Dng_Pot_B` | 0.58 x 0.58 x 0.40 | 790 | Dng_Pot_B, collider | breakable dungeon pot r 0.28 m, h 0.4 m (liftable/throwable) |
+| `Dng_Puddle_A` | 1.60 x 1.66 x 0.00 | 84 | Dng_Puddle_A | flat dark reflective puddle ~2 m across (M_Puddle, smoothness 0.96), 5 mm above the floor, lighter towards the rim; no collider |
 | `Dng_PushBlock` | 2.05 x 2.05 x 2.01 | 786 | Dng_PushBlock, collider | push block 2 m cube with carved glowing runes (M_RuneGlow) on all sides; pivot bottom centre; slides on the 2 m half-grid |
 | `Dng_Ramp` | 4.00 x 4.05 x 2.13 | 232 | Dng_Ramp, collider | ramp 4 x 4 m rising 2 m along +Y (same footprint/pivot as stairs) |
+| `Dng_Relief_Stag` | 2.00 x 0.20 x 2.40 | 5404 | Dng_Relief_Stag, collider | carved wall plaque 2.0 x 2.4 m, 0.15 m deep: the Antlered Warden's head in relief (antlers, eyes with rims) over the leaf emblem, bevelled frame; pivot = bottom centre of the BACK face (y=0), carved face looks -Y; mount flush on a Dng_Wall_Plain inner face |
 | `Dng_RootColumn_A` | 4.61 x 4.68 x 11.69 | 2748 | Dng_RootColumn_A, collider | giant root column 10.0 m tall, ~2.8 m thick, flared base/top (floor-to-ceiling); pivot at the floor |
 | `Dng_RootColumn_B` | 3.37 x 3.43 x 7.42 | 2836 | Dng_RootColumn_B, collider | giant root column 6.0 m tall, ~2.0 m thick, flared base/top (floor-to-ceiling); pivot at the floor |
+| `Dng_Rubble_A` | 1.93 x 1.75 x 0.89 | 6020 | Dng_Rubble_A, collider | pile of broken masonry ~1.5 m across, ~0.7 m tall (dust mound buried under chipped blocks and chunks, two carved cornice fragments, grit); collider = convex hull (walkable mound) |
+| `Dng_Rubble_B` | 2.64 x 3.00 x 0.96 | 9676 | Dng_Rubble_B, collider | pile of broken masonry ~2.5 m across, ~0.9 m tall (dust mound buried under chipped blocks and chunks, two carved cornice fragments, grit); collider = convex hull (walkable mound) |
 | `Dng_SpikeTrap` | 2.00 x 2.00 x 0.73 | 1528 | Dng_SpikeTrap, collider, spikes | spike trap 2 x 2 m floor plate (top z=0). Child `spikes` (pivot z=0) is stored RETRACTED (tips at z=-0.08, under the plate): animate local +Z 0.68 m to thrust (tips 0.6 m above the floor), back to 0 to retract |
 | `Dng_Stairs` | 4.00 x 4.07 x 2.03 | 1272 | Dng_Stairs, collider | stairs 4 m wide, rise 2 m over 4 m along +Y (10 steps); pivot at the bottom centre of the footprint (footprint y -2..2); collider = smooth ramp surface |
 | `Dng_Torch_Wall` | 0.22 x 0.42 x 0.83 | 350 | Dng_Torch_Wall, embers, socket_light | wall torch: pivot = mounting point on the wall face (looks -Y); mount ~2.2 m up. socket_light = flame origin; child `embers` (glowing cap) - hide when unlit (Ember Branch puzzles) |
@@ -240,6 +266,15 @@ Normal maps are OpenGL (green up), Unity's default. Generators: `Tools/textures/
 | `Dng_Wall_Plain_B` | 4.00 x 0.85 x 6.00 | 1364 | Dng_Wall_Plain_B, collider | plain masonry wall 4 x 6 x 0.6 m |
 | `Dng_Wall_Roots` | 4.00 x 1.14 x 6.12 | 3832 | Dng_Wall_Roots, collider | root-covered masonry wall 4 x 6 m (roots on the inner face + hanging root cards) |
 | `Dng_Wall_Vines` | 4.00 x 0.85 x 6.03 | 2236 | Dng_Wall_Vines, collider, socket_climb_bottom, socket_climb_top | CLIMBABLE root-vine wall: vine mat + root lattice on the inner face, climb area x -1.6..1.6, z 0..5.7 |
+
+## Far (4 assets): `Assets/Game/Art/Environment/Far/`
+
+| Id | Size X x Y x Z (m) | Tris (LOD0) | Objects | Notes |
+|---|---|---|---|---|
+| `Far_Mountain_A` | 401.16 x 403.94 x 228.21 | 2580 | Far_Mountain_A | far mountain: footprint 400 m (~360 m wide at z=0), peak 208 m, flat-shaded 2580 tris; the outer skirt sinks to z=-20 (bury it in terrain); vertex colour = rock / scree / snow (snow on the peaks and the +Y = north faces); no collider |
+| `Far_Mountain_B` | 401.23 x 401.57 x 170.85 | 2580 | Far_Mountain_B | far mountain: footprint 400 m (~360 m wide at z=0), peak 151 m, flat-shaded 2580 tris; the outer skirt sinks to z=-20 (bury it in terrain); vertex colour = rock / scree / snow (snow on the peaks and the +Y = north faces); no collider |
+| `Far_Mountain_C` | 398.44 x 395.63 x 194.23 | 2580 | Far_Mountain_C | far mountain: footprint 400 m (~360 m wide at z=0), peak 174 m, flat-shaded 2580 tris; the outer skirt sinks to z=-20 (bury it in terrain); vertex colour = rock / scree / snow (snow on the peaks and the +Y = north faces); no collider |
+| `Far_Ridge_A` | 707.71 x 267.77 x 100.79 | 2016 | Far_Ridge_A | far ridge ~700 m along X, 260 m across, crest up to 81 m, flat-shaded 2016 tris; edges at z=-20 (sink into terrain); vertex colour = rock / scree / snow; no collider |
 
 ## Pickups (9 assets): `Assets/Game/Art/Environment/Pickups/`
 
@@ -371,6 +406,107 @@ Changed materials: `M_BarkAncient` now uses `T_BarkAncient_*` at 2.4 m per tile 
 was renamed. Footprints, pivots and sockets of existing assets are unchanged except `Warden_Statue` (eye sockets on the
 visible eyes) and `StoneBridge` (lower arch: same deck, same ends).
 
+## Dressing pass (2026-11-03, second pass)
+
+Driven by the in-game audit sheets (`Screenshots/audit/u_1..3.jpg`): the field read as an empty lawn with a flat
+horizon, the pines as near-black cones, the dungeon rooms as bare brick boxes, and far trees had no cheap LOD.
+
+### Pines
+
+- `T_PineNeedles` regenerated: the old atlas averaged 0.21/0.33/0.21 (near black); the new sprays are mid-green with
+  pale yellow-green new-growth tips, needles drawn as two-tone tapered strokes with a lit edge, mean 0.34/0.55/0.27
+  (the oak atlas is 0.32/0.47/0.17). `M_PineNeedles` is a `foliage` manifest material like the other leaves, so Unity's
+  material builder gives it the same wrap/translucency; the darkness was the texture.
+- `Tree_Pine_A/B` re-grown: every whorl is a little longer or shorter than its neighbours (noise per tier) and the
+  branches droop unevenly (never below z = 0.5), a hanging spray below each branch tip fills the tiers, the two lowest
+  whorls are half bare (dead branches) and the lower trunk has two broken stubs. Heights unchanged (12.1 / 18.1 m).
+
+### Tree impostors (`<Id>_LOD2`, all nine trees)
+
+- `ArtSource/lib/env_impostor.py` bakes the LOD0 mesh from the front (-Y) and the side (-X) with an orthographic camera
+  under a uniform white world, specular off, fully rough, raytracing off: the result is the pure albedo (oak impostor
+  0.33/0.45/0.18 vs. the oak atlas 0.32/0.47/0.17). `Tools/textures/impostor_post.py` composes
+  `T_Impostor_<Id>_{albedo,normal,mask}.png` (1024^2): tall trees side by side (512 x 1024 cells), wide crowns stacked
+  (1024 x 512). Colour is dilated into the transparent texels, the alpha is slightly fattened so mip levels keep the canopy
+  above the 0.5 clip, the normal map bends out from the trunk axis (red) and away from the crown centre (green), the mask
+  carries a canopy-density AO.
+- `<Id>_LOD2` = two crossed vertical cards (XZ and YZ planes) sized EXACTLY like the framed region, bottom at the tree's
+  base, so the LOD1 -> LOD2 switch keeps height and width (checked side by side in `_audit/_impostor/<Id>.png`, made by
+  `impostor_check.py`). The cards carry white `Col` and custom normals bent up and out of the trunk (so both sides light
+  alike). Materials `M_Impostor_<Id>` are `cutout` (alpha clip 0.5, double-sided, lit, **no wind**).
+- The cell is 1:2, so a tree whose silhouette is squarer than that leaves empty texture (Tree_Pine_A uses 62 % of its
+  cell's height). The preview camera ignores `_LOD2` so the tree previews are framed on the real tree.
+
+### Far horizon (`Environment/Far/`, new category `far` in `build_all.sh`)
+
+| Id | Footprint | Peak | Tris | Notes |
+|---|---|---|---|---|
+| `Far_Mountain_A` | 400 m (~360 m wide at z=0) | 208 m | 2580 | one dominant peak + a shoulder |
+| `Far_Mountain_B` | 400 m | 151 m | 2580 | twin peaks |
+| `Far_Mountain_C` | 400 m | 174 m | 2580 | sharp peak, two low satellites |
+| `Far_Ridge_A` | 708 x 268 m | 81 m | 2016 | long ridge along X, seven bumps |
+
+Pivot = base centre at z=0; the outer 14 % of the footprint sinks to z = -20 (bury it in terrain). Flat-shaded radial
+heightfields: smooth-max of conical peaks, two octaves of ridged noise that grow with height (craggy tops, smooth
+foot). `M_FarMountain` = lit, `T_FarRock` (512^2, pale neutral strata) tiled at 40 m; the colour is vertex colour:
+blue-grey rock, warmer scree on the mid slopes, snow above ~55 % of the peak height and lower on the north faces
+(north = Blender +Y = Unity +Z), the buried skirt dark. No colliders. Seen in `_dioramas/far_horizon.png` and
+`greenreach_field.png` at 650-1150 m through haze.
+
+### Field dressing (`Environment/Field/`, `build_field_props.py`)
+
+| Id | Size | Pivot | Objects / sockets | Notes |
+|---|---|---|---|---|
+| `Fence_Rail_4m` | 4.5 x 1.2 x 1.5 m | base centre | `collider` | rustic split-rail fence along X, posts at x=+-2 (1.3 m), three rails through the posts, rail ends overhang 0.2 m so sections butt |
+| `Fence_Rail_Broken` | 5.4 x 1.7 x 1.5 m | base centre | `collider` (standing post), `collider_fallen` (low box) | collapsed section: -X post stands, +X post snapped, rails on the ground / drooping |
+| `Shrine_Roadside` | 1.7 x 1.3 x 1.6 m | base centre | `collider`, `socket_light` (0, -0.13, 0.55) | stone wayside shrine: niche 0.36 x 0.44 m in the -Y face (floor z=0.4) with a candle, the leaf-and-antler emblem carved above it, mossy stone gable roof, stones and tufts |
+| `DeadTree_A` | 6.2 x 4.4 x 7.3 m | base centre | `collider` (trunk) | bare gnarled dead tree: twisted fluted trunk, six reaching limbs, broken stubs, surface roots; `M_BarkDead` (silvered) |
+| `Cart_Broken` | 3.3 x 3.4 x 1.4 m | base centre (handles -Y) | `collider` (hull) | hand cart tipped onto its bare axle end, +X wheel lying beside it, snapped shaft, missing plank, moss |
+| `Haycock_A` | 2.5 x 2.3 x 2.0 m | base centre | `collider` | 1.6 m hay heap around a pole (`M_Hay`), loose straw at the foot |
+| `Boulder_Mossy_A` | 3.6 x 3.3 x 2.1 m | base centre | `collider` (hull) | mossy boulder (moss decided by height + north side, not per-face noise), small stones |
+| `Cairn_A` | 0.6 x 0.5 x 1.0 m | base centre | `collider` | eight stacked flat stones + a marker stone (1.0 m; the brief's 1.2 m is reached with the marker on uneven ground) |
+| `Grove_StoneLantern` | 1.3 x 1.0 x 1.8 m | base centre | `collider`, `socket_light` (0, 0, 1.31) | mossy octagonal stone lantern: light chamber 1.13-1.49 m open on four sides, six-sided roof |
+
+### Village charm (`Environment/Village/`, `build_village_props.py`)
+
+| Id | Size | Pivot | Objects / sockets | Notes |
+|---|---|---|---|---|
+| `Flowerbox` | 1.0 x 0.34 x 0.73 m (box 0.9 x 0.26 x 0.22) | bottom of the BACK face (y=0 = wall; hangs towards -Y) | - | window box on iron brackets, soil, five flower cards (Flowers atlas), trailing leaves; no collider |
+| `Birdhouse_Post` | 0.46 x 0.37 x 2.4 m | base centre | `collider` | post 1.85 m + shingled birdhouse (hole and perch facing -Y) |
+| `Beehive_Skep` | 0.62 x 0.62 x 0.75 m | base centre | `collider` | coiled straw dome (`M_Hay`) over a solid straw shell on a three-legged stand, entrance facing -Y |
+| `Cart_Hay` | 1.5 x 3.1 x 1.6 m | base centre (handles -Y) | `collider` (body), `collider_shafts` | intact hand cart with a roped, lumpy hay load and straw sticking out |
+| `Washtub` | 0.73 x 0.74 x 0.65 m | base centre | `collider` | staved tub 0.7 m across, two hoops, soapy water (`M_Puddle`), ridged washboard leaning on the +Y rim |
+
+### Dungeon dressing (`Environment/Dungeon/`, `build_dungeon_dressing.py`)
+
+| Id | Size | Pivot | Objects | Notes |
+|---|---|---|---|---|
+| `Dng_Ceiling_Plain` | 4 x 4 x 0.55 m | underside centre (same grid as `Dng_Ceiling`) | - | thin soffit + the rib along X only (no joists, roots, curtains); mix with `Dng_Ceiling` |
+| `Dng_Rubble_A` / `_B` | 1.9 x 1.8 x 0.9 m / 2.6 x 3.0 x 1.0 m | base centre | `collider` (hull, walkable mound) | dust mound buried under chipped blocks of every size, two carved cornice chunks, grit; damp wall tint, moss in the hollows |
+| `Dng_Cobweb_Corner` | 1.3 x 1.3 x 1.1 m | the corner line at mounting height (~2 m) | - | wall faces = planes y=0 (looking -Y) and x=0 (looking -X), room in the -X/-Y quadrant; top sheet, diagonal sheet, wall sheets, strands (`M_Cobweb`) |
+| `Dng_Moss_Patch_A` / `_B` | 1.7 x 2.0 m / 1.4 x 1.9 m | centre of the main card | - | big card + small satellite from the MossPatch atlas, 6 mm above z=0 (floor); rotate 90 deg about X for a wall (`M_MossPatch`, cutout) |
+| `Dng_Relief_Stag` | 2.0 x 0.2 x 2.4 m | bottom centre of the BACK face (y=0) | `collider` (thin box) | the Antlered Warden's head in relief (tapered neck, muzzle, brow, swept ears, rimmed eyes, antlers) over the leaf emblem in a bevelled frame; mount flush on a `Dng_Wall_Plain` inner face (the wall pivot + height). Stylised, not a portrait |
+| `Dng_Chain_Hanging` | 0.25 x 0.2 x 2.5 m | top (ceiling plate) | - | plate + ring, interlocking links, a hook at the bottom |
+| `Dng_Banner_Torn` | 1.1 x 0.1 x 3.1 m (cloth 0.8 x 3 m) | top centre (rod at z=-0.03, rings at z=0) | - | `M_BannerTorn` (foliage shader: torn hem, holes, leaf-and-antler emblem baked in the 512 x 2048 texture), cloth faces -Y, double-sided, wind weight 0 at the rod to 0.7 at the hem |
+| `Dng_Puddle_A` | 1.6 x 1.7 m | centre | - | irregular dark reflective disc 5 mm above the floor (`M_Puddle`, smoothness 0.96), lighter towards the rim |
+
+### Textures and materials added
+
+`T_FarRock` (512^2), `T_Hay` (loose golden straw, no moss; `M_Hay` 1 m), `T_MossPatch` (2x2 blobs), `T_BannerTorn`
+(512 x 2048), nine `T_Impostor_<Tree>` sets. Materials: `M_FarMountain`, `M_Hay`, `M_BarkDead`, `M_Puddle`,
+`M_MossPatch`, `M_BannerTorn`, `M_Impostor_<Tree>` x 9. No existing material was renamed or re-textured.
+
+### Shared helpers (`env_arch.py`)
+
+`emblem_relief` (the leaf-and-antler emblem as a raised relief on any surface: shrine, plaque), `relief_poly`,
+`spoked_wheel`, `hand_cart` (intact / broken, used by `Cart_Hay` and `Cart_Broken`), `split_rail`; `plank` takes `moss`.
+
+### Dioramas
+
+`greenreach_field.png` / `greenreach_road.png` (field dressing along the road, LOD2 trees at 110-420 m, mountains at
+650-1150 m), `far_horizon.png`, `dungeon_room.png` (rubble, corner cobweb, moss on floor and wall, the plaque, chain,
+banner, puddle), `dungeon_ceiling_inside.png` (plain and rooted ceiling tiles mixed).
+
 ## Verification
 
 - `ArtSource/environment/_logs/verify.md`: every FBX re-imported into a clean Blender scene. It checks sizes against the export log
@@ -383,7 +519,11 @@ visible eyes) and `StoneBridge` (lower arch: same deck, same ends).
 ## Known issues / next steps
 
 - Tree canopies are 3-card clumps with spherical normals: no edge-on slivers, but up close they still read as cards
-  (alpha-clipped leaves). A billboard/impostor LOD2 for distant trees is not done yet. Giant tree LOD0 is ~20k tris.
+  (alpha-clipped leaves). Giant tree LOD0 is ~20k tris. The `_LOD2` impostors are two crossed cards: seen from straight
+  above they show their X, and the cross is visible at the LOD switch distance if it is set too close (keep LOD2 for
+  <= 8 % screen height).
+- The far mountains are stylised flat-shaded cones; their foot ring (the sunk skirt) must be buried in terrain.
+  `Dng_Relief_Stag` is a stylised bust, not a portrait of the Warden statue.
 - Cliff modules have flat end caps. Overlap neighbouring modules by about 0.6 m, or tuck the ends into terrain or another cliff.
 - The Warden is still metaball-sculpted under the carving: from the ground it reads as a carved stag, but from straight in
   front at head height the muzzle is a little long/soft. LOD0 is ~45k tris (the landmark of the slice); LOD1 ~11k.

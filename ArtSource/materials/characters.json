@@ -47,6 +47,40 @@
       1
     ]
   },
+  "M_Bird_Jay": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Bird_Jay_albedo.png",
+    "normal": "Assets/Game/Art/Textures/characters/T_Bird_Jay_normal.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Bird_Jay_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Bird_Sparrow": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Bird_Sparrow_albedo.png",
+    "normal": "Assets/Game/Art/Textures/characters/T_Bird_Sparrow_normal.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Bird_Sparrow_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_Bram": {
     "shader": "character",
     "color": "#ffffff",
@@ -75,6 +109,71 @@
     "emissionStrength": 0.0,
     "doubleSided": false,
     "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Butterfly_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Butterfly_A_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Butterfly_A_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.4,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Butterfly_B": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Butterfly_B_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Butterfly_B_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.4,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Deer_Doe": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Deer_Doe_albedo.png",
+    "normal": "Assets/Game/Art/Textures/characters/T_Deer_Doe_normal.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Deer_Doe_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Dragonfly_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Dragonfly_A_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Dragonfly_A_mask.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.4,
     "tiling": [
       1,
       1
@@ -128,6 +227,37 @@
       1
     ]
   },
+  "M_FenBody": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_FenBody_albedo.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_FenBody_mask.png",
+    "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_FenBody_Glow": {
+    "shader": "emissive",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_FenBody_albedo.png",
+    "smoothness": 0.6,
+    "metallic": 0.0,
+    "emission": "#fff0c0",
+    "emissionStrength": 4.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_FenWings": {
     "shader": "cutout",
     "color": "#ffffff",
@@ -138,6 +268,23 @@
     "emissionStrength": 0.6,
     "doubleSided": true,
     "alphaClip": 0.4,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Fish_Trout": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Fish_Trout_albedo.png",
+    "normal": "Assets/Game/Art/Textures/characters/T_Fish_Trout_normal.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Fish_Trout_mask.png",
+    "smoothness": 0.55,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
     "tiling": [
       1,
       1
@@ -167,7 +314,7 @@
     "smoothness": 0.6,
     "metallic": 0.0,
     "emission": "#ff9418",
-    "emissionStrength": 2.2,
+    "emissionStrength": 6.0,
     "doubleSided": false,
     "alphaClip": 0.0,
     "tiling": [
@@ -329,6 +476,23 @@
     "normal": "Assets/Game/Art/Textures/characters/T_Snapvine_normal.png",
     "mask": "Assets/Game/Art/Textures/characters/T_Snapvine_mask.png",
     "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Squirrel_A": {
+    "shader": "character",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/characters/T_Squirrel_A_albedo.png",
+    "normal": "Assets/Game/Art/Textures/characters/T_Squirrel_A_normal.png",
+    "mask": "Assets/Game/Art/Textures/characters/T_Squirrel_A_mask.png",
+    "smoothness": 0.2,
     "metallic": 0.0,
     "emission": "#000000",
     "emissionStrength": 0.0,

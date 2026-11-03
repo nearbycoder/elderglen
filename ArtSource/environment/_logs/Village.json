@@ -46,6 +46,21 @@
  },
  {
   "category": "Village",
+  "id": "Beehive_Skep",
+  "size": [
+   0.62,
+   0.62,
+   0.75
+  ],
+  "tris": 4486,
+  "objects": [
+   "Beehive_Skep",
+   "collider"
+  ],
+  "notes": "straw bee skep (coiled straw dome 0.56 m across, entrance facing -Y) on a three-legged stand, 0.76 m overall"
+ },
+ {
+  "category": "Village",
   "id": "Bench",
   "size": [
    1.8,
@@ -61,6 +76,21 @@
  },
  {
   "category": "Village",
+  "id": "Birdhouse_Post",
+  "size": [
+   0.46,
+   0.37,
+   2.4
+  ],
+  "tris": 608,
+  "objects": [
+   "Birdhouse_Post",
+   "collider"
+  ],
+  "notes": "post 1.85 m with a shingled birdhouse on top (entrance and perch facing -Y), 2.25 m overall"
+ },
+ {
+  "category": "Village",
   "id": "Bunting_6m",
   "size": [
    6.01,
@@ -72,6 +102,22 @@
    "Bunting_6m"
   ],
   "notes": "bunting 6.0 m: pivot at the middle of the line, end points at x=+-3.0 z=0 (attach to posts/houses); flags carry wind vertex colours if Unity uses a cloth/foliage shader"
+ },
+ {
+  "category": "Village",
+  "id": "Cart_Hay",
+  "size": [
+   1.53,
+   3.09,
+   1.62
+  ],
+  "tris": 3952,
+  "objects": [
+   "Cart_Hay",
+   "collider",
+   "collider_shafts"
+  ],
+  "notes": "intact wooden hand cart ~3 m (handles towards -Y) loaded with a roped heap of hay; collider = body, collider_shafts = the handles"
  },
  {
   "category": "Village",
@@ -165,6 +211,20 @@
    "collider"
   ],
   "notes": "fence segment 2.0 m along X (posts at x=+-1.0)"
+ },
+ {
+  "category": "Village",
+  "id": "Flowerbox",
+  "size": [
+   0.99,
+   0.34,
+   0.73
+  ],
+  "tris": 460,
+  "objects": [
+   "Flowerbox"
+  ],
+  "notes": "window box 0.9 m wide, 0.26 m deep, 0.22 m tall: pivot at the bottom of the BACK face (y=0 = the wall, the box hangs towards -Y on two iron brackets); flowers from the Flowers atlas, trailing leaves; no collider"
  },
  {
   "category": "Village",
@@ -551,6 +611,21 @@
    "socket_light_1"
   ],
   "notes": "village gate: opening 3.6 m wide, 4.6 m to the lintel; children door_L/door_R pivot at their hinge (x=+-1.74, y=0.05), rotate around Z (open towards +Y = into the village? flip in Unity as needed); collider_doors = remove when open; lanterns socket_light/_1"
+ },
+ {
+  "category": "Village",
+  "id": "Washtub",
+  "size": [
+   0.73,
+   0.74,
+   0.65
+  ],
+  "tris": 1154,
+  "objects": [
+   "Washtub",
+   "collider"
+  ],
+  "notes": "wooden washtub 0.7 m across, 0.4 m tall (staves, two iron hoops, soapy water surface = M_Puddle) with a ridged washboard leaning on the +Y rim"
  },
  {
   "category": "Village",

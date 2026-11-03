@@ -79,144 +79,153 @@
   "category": "Trees",
   "id": "Tree_Birch_A",
   "size": [
-   7.85,
-   7.21,
-   11.99
+   7.62,
+   7.64,
+   12.63
   ],
   "tris": 4534,
   "objects": [
    "Tree_Birch_A_LOD0",
    "Tree_Birch_A_LOD1",
+   "Tree_Birch_A_LOD2",
    "collider"
   ],
-  "notes": "birch tree, 798 leaf cards, LOD0 4534 tris, LOD1 1535 tris"
+  "notes": "birch tree, 798 leaf cards, LOD0 4534 tris, LOD1 1475 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Birch_A)"
  },
  {
   "category": "Trees",
   "id": "Tree_Field_A",
   "size": [
-   8.03,
-   9.26,
-   7.43
+   7.62,
+   9.04,
+   7.5
   ],
   "tris": 5779,
   "objects": [
    "Tree_Field_A_LOD0",
    "Tree_Field_A_LOD1",
+   "Tree_Field_A_LOD2",
    "collider"
   ],
-  "notes": "lone field tree: wide spreading crown"
+  "notes": "lone field tree: wide spreading crown; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Field_A)"
  },
  {
   "category": "Trees",
   "id": "Tree_Giant_A",
   "size": [
-   37.54,
-   39.53,
-   37.65
+   46.42,
+   41.8,
+   35.23
   ],
-  "tris": 20794,
+  "tris": 20790,
   "objects": [
    "Tree_Giant_A_LOD0",
    "Tree_Giant_A_LOD1",
+   "Tree_Giant_A_LOD2",
    "collider"
   ],
-  "notes": "giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 32 m tall), LOD0 20794 tris, LOD1 6558 tris; buttress roots reach ~9 m; collider = trunk only"
+  "notes": "giant ancient tree (trunk 5.2 m diameter at chest height ~5.9 m, 30 m tall), LOD0 20790 tris, LOD1 6526 tris; buttress roots reach ~9 m; collider = trunk only; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Giant_A)"
  },
  {
   "category": "Trees",
   "id": "Tree_Giant_B",
   "size": [
-   42.34,
-   36.69,
-   40.03
+   43.31,
+   36.77,
+   40.26
   ],
-  "tris": 21213,
+  "tris": 21201,
   "objects": [
    "Tree_Giant_B_LOD0",
    "Tree_Giant_B_LOD1",
+   "Tree_Giant_B_LOD2",
    "collider"
   ],
-  "notes": "giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 36 m tall), LOD0 21213 tris, LOD1 7016 tris; buttress roots reach ~9 m; collider = trunk only"
+  "notes": "giant ancient tree (trunk 6.0 m diameter at chest height ~6.7 m, 37 m tall), LOD0 21201 tris, LOD1 7014 tris; buttress roots reach ~9 m; collider = trunk only; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Giant_B)"
  },
  {
   "category": "Trees",
   "id": "Tree_Oak_A",
   "size": [
-   7.37,
-   7.2,
-   6.95
+   7.21,
+   6.92,
+   7.58
   ],
   "tris": 4650,
   "objects": [
    "Tree_Oak_A_LOD0",
    "Tree_Oak_A_LOD1",
+   "Tree_Oak_A_LOD2",
    "collider"
   ],
-  "notes": "oak tree, 702 leaf cards, LOD0 4650 tris, LOD1 1621 tris"
+  "notes": "oak tree, 702 leaf cards, LOD0 4650 tris, LOD1 1621 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Oak_A)"
  },
  {
   "category": "Trees",
   "id": "Tree_Oak_B",
   "size": [
-   8.2,
-   7.38,
-   8.59
+   8.73,
+   7.92,
+   8.17
   ],
   "tris": 4149,
   "objects": [
    "Tree_Oak_B_LOD0",
    "Tree_Oak_B_LOD1",
+   "Tree_Oak_B_LOD2",
    "collider"
   ],
-  "notes": "oak tree, 612 leaf cards, LOD0 4149 tris, LOD1 1453 tris"
+  "notes": "oak tree, 612 leaf cards, LOD0 4149 tris, LOD1 1453 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Oak_B)"
  },
  {
   "category": "Trees",
   "id": "Tree_Oak_C",
   "size": [
-   7.99,
-   9.12,
-   11.21
+   8.09,
+   9.33,
+   9.68
   ],
   "tris": 6469,
   "objects": [
    "Tree_Oak_C_LOD0",
    "Tree_Oak_C_LOD1",
+   "Tree_Oak_C_LOD2",
    "collider"
   ],
-  "notes": "oak tree, 1038 leaf cards, LOD0 6469 tris, LOD1 2252 tris"
+  "notes": "oak tree, 1038 leaf cards, LOD0 6469 tris, LOD1 2252 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Oak_C)"
  },
  {
   "category": "Trees",
   "id": "Tree_Pine_A",
   "size": [
    9.51,
-   9.5,
-   12.13
+   10.63,
+   12.27
   ],
-  "tris": 3994,
+  "tris": 4775,
   "objects": [
    "Tree_Pine_A_LOD0",
    "Tree_Pine_A_LOD1",
+   "Tree_Pine_A_LOD2",
    "collider"
   ],
-  "notes": "pine, 908 needle cards, LOD0 3994 tris, LOD1 1116 tris"
+  "notes": "pine, 1242 needle cards, 7 bare lower branches/stubs, LOD0 4775 tris, LOD1 1580 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Pine_A)"
  },
  {
   "category": "Trees",
   "id": "Tree_Pine_B",
   "size": [
-   11.76,
-   12.44,
-   18.12
+   11.77,
+   12.33,
+   18.24
   ],
-  "tris": 7184,
+  "tris": 9324,
   "objects": [
    "Tree_Pine_B_LOD0",
    "Tree_Pine_B_LOD1",
+   "Tree_Pine_B_LOD2",
    "collider"
   ],
-  "notes": "pine, 2027 needle cards, LOD0 7184 tris, LOD1 2236 tris"
+  "notes": "pine, 2918 needle cards, 6 bare lower branches/stubs, LOD0 9324 tris, LOD1 3221 tris; LOD2 = 2 crossed impostor cards (M_Impostor_Tree_Pine_B)"
  }
 ]

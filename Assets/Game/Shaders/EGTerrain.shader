@@ -142,6 +142,7 @@ Shader "Elderglen/Terrain"
                 s.occlusion = 1;
                 s.normalTS = half3(0, 0, 1);
                 half4 col = UniversalFragmentPBR(d, s);
+                col.rgb *= lerp(0.62, 1.0, EGCloudShadow(p));
                 return half4(col.rgb, 1);
             }
             ENDHLSL

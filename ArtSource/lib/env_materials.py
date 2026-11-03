@@ -111,7 +111,23 @@ MATERIALS = {
     "M_HangingRoots": F("HangingRoots", smooth=0.2),
     "M_Vines": F("Vines"),
     "M_Cobweb": M("cutout", "Cobweb", smoothness=0.4, doubleSided=True, alphaClip=0.4, metres=0),
+    # --- dressing pass (2026-11-03) ---------------------------------------------------------------
+    "M_BarkDead": M(tex="BarkOak", color="#f0ebe0", smoothness=0.1, metres=1.6, notes="silvered dead wood (DeadTree_A)"),
+    "M_Hay": M(tex="Hay", smoothness=0.12, metres=1.0, notes="loose golden hay / straw (Haycock_A, Cart_Hay, Beehive_Skep)"),
+    "M_FarMountain": M(tex="FarRock", smoothness=0.1, metres=40.0,
+                       notes="horizon mountains (Environment/Far): pale 512^2 rock detail over 40 m; rock / scree / snow are vertex colours"),
+    "M_Puddle": M(color="#20262a", smoothness=0.96, notes="flat dark reflective water card (Dng_Puddle_A, the Washtub water)"),
+    "M_MossPatch": M("cutout", "MossPatch", smoothness=0.1, alphaClip=0.5, metres=0,
+                     notes="2x2 atlas of moss blobs for flat floor / wall moss cards (Dng_Moss_Patch_A/B)"),
+    "M_BannerTorn": F("BannerTorn", smooth=0.08),
 }
+
+# tree impostors (LOD2 crossed cards): alpha-clipped, double-sided, lit WITHOUT wind -> `cutout`
+IMPOSTOR_TREES = ("Tree_Oak_A", "Tree_Oak_B", "Tree_Oak_C", "Tree_Birch_A", "Tree_Field_A", "Tree_Pine_A", "Tree_Pine_B",
+                  "Tree_Giant_A", "Tree_Giant_B")
+for _tree in IMPOSTOR_TREES:
+    MATERIALS[f"M_Impostor_{_tree}"] = M("cutout", f"Impostor_{_tree}", smoothness=0.25, doubleSided=True, alphaClip=0.5, metres=0,
+                                      notes=f"LOD2 impostor of {_tree}: baked front + side views on two crossed cards; no wind")
 
 # terrain layers (also usable as mesh materials, e.g. path strips)
 for _n, _m in (("Grass", 3.0), ("FieldFlowers", 3.0), ("ForestFloor", 3.0), ("DirtPath", 3.0),

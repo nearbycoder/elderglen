@@ -48,7 +48,7 @@ def warp_bm(bm, amount, scale, s):
         v.co += noise.noise_vector(v.co * scale + off) * amount
 
 
-def plank(b, p0, p1, w, t, mat="M_Wood", up=(0, 0, 1), bevel=0.012, warp=0.008, tint=None, roll=0.0):
+def plank(b, p0, p1, w, t, mat="M_Wood", up=(0, 0, 1), bevel=0.012, warp=0.008, tint=None, roll=0.0, moss=None):
     """Board from p0 to p1 (centre line), width w (side), thickness t (along up)."""
     m, L = _orient(p0, p1, up)
     bm = C.bm_box((L, w, t), bevel=bevel, segs=1)
@@ -61,7 +61,7 @@ def plank(b, p0, p1, w, t, mat="M_Wood", up=(0, 0, 1), bevel=0.012, warp=0.008, 
     if roll:
         bm.transform(Matrix.Rotation(roll, 4, "X"))
     bm.transform(m)
-    b.add(bm, mat, uv="keep", smooth=40, tint=tint or jitter_tint())
+    b.add(bm, mat, uv="keep", smooth=40, tint=tint or jitter_tint(), moss=moss)
 
 
 def beam(b, p0, p1, size, mat="M_WoodDark", up=(0, 0, 1), bevel=0.02, warp=0.01):
@@ -490,3 +490,172 @@ def gable_eave_for_wall(wall_top, ridge_h, y0, y1, overhang, thick=0.22):
     half = (y1 - y0) / 2 + overhang
     cosang = half / math.hypot(half, ridge_h)
     return wall_top - ridge_h * (overhang / half) + thick / 2 / cosang
+
+
+# ============================================================================ dressing pass: reliefs, wheels, carts, rails
+
+def frame_matrix(center, normal, up):
+    """Local frame on a surface: X = right (up x normal), Y = up (projected onto the surface), Z = normal (out)."""
+    n = V(normal).normalized()
+    u = V(up)
+    u = u - n * u.dot(n)
+    if u.length < 1e-4:
+        u = n.orthogonal()
+    u.normalize()
+    r = u.cross(n).normalized()
+    m = Matrix((r, u, n)).transposed().to_4x4()
+    m.translation = V(center)
+    return m
+
+
+def relief_poly(b, outline, center, normal, up, depth=0.025, embed=0.012, mat="M_StoneWarm", tint=None, smooth=False, bevel=0.0):
+    """Raised relief: a 2D outline [(x, y), ...] (x = right, y = up, metres) extruded `depth` out of the
+    surface at `center`, embedded `embed` into it so it never floats."""
+    m = frame_matrix(center, normal, up)
+    bm = C.bm_extrude(outline, -embed, depth, bevel=bevel)
+    bm.transform(m)
+    C.box_uv(bm, EM.metres(mat) or 1.0, (RND.random(), RND.random()))
+    b.add(bm, mat, uv="keep", smooth=smooth, tint=tint or jitter_tint(0.04))
+
+
+def leaf_outline(size, width=0.4, steps=14):
+    """Pointed leaf outline (centre at the origin, tip up), `size` long."""
+    right = [(math.sin(math.pi * (i / steps) ** 0.9) * size * width * 0.5, (i / steps) * size - size / 2) for i in range(steps + 1)]
+    return right + [(-x, y) for x, y in reversed(right[1:-1])]
+
+
+def emblem_relief(b, center, normal, up, size=0.5, mat="M_StoneWarm", depth=0.025, antlers=True, tint=None):
+    """The Warden's leaf-and-antler emblem as a raised relief: a pointed leaf with a midrib and side
+    veins, flanked by two antler beams curling up and out. `center` lies on the carved surface,
+    `normal` points out of it, `size` = leaf length (the whole emblem is ~1.3 x 1.1 size)."""
+    m = frame_matrix(center, normal, up)
+    relief_poly(b, leaf_outline(size), center, normal, up, depth, mat=mat, tint=tint)
+    rib = C.bm_box((size * 0.035, size * 0.8, depth * 0.6), center=(0, -size * 0.04, depth + depth * 0.25))
+    rib.transform(m)
+    b.add(rib, mat, uv="box", smooth=False, tint=tint)
+    for k in range(1, 5):
+        y = -size * 0.32 + size * 0.16 * k
+        for s in (-1, 1):
+            vein = C.bm_box((size * 0.02, size * 0.17, depth * 0.5), center=(0, size * 0.085, 0))
+            vein.transform(Matrix.Rotation(-s * 0.75, 4, "Z"))
+            vein.transform(Matrix.Translation((s * size * 0.03, y, depth + depth * 0.2)))
+            vein.transform(m)
+            b.add(vein, mat, uv="box", smooth=False, tint=tint)
+    if antlers:
+        um = EM.metres(mat) or 1.0
+        for s in (-1, 1):
+            pts = [V((s * 0.34, -0.12, 0)), V((s * 0.5, 0.1, 0)), V((s * 0.62, 0.4, 0)), V((s * 0.58, 0.66, 0)), V((s * 0.44, 0.84, 0))]
+            pts = [p * size + V((0, 0, depth * 0.35)) for p in pts]
+            rad = [size * r for r in (0.05, 0.045, 0.036, 0.026, 0.012)]
+            sp, sr = C.smooth_path(pts, rad, sub=3)
+            beam_ = C.bm_tube(sp, sr, segs=7, cap_start=True, uv_metres=um, tip_point=True)
+            beam_.transform(m)
+            b.add(beam_, mat, uv="keep", smooth=True, tint=tint)
+            for i, (dx, dy) in ((1, (-0.22, 0.3)), (2, (0.28, 0.24)), (3, (-0.2, 0.26))):
+                p = pts[i]
+                tine = C.bm_tube([p, p + V((s * dx * size, dy * size, 0))], [sr[i * 3] * 0.8, size * 0.01], segs=6, cap_start=False,
+                                 uv_metres=um, tip_point=True)
+                tine.transform(m)
+                b.add(tine, mat, uv="keep", smooth=True, tint=tint)
+
+
+def spoked_wheel(b, center, R=0.55, width=0.08, spokes=8, rim="M_WoodDark", spoke="M_Wood", tyre=True, rot=(0, 0, 0)):
+    """Spoked cart wheel in the YZ plane (axle along X) centred at `center`; `rot` (Euler) tilts it
+    about its centre (a wheel lying on the ground: rot=(0, pi/2, 0))."""
+    from mathutils import Euler
+    M_ = Matrix.Translation(V(center)) @ Euler(rot).to_matrix().to_4x4()
+    n = 28
+    ring = [V((0, math.cos(a) * R, math.sin(a) * R)) for a in [i * math.tau / n for i in range(n + 1)]]
+    rb = C.bm_tube(ring, [width * 0.55] * (n + 1), segs=6, cap_start=False, cap_end=False, uv_metres=EM.metres(rim), uv_swap=True)
+    rb.transform(M_)
+    b.add(rb, rim, uv="keep", smooth=True, tint=jitter_tint(0.06))
+    if tyre:
+        rr = R + width * 0.35
+        tb = C.bm_tube([V((0, math.cos(a) * rr, math.sin(a) * rr)) for a in [i * math.tau / n for i in range(n + 1)]],
+                       [width * 0.22] * (n + 1), segs=5, cap_start=False, cap_end=False, uv_metres=1.0)
+        tb.transform(M_)
+        b.add(tb, "M_Iron", uv="keep", smooth=True)
+    for k in range(spokes):
+        a = k / spokes * math.tau
+        L = R - width * 0.3
+        sp = C.bm_box((width * 0.55, width * 0.5, L), center=(0, 0, L / 2 + width * 0.25), bevel=0.006, segs=1)
+        sp.transform(Matrix.Rotation(a, 4, "X"))
+        C.box_uv(sp, EM.metres(spoke), (RND.random(), RND.random()))
+        sp.transform(M_)
+        b.add(sp, spoke, uv="keep", smooth=30, tint=jitter_tint(0.06))
+    hub = C.bm_cyl(width * 1.3, width * 2.6, segs=10, center=(0, 0, -width * 1.3), bevel=0.012)
+    hub.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
+    hub.transform(M_)
+    b.add(hub, rim, uv="box", smooth=30, tint=jitter_tint(0.05))
+
+
+def hand_cart(b, rnd, broken=False, mossy=False, bed_w=1.0, bed_l=1.6, R=0.55):
+    """Two-wheeled wooden hand cart facing -Y (~3 m long): plank bed with low side boards, an axle
+    with two spoked wheels under it, two shafts with a crossbar handle towards -Y and a pair of prop
+    legs under the front. broken: the +X wheel is off (it lies beside the cart), the cart tips onto
+    its bare axle end, the +X shaft is snapped and a bed plank is missing. Returns the loose wheel's
+    position (or None)."""
+    z_bed = R + 0.1
+    moss = (0.62, 1.2, 7, "M_Moss", 0.3) if mossy else None
+    y0, y1 = -bed_l / 2, bed_l / 2
+    for x in (-bed_w / 2 + 0.08, bed_w / 2 - 0.08):
+        beam(b, (x, y0 - 0.05, z_bed - 0.07), (x, y1 + 0.05, z_bed - 0.07), 0.09)
+    for y in (y0 + 0.1, 0.0, y1 - 0.1):
+        beam(b, (-bed_w / 2 - 0.15, y, z_bed - 0.07), (bed_w / 2 + 0.15, y, z_bed - 0.07), 0.08)
+    n = 5
+    bw = bed_w / n
+    for i in range(n):
+        if broken and i == 2:
+            continue
+        x = -bed_w / 2 + bw * (i + 0.5)
+        plank(b, (x, y0, z_bed - 0.02), (x, y1, z_bed - 0.02), bw - 0.015, 0.035, "M_Wood", moss=moss)
+    for sx in (-1, 1):
+        x = sx * (bed_w / 2 + 0.02)
+        plank(b, (x, y0, z_bed + 0.16), (x, y1, z_bed + 0.16), 0.3, 0.03, "M_Wood", up=(1, 0, 0), moss=moss)
+        for y in (y0 + 0.08, y1 - 0.08):
+            beam(b, (x + sx * 0.03, y, z_bed - 0.05), (x + sx * 0.03, y, z_bed + 0.36), 0.06)
+    plank(b, (-bed_w / 2 - 0.04, y1 + 0.02, z_bed + 0.16), (bed_w / 2 + 0.04, y1 + 0.02, z_bed + 0.16), 0.3, 0.03, "M_Wood", up=(0, 1, 0),
+          moss=moss)
+    log(b, (-bed_w / 2 - 0.25, 0, R), (bed_w / 2 + 0.25, 0, R), 0.045, "M_WoodDark", segs=8)
+    wx = bed_w / 2 + 0.16
+    spoked_wheel(b, (-wx, 0, R), R, 0.08)
+    if not broken:
+        spoked_wheel(b, (wx, 0, R), R, 0.08)
+    for sx in (-1, 1):
+        p0 = V((sx * (bed_w / 2 - 0.06), y0 + 0.2, z_bed - 0.1))
+        p1 = V((sx * 0.3, y0 - 1.3, z_bed))
+        if broken and sx > 0:
+            p1 = p0 + (p1 - p0) * 0.45
+            bm = C.bm_tube([p0, p1], [0.035, 0.03], segs=7, uv_metres=EM.metres("M_WoodDark"), rough=0.08, seed=3, tip_point=True,
+                           uv_swap=True)
+            b.add(bm, "M_WoodDark", uv="keep", smooth=True, tint=jitter_tint(0.06))
+        else:
+            log(b, p0, p1, 0.035, "M_WoodDark", segs=7, r2=0.03)
+        log(b, V((sx * 0.3, y0 + 0.12, z_bed - 0.1)), V((sx * 0.3, y0 + 0.12, -0.02)), 0.03, "M_WoodDark", segs=6)
+    if not broken:
+        log(b, V((-0.3, y0 - 1.3, z_bed)), V((0.3, y0 - 1.3, z_bed)), 0.03, "M_WoodDark", segs=6)
+    wheel_pos = None
+    if broken:
+        th = 0.0
+        while th < 1.2 and R * math.cos(th) - 2 * wx * math.sin(th) > 0.05:   # tip until the bare axle end is 5 cm off the ground
+            th += 0.005
+        piv = V((-wx, 0, 0))
+        M_ = Matrix.Translation(piv) @ Matrix.Rotation(th, 4, "Y") @ Matrix.Translation(-piv)
+        for v in b.bm.verts:
+            v.co = M_ @ v.co
+        wheel_pos = V((wx + 0.9, y0 + 0.3, 0.1))
+        spoked_wheel(b, wheel_pos, R, 0.08, rot=(0, math.pi / 2 - 0.12, 0.5))
+        piece0 = V((0.7, y0 - 0.5, 0.03))
+        bm = C.bm_tube([piece0, piece0 + V((-0.2, -0.65, 0.0))], [0.03, 0.03], segs=7, uv_metres=EM.metres("M_WoodDark"), rough=0.08,
+                       seed=5, tip_point=True, uv_swap=True)
+        b.add(bm, "M_WoodDark", uv="keep", smooth=True, tint=jitter_tint(0.06))
+    return wheel_pos
+
+
+def split_rail(b, p0, p1, r=0.055, mat="M_WoodDark", seed=0):
+    """Rough split rail (flattened, uneven) between p0 and p1."""
+    p0, p1 = V(p0), V(p1)
+    pts = [p0.lerp(p1, i / 4) for i in range(5)]
+    rad = [r * (0.92 + 0.12 * math.sin(i * 1.7 + seed)) for i in range(5)]
+    bm = C.bm_tube(pts, rad, segs=7, uv_metres=EM.metres(mat), rough=0.12, seed=seed, flat=0.65, uv_swap=True)
+    b.add(bm, mat, uv="keep", smooth=True, tint=jitter_tint(0.09))

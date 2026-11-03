@@ -452,7 +452,7 @@ def floor(asset_id, seed=51, roots=False):
          pitch=40, ground=False)
 
 
-def ceiling(asset_id="Dng_Ceiling", seed=55):
+def ceiling(asset_id="Dng_Ceiling", seed=55, roots=True):
     """Ceiling tile meant to be laid edge to edge over a whole room at 6.0 m. Underside at z=0 (pivot),
     a THIN 0.25 m soffit above it. Everything that crosses the tile edge is periodic over 4 m (the
     stone rib along X at y=0 and the roots), so neighbouring tiles continue each other seamlessly;
@@ -469,6 +469,13 @@ def ceiling(asset_id="Dng_Ceiling", seed=55):
         x = -WW / 2 + 0.5 + i
         sblock(b, (x, 0, -0.14), (0.985, 0.5, 0.32), mat="M_Stone", chip=0.008, bevel=0.05, seed=seed + i,
                tint=(0.72, 0.7, 0.66))
+    if not roots:          # Dng_Ceiling_Plain: just the slab and the rib
+        ob = b.build(ao=True, ao_dist=0.5, ao_samples=12, ground=False)
+        clamp_mesh(ob, WW / 2 + 0.02, T, WW / 2)
+        done([ob], asset_id, "plain ceiling tile 4 x 4 m (same pivot and grid as Dng_Ceiling: underside at z=0, place at the wall top "
+                             "6.0 m): thin 0.25 m soffit + the stone rib along X at y=0 hanging 0.32 m, nothing else; mix with "
+                             "Dng_Ceiling. No collider", pitch=-25, ground=False)
+        return
     # cross ribs (half on each tile edge would double up; instead two thin joists along Y between the rib and the edges)
     for sx in (-1, 1):
         for y0, y1 in ((-WW / 2, -0.25), (0.25, WW / 2)):
@@ -1257,6 +1264,7 @@ ASSETS = {
     "Dng_Floor_Stone": lambda: floor("Dng_Floor_Stone", 51),
     "Dng_Floor_Roots": lambda: floor("Dng_Floor_Roots", 52, roots=True),
     "Dng_Ceiling": lambda: ceiling(),
+    "Dng_Ceiling_Plain": lambda: ceiling("Dng_Ceiling_Plain", 56, roots=False),
     "Dng_Wall_Plain": lambda: wall("Dng_Wall_Plain", "plain", 1),
     "Dng_Wall_Plain_B": lambda: wall("Dng_Wall_Plain_B", "plain", 2),
     "Dng_Wall_Roots": lambda: wall("Dng_Wall_Roots", "roots", 3),
@@ -1298,12 +1306,15 @@ ASSETS = {
 
 
 def main():
-    want = C.args() or list(ASSETS)
+    import build_dungeon_dressing as DD  # noqa: E402   (rubble, cobweb, moss cards, plaque, chain, banner, puddle)
+    ALL = dict(ASSETS)
+    ALL.update(DD.ASSETS)
+    want = C.args() or list(ALL)
     C.reset()
     C.setup_studio()
     for k in want:
         print("==>", k, flush=True)
-        ASSETS[k]()
+        ALL[k]()
     C.write_log(CAT)
     C.contact_sheet(CAT, cols=6, cell=300)
 

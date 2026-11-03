@@ -146,6 +146,34 @@ namespace Elderglen
         }
 
         /// <summary>A tuft of curved grass blades (vertex colour R = height 0..1, G = random).</summary>
+        /// <summary>A meadow tuft: three painted cards crossed at 60°, two segments tall so the tops bend in the wind.
+        /// Vertex colour R = height (0 root .. 1 tip), G = per-card random. UVs span one atlas cell (the shader offsets them).</summary>
+        public static Mesh GrassCardTuft(float width = 0.78f, float height = 0.56f)
+        {
+            var b = new MeshBuilder();
+            for (int k = 0; k < 3; k++)
+            {
+                float ang = k * Mathf.PI / 3f;
+                Vector3 across = new(Mathf.Cos(ang), 0, Mathf.Sin(ang));
+                Vector3 nrm = new(-across.z, 0, across.x);
+                float rndC = (k + 0.5f) / 3f;
+                int prevL = -1, prevR = -1;
+                for (int s = 0; s <= 2; s++)
+                {
+                    float f = s / 2f;
+                    Vector3 p = Vector3.up * (-0.04f + (height + 0.04f) * f);
+                    b.color = new Color(f, rndC, 0, 1);
+                    int l = b.Vert(p - across * width * 0.5f, nrm, new Vector2(0, f));
+                    int r = b.Vert(p + across * width * 0.5f, nrm, new Vector2(1, f));
+                    if (s > 0) b.Quad(prevL, l, r, prevR);
+                    prevL = l; prevR = r;
+                }
+            }
+            var m = b.ToMesh("GrassCardTuft", false);
+            m.bounds = new Bounds(new Vector3(0, 0.4f, 0), new Vector3(2, 2, 2));
+            return m;
+        }
+
         public static Mesh GrassTuft(int blades = 7, int segments = 4, int seed = 1)
         {
             var b = new MeshBuilder();

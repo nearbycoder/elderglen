@@ -24,6 +24,22 @@ MonoBehaviour:
     - {fileID: 2633200118041583928, guid: f1a5922ba8b489588a3e476cb4aa6eb2, type: 3}
     - {fileID: 2845759425010373711, guid: f1a5922ba8b489588a3e476cb4aa6eb2, type: 3}
     - {fileID: 3526509434153361275, guid: f1a5922ba8b489588a3e476cb4aa6eb2, type: 3}
+  - id: Bird_Jay
+    prefab: {fileID: 919132149155446097, guid: 74a896ad18d48b354ab7deaadefbcdb6, type: 3}
+    clips:
+    - {fileID: -3232106764324940143, guid: 74a896ad18d48b354ab7deaadefbcdb6, type: 3}
+    - {fileID: -1978303741906493279, guid: 74a896ad18d48b354ab7deaadefbcdb6, type: 3}
+    - {fileID: -1409619833940915237, guid: 74a896ad18d48b354ab7deaadefbcdb6, type: 3}
+    - {fileID: 2098250823177813566, guid: 74a896ad18d48b354ab7deaadefbcdb6, type: 3}
+    - {fileID: 9123675476771670050, guid: 74a896ad18d48b354ab7deaadefbcdb6, type: 3}
+  - id: Bird_Sparrow
+    prefab: {fileID: 919132149155446097, guid: 72ec499794b1750b8b635caa02d25637, type: 3}
+    clips:
+    - {fileID: -3232106764324940143, guid: 72ec499794b1750b8b635caa02d25637, type: 3}
+    - {fileID: -1978303741906493279, guid: 72ec499794b1750b8b635caa02d25637, type: 3}
+    - {fileID: -1409619833940915237, guid: 72ec499794b1750b8b635caa02d25637, type: 3}
+    - {fileID: 2098250823177813566, guid: 72ec499794b1750b8b635caa02d25637, type: 3}
+    - {fileID: 9123675476771670050, guid: 72ec499794b1750b8b635caa02d25637, type: 3}
   - id: Bram
     prefab: {fileID: 919132149155446097, guid: df1ac34ed366427aeadfb96ef1b686bd, type: 3}
     clips:
@@ -33,6 +49,28 @@ MonoBehaviour:
     - {fileID: -2290526399546188905, guid: df1ac34ed366427aeadfb96ef1b686bd, type: 3}
     - {fileID: -1978303741906493279, guid: df1ac34ed366427aeadfb96ef1b686bd, type: 3}
     - {fileID: 5818587445913066000, guid: df1ac34ed366427aeadfb96ef1b686bd, type: 3}
+  - id: Butterfly_A
+    prefab: {fileID: 919132149155446097, guid: 2c01d2bf48523bb39954bfab98ca09cb, type: 3}
+    clips:
+    - {fileID: 4138177380556896753, guid: 2c01d2bf48523bb39954bfab98ca09cb, type: 3}
+    - {fileID: 9123675476771670050, guid: 2c01d2bf48523bb39954bfab98ca09cb, type: 3}
+  - id: Butterfly_B
+    prefab: {fileID: 919132149155446097, guid: 9d018af2daf859d8b84c22de2c9cfe4d, type: 3}
+    clips:
+    - {fileID: 4138177380556896753, guid: 9d018af2daf859d8b84c22de2c9cfe4d, type: 3}
+    - {fileID: 9123675476771670050, guid: 9d018af2daf859d8b84c22de2c9cfe4d, type: 3}
+  - id: Deer_Doe
+    prefab: {fileID: 919132149155446097, guid: 693a5fa2d2c929729bbc0171cc92fbc6, type: 3}
+    clips:
+    - {fileID: -7923766900282219956, guid: 693a5fa2d2c929729bbc0171cc92fbc6, type: 3}
+    - {fileID: -5496085945280366409, guid: 693a5fa2d2c929729bbc0171cc92fbc6, type: 3}
+    - {fileID: -4799524434163024911, guid: 693a5fa2d2c929729bbc0171cc92fbc6, type: 3}
+    - {fileID: -1978303741906493279, guid: 693a5fa2d2c929729bbc0171cc92fbc6, type: 3}
+    - {fileID: 1303299601406483602, guid: 693a5fa2d2c929729bbc0171cc92fbc6, type: 3}
+  - id: Dragonfly_A
+    prefab: {fileID: 919132149155446097, guid: 514fbf62a427ee564b49340045b571cd, type: 3}
+    clips:
+    - {fileID: 9123675476771670050, guid: 514fbf62a427ee564b49340045b571cd, type: 3}
   - id: Duskwing
     prefab: {fileID: 919132149155446097, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
     clips:
@@ -43,6 +81,11 @@ MonoBehaviour:
     - {fileID: 1323920681783110427, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
     - {fileID: 2845759425010373711, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
     - {fileID: 9123675476771670050, guid: 69ca6e73f8a3f297e8dbd0c1548d4422, type: 3}
+  - id: Fish_Trout
+    prefab: {fileID: 919132149155446097, guid: f1aa9bf27f8a8b6ec9beec4768454fdb, type: 3}
+    clips:
+    - {fileID: -1377305874076489320, guid: f1aa9bf27f8a8b6ec9beec4768454fdb, type: 3}
+    - {fileID: 2143856235881189617, guid: f1aa9bf27f8a8b6ec9beec4768454fdb, type: 3}
   - id: Gorrath
     prefab: {fileID: 919132149155446097, guid: 3436d3915fa46bfc7b6763310a6a0106, type: 3}
     clips:
@@ -103,6 +146,9 @@ MonoBehaviour:
   - id: EmberBranch
     prefab: {fileID: 919132149155446097, guid: 6ff53b2d3882906818a8fda4bdb8c964, type: 3}
     clips: []
+  - id: FenBody
+    prefab: {fileID: 919132149155446097, guid: 11288b7e9bda02085ae9e481f55b3a4e, type: 3}
+    clips: []
   - id: FenWings
     prefab: {fileID: 919132149155446097, guid: 488fa916ce99d132bbde6566a60e58da, type: 3}
     clips: []
@@ -134,6 +180,13 @@ MonoBehaviour:
     - {fileID: 1323920681783110427, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
     - {fileID: 2845759425010373711, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
     - {fileID: 8773344181014918100, guid: 6e79ddf2afd445221bc73b8a7bc9a492, type: 3}
+  - id: Squirrel_A
+    prefab: {fileID: 919132149155446097, guid: 0db0827c9eb30e246a8313e22b971c7d, type: 3}
+    clips:
+    - {fileID: -1978303741906493279, guid: 0db0827c9eb30e246a8313e22b971c7d, type: 3}
+    - {fileID: -1464980659753961471, guid: 0db0827c9eb30e246a8313e22b971c7d, type: 3}
+    - {fileID: 675385606668526950, guid: 0db0827c9eb30e246a8313e22b971c7d, type: 3}
+    - {fileID: 1303299601406483602, guid: 0db0827c9eb30e246a8313e22b971c7d, type: 3}
   - id: Tamsin
     prefab: {fileID: 919132149155446097, guid: 5fe97d8bb6d101fe3b7d10d7c7dc4f38, type: 3}
     clips:
@@ -183,6 +236,7 @@ MonoBehaviour:
     - {fileID: -1978303741906493279, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: -1835670500165617602, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: -1248005209537924862, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: -719080934666507888, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: -572045784694587391, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 559132905827443929, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 864363428475017403, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
@@ -197,6 +251,7 @@ MonoBehaviour:
     - {fileID: 4475257493471903393, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 4602111199346819826, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 5268679750265738847, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
+    - {fileID: 5280933063666426779, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 5325883294991547667, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 5332551384910383202, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
     - {fileID: 5337815752489611872, guid: 0c3b7cf008798ba6f9e45f5321dbef73, type: 3}
@@ -219,6 +274,9 @@ MonoBehaviour:
   - id: Dng_Arch
     prefab: {fileID: 919132149155446097, guid: 4fc729a8299911160969218f8a16838d, type: 3}
     clips: []
+  - id: Dng_Banner_Torn
+    prefab: {fileID: 919132149155446097, guid: 578ffff5d6c132c7eba82bf7a61bdf06, type: 3}
+    clips: []
   - id: Dng_BossArena
     prefab: {fileID: 919132149155446097, guid: 75befb10982f3459eb2f20794df3383b, type: 3}
     clips: []
@@ -231,11 +289,20 @@ MonoBehaviour:
   - id: Dng_Ceiling
     prefab: {fileID: 919132149155446097, guid: 783d451c63f146c2cbaaea040a6b08b5, type: 3}
     clips: []
+  - id: Dng_Ceiling_Plain
+    prefab: {fileID: 919132149155446097, guid: 051d160c54d75c4a992ffcf4bac6432c, type: 3}
+    clips: []
+  - id: Dng_Chain_Hanging
+    prefab: {fileID: 919132149155446097, guid: ceec11c0e75b1b38ba6c8d3bf05b8e2d, type: 3}
+    clips: []
   - id: Dng_Chest_Big
     prefab: {fileID: 919132149155446097, guid: 0af989d402bf5c7c4a276d74558910de, type: 3}
     clips: []
   - id: Dng_Chest_Small
     prefab: {fileID: 919132149155446097, guid: 5f6f6d7d90399086aa3618f2871a17e8, type: 3}
+    clips: []
+  - id: Dng_Cobweb_Corner
+    prefab: {fileID: 919132149155446097, guid: 0176c005a22381e5c98428b2e20c55cb, type: 3}
     clips: []
   - id: Dng_Corner_Pillar
     prefab: {fileID: 919132149155446097, guid: cbe9f2c30abaeb031881475097b9f1b5, type: 3}
@@ -273,6 +340,12 @@ MonoBehaviour:
   - id: Dng_Ledge
     prefab: {fileID: 919132149155446097, guid: 960c9ca465010ec8dbfba3479ecd07fd, type: 3}
     clips: []
+  - id: Dng_Moss_Patch_A
+    prefab: {fileID: 919132149155446097, guid: 354025f81fef4401d829bb924637dfb3, type: 3}
+    clips: []
+  - id: Dng_Moss_Patch_B
+    prefab: {fileID: 919132149155446097, guid: 4d8929421c95613149c8ec6ea75a8763, type: 3}
+    clips: []
   - id: Dng_Pillar
     prefab: {fileID: 919132149155446097, guid: 6e58ebbd76c505757a2c236fc5fdcffa, type: 3}
     clips: []
@@ -291,17 +364,29 @@ MonoBehaviour:
   - id: Dng_Pot_B
     prefab: {fileID: 919132149155446097, guid: 45eee7f5fab6044748d267af66297edc, type: 3}
     clips: []
+  - id: Dng_Puddle_A
+    prefab: {fileID: 919132149155446097, guid: 95fcc968a1655e72e94ddd5bae4ed764, type: 3}
+    clips: []
   - id: Dng_PushBlock
     prefab: {fileID: 919132149155446097, guid: 6a3bbe6e596cf78f4b198880c8f7fdcf, type: 3}
     clips: []
   - id: Dng_Ramp
     prefab: {fileID: 919132149155446097, guid: e841dd6a7326fe575b5722d9527bc665, type: 3}
     clips: []
+  - id: Dng_Relief_Stag
+    prefab: {fileID: 919132149155446097, guid: b7d0bf6283ad3ab26b4878078746479d, type: 3}
+    clips: []
   - id: Dng_RootColumn_A
     prefab: {fileID: 919132149155446097, guid: 0c9c34564dbc922189cda7953b10ff8a, type: 3}
     clips: []
   - id: Dng_RootColumn_B
     prefab: {fileID: 919132149155446097, guid: 5a0d983db66d2af8b9345b007e827105, type: 3}
+    clips: []
+  - id: Dng_Rubble_A
+    prefab: {fileID: 919132149155446097, guid: 8fa3a1729365d5210b6c7be5a7e3a942, type: 3}
+    clips: []
+  - id: Dng_Rubble_B
+    prefab: {fileID: 919132149155446097, guid: bed01a2d81565ba28b2a1dac6bc3d4f3, type: 3}
     clips: []
   - id: Dng_SpikeTrap
     prefab: {fileID: 919132149155446097, guid: 8b6d68dcde05e045caa6f0efa1536b71, type: 3}
@@ -336,6 +421,42 @@ MonoBehaviour:
   - id: Dng_Wall_Vines
     prefab: {fileID: 919132149155446097, guid: f913b8c03a3ef2a2490f98512ea5aa2a, type: 3}
     clips: []
+  - id: Far_Mountain_A
+    prefab: {fileID: 919132149155446097, guid: 9c0f84d5ba5a26512a423c73d8d6932b, type: 3}
+    clips: []
+  - id: Far_Mountain_B
+    prefab: {fileID: 919132149155446097, guid: bbd0de8a0faa2a8a2bb6c6687fb204ff, type: 3}
+    clips: []
+  - id: Far_Mountain_C
+    prefab: {fileID: 919132149155446097, guid: 171600f3b49b8428b836c976cd3ed799, type: 3}
+    clips: []
+  - id: Far_Ridge_A
+    prefab: {fileID: 919132149155446097, guid: b621a45a8656f026994dd06e748a8109, type: 3}
+    clips: []
+  - id: Boulder_Mossy_A
+    prefab: {fileID: 919132149155446097, guid: 56924356e84290c7a889e24f81c4121a, type: 3}
+    clips: []
+  - id: Cairn_A
+    prefab: {fileID: 919132149155446097, guid: 8562a956133528053ad7ee0da2aa40b7, type: 3}
+    clips: []
+  - id: Cart_Broken
+    prefab: {fileID: 919132149155446097, guid: 4fbe81fcdf2314d839541ee2f9feae07, type: 3}
+    clips: []
+  - id: DeadTree_A
+    prefab: {fileID: 919132149155446097, guid: d3de5a87e0ee7fcfe91ee18d55b7faff, type: 3}
+    clips: []
+  - id: Fence_Rail_4m
+    prefab: {fileID: 919132149155446097, guid: 89da438ae01a0fbefbdbfc4c0a30e304, type: 3}
+    clips: []
+  - id: Fence_Rail_Broken
+    prefab: {fileID: 919132149155446097, guid: 25e3b6d402e1df325ad766a9a4e45fa2, type: 3}
+    clips: []
+  - id: Grove_StoneLantern
+    prefab: {fileID: 919132149155446097, guid: 8ec787e39196fb5fe99ad9c599b3a9cd, type: 3}
+    clips: []
+  - id: Haycock_A
+    prefab: {fileID: 919132149155446097, guid: ed388f12951d10f2eba576e981cfc239, type: 3}
+    clips: []
   - id: Pillar_A
     prefab: {fileID: 919132149155446097, guid: fdeacd722781f46249e7437db40f58f6, type: 3}
     clips: []
@@ -365,6 +486,9 @@ MonoBehaviour:
     clips: []
   - id: Ruin_Wall_C
     prefab: {fileID: 919132149155446097, guid: d63cfdadbaab20f1e830f3a8c619cf0b, type: 3}
+    clips: []
+  - id: Shrine_Roadside
+    prefab: {fileID: 919132149155446097, guid: 0db7f267557e58751b5f393f7eb1ba70, type: 3}
     clips: []
   - id: Signpost_Field
     prefab: {fileID: 919132149155446097, guid: 5b8ec149f7fc1ce9a9a869ce59115b8b, type: 3}
@@ -582,11 +706,20 @@ MonoBehaviour:
   - id: Barrel_Small
     prefab: {fileID: 919132149155446097, guid: 199f4190cc19fdffaab123a0589159a1, type: 3}
     clips: []
+  - id: Beehive_Skep
+    prefab: {fileID: 919132149155446097, guid: 931175a0960e09277bda2ce1be9f9e14, type: 3}
+    clips: []
   - id: Bench
     prefab: {fileID: 919132149155446097, guid: 733b3e4b69501b7b187b4cd2d8adf2f9, type: 3}
     clips: []
+  - id: Birdhouse_Post
+    prefab: {fileID: 919132149155446097, guid: 636f583f783d3e609bb654d0b5ded630, type: 3}
+    clips: []
   - id: Bunting_6m
     prefab: {fileID: 919132149155446097, guid: 458bcf638a69e590db05e2107a91430e, type: 3}
+    clips: []
+  - id: Cart_Hay
+    prefab: {fileID: 919132149155446097, guid: 64f958fdad012e7ccb3bcd1e96d97bd8, type: 3}
     clips: []
   - id: Crate
     prefab: {fileID: 919132149155446097, guid: de329d338e81fcec4b2171db01ddeadf, type: 3}
@@ -605,6 +738,9 @@ MonoBehaviour:
     clips: []
   - id: Fence_Picket_2m
     prefab: {fileID: 919132149155446097, guid: 516abed98a8144beb96dab6567dad4be, type: 3}
+    clips: []
+  - id: Flowerbox
+    prefab: {fileID: 919132149155446097, guid: 63c5b3e7be7f889a5b4f9cda0b864ac9, type: 3}
     clips: []
   - id: Footbridge
     prefab: {fileID: 919132149155446097, guid: 405665b2e99bc10e887a09061309036e, type: 3}
@@ -674,6 +810,9 @@ MonoBehaviour:
     clips: []
   - id: VillageGate
     prefab: {fileID: 919132149155446097, guid: 7679de61693d5c0e5bc01bc783447de1, type: 3}
+    clips: []
+  - id: Washtub
+    prefab: {fileID: 919132149155446097, guid: efd4ad831a2d306d888fd843147f3db8, type: 3}
     clips: []
   - id: WaterWheel
     prefab: {fileID: 919132149155446097, guid: a2ebbf460488c6aac9bea4e59a2981af, type: 3}
@@ -764,6 +903,18 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: c50fa5a03b554be689e30a3061306a7c, type: 3}
   - id: bars_open
     clip: {fileID: 8300000, guid: ea3d3aa14840676dca2b624ddc5af632, type: 3}
+  - id: bird_chirp_1
+    clip: {fileID: 8300000, guid: 203cf52b9fd987803952cf8f3ce984f0, type: 3}
+  - id: bird_chirp_2
+    clip: {fileID: 8300000, guid: bfb03434f31c81f82bbb7d69da1922dd, type: 3}
+  - id: bird_chirp_3
+    clip: {fileID: 8300000, guid: 12545668bed7d3fc5914814e2cb0e7d2, type: 3}
+  - id: bird_chirp_4
+    clip: {fileID: 8300000, guid: 10f0e918cf8e865ada50e538f1e23ae5, type: 3}
+  - id: bird_flap_1
+    clip: {fileID: 8300000, guid: dc4c43f2fd6e9fdc0a1e9feb6b3fd69f, type: 3}
+  - id: bird_flap_2
+    clip: {fileID: 8300000, guid: af256f0752d8b3273a69eb301a528d59, type: 3}
   - id: block_push_loop
     clip: {fileID: 8300000, guid: dac355727ee416145b52130a3fdbe2ef, type: 3}
   - id: boss_die
@@ -812,6 +963,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: fef17edeaa3e533238a812270ffb6b26, type: 3}
   - id: fen_watch_out
     clip: {fileID: 8300000, guid: e2ccb77b8d14fdb32b1a4d547cfda429, type: 3}
+  - id: fish_plop_1
+    clip: {fileID: 8300000, guid: 264db775d092789f097bf7e03de6eda5, type: 3}
+  - id: fish_plop_2
+    clip: {fileID: 8300000, guid: e297f83d31de083148b10b0e7f951b94, type: 3}
   - id: glimmer_pickup_1
     clip: {fileID: 8300000, guid: c1b693bf224292a34abc01ad683806e1, type: 3}
   - id: glimmer_pickup_2
@@ -890,6 +1045,10 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: ea79c7b47992aaa68b45aa33ec1082d8, type: 3}
   - id: spin_attack
     clip: {fileID: 8300000, guid: 22636422c654b9913bdd5f872d58e15b, type: 3}
+  - id: squirrel_chitter_1
+    clip: {fileID: 8300000, guid: 6ef1f51ebae93a5f0a5dda5934850165, type: 3}
+  - id: squirrel_chitter_2
+    clip: {fileID: 8300000, guid: 84dd9af40d44616a7a78fed599e19e98, type: 3}
   - id: step_grass_1
     clip: {fileID: 8300000, guid: 5724af6a3e3c98564a49143bbc7a032f, type: 3}
   - id: step_grass_2
@@ -1101,6 +1260,18 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: 3e2ce99b5c41ce46181a982bac1d4bf7, type: 3}
   - id: UI_Heart_Half
     sprite: {fileID: 21300000, guid: 50d827032fdfc343d93d24bcef171a21, type: 3}
+  - id: UI_AreaBanner
+    sprite: {fileID: 21300000, guid: 757c0f7a0de1b323bb4041fdbc9444da, type: 3}
+  - id: UI_Hud_ButtonBack
+    sprite: {fileID: 21300000, guid: 04d393c116a695959a02cca345e65e86, type: 3}
+  - id: UI_Hud_ButtonRing
+    sprite: {fileID: 21300000, guid: 53d83edba82fb7f24a659e473a10d373, type: 3}
+  - id: UI_Cursor_Leaf
+    sprite: {fileID: 21300000, guid: 458a6169eb7f9066da1db685a13f4878, type: 3}
+  - id: UI_Icon_Compass_Small
+    sprite: {fileID: 21300000, guid: 6bfb3f4a1981e6d88a65e8b8068723b2, type: 3}
+  - id: UI_Icon_Fen
+    sprite: {fileID: 21300000, guid: fbc75021ef4425feaa0749610ebfddea, type: 3}
   - id: UI_Icon_Glimmer
     sprite: {fileID: 21300000, guid: cd0ce19ed743db77e8b479b3cd19de3d, type: 3}
   - id: UI_Icon_Key
@@ -1129,23 +1300,61 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: e3c1d2e22f11f4f8eb15cc346b69a727, type: 3}
   - id: UI_Item_Sword
     sprite: {fileID: 21300000, guid: b28b0f436cff7c3c1a101a2e5a4f8c44, type: 3}
+  - id: UI_Key_Generic
+    sprite: {fileID: 21300000, guid: 85e580daa5381452aadde5915b2dbcb7, type: 3}
+  - id: UI_Key_Wide
+    sprite: {fileID: 21300000, guid: a09bed49893acadba8c86f25b52ad877, type: 3}
   - id: UI_Logo_Elderglen
     sprite: {fileID: 21300000, guid: 874603454d4b0f333b05d8bb67e00854, type: 3}
+  - id: UI_Logo_Small
+    sprite: {fileID: 21300000, guid: 9435af61d62829ec9a7d4e8249731623, type: 3}
+  - id: UI_Minimap_Frame
+    sprite: {fileID: 21300000, guid: f8a22e541755f5816b09895fd8252411, type: 3}
+  - id: UI_Minimap_Hero
+    sprite: {fileID: 21300000, guid: 874b0a5406596b7a08eb89694204d459, type: 3}
+  - id: UI_Minimap_Mask
+    sprite: {fileID: 21300000, guid: 1852e05d5d7b006cbab793598054a8a6, type: 3}
+  - id: UI_Minimap_Pin
+    sprite: {fileID: 21300000, guid: 5f74c0ecefff17d089b39c35ce6935b6, type: 3}
+  - id: UI_Divider
+    sprite: {fileID: 21300000, guid: c974cc7c49ed0c54f883fcf5ca12cd8a, type: 3}
   - id: UI_Panel_Dialogue
     sprite: {fileID: 21300000, guid: d493353f6fafe28e6bb0a7b358ff0b15, type: 3}
+  - id: UI_Panel_Menu
+    sprite: {fileID: 21300000, guid: 6967445e10d0d21d59038b0f6dfd2508, type: 3}
   - id: UI_Panel_Parchment
     sprite: {fileID: 21300000, guid: fad334b3b798524a2b109ef4d5393799, type: 3}
   - id: UI_Panel_Small
     sprite: {fileID: 21300000, guid: 99b6ffbbcc349133c8238f43576a4113, type: 3}
+  - id: UI_Panel_Toast
+    sprite: {fileID: 21300000, guid: c89f4664441b89ffabc039ec116d928d, type: 3}
+  - id: UI_Tab_Underline
+    sprite: {fileID: 21300000, guid: c83698d07d82efe478c65d860f1fd412, type: 3}
+  - id: UI_Touch_Button
+    sprite: {fileID: 21300000, guid: 7705371cce9b7c3db9c03a5bc8ee7e8f, type: 3}
+  - id: UI_Touch_Lock
+    sprite: {fileID: 21300000, guid: f09ec43a35c2aad49a630c0e3b734972, type: 3}
+  - id: UI_Touch_Pause
+    sprite: {fileID: 21300000, guid: fd6a453e256c08ff5b2d41e1ba75bb89, type: 3}
+  - id: UI_Touch_Shield
+    sprite: {fileID: 21300000, guid: d387f9edae784d72f9e7bef96446fadd, type: 3}
+  - id: UI_Touch_StickBase
+    sprite: {fileID: 21300000, guid: e51b4d8f9729cbb7790036fb96ec8491, type: 3}
+  - id: UI_Touch_StickKnob
+    sprite: {fileID: 21300000, guid: f52db4445ffabfbd5ab6b3c7dc9df532, type: 3}
   materials:
   - id: Bark
     material: {fileID: 2100000, guid: ffc665c40021400eeaf95aa4cc5a8548, type: 2}
+  - id: BirdBody
+    material: {fileID: 2100000, guid: f4ebba1fa76dafe889c94561eda12d2c, type: 2}
   - id: BlockRune
     material: {fileID: 2100000, guid: 590b1c50e5d38b22c826d6f7c4d8704b, type: 2}
   - id: Brass
     material: {fileID: 2100000, guid: 689deca05c4a776dfb65396b1de0fd8b, type: 2}
   - id: BushLeaves
     material: {fileID: 2100000, guid: 5b3445ca196a688ee920cc9d27650420, type: 2}
+  - id: ButterflyWing
+    material: {fileID: 2100000, guid: 15b62f8f7edf77bdcb7db878998ee2d1, type: 2}
   - id: ChestBlue
     material: {fileID: 2100000, guid: 8fdfe5ccea2c88606b1887293c9bd95f, type: 2}
   - id: Clay
@@ -1156,6 +1365,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 461825602460234b0a91ad6963de55bd, type: 2}
   - id: DoorBoss
     material: {fileID: 2100000, guid: 2aa273d60b394986f871c87ea263ce68, type: 2}
+  - id: DragonflyWing
+    material: {fileID: 2100000, guid: 5316d765688a4d00eae5c6478b1f3341, type: 2}
   - id: DungeonCeiling
     material: {fileID: 2100000, guid: 9c218fcc096068100b3dac106b1859e4, type: 2}
   - id: DungeonFloor
@@ -1170,16 +1381,22 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 0e760191567a687e6b11cbf86583ac03, type: 2}
   - id: EyeGlow
     material: {fileID: 2100000, guid: 7169a8451547115fb8405addeedf3e38, type: 2}
+  - id: FarMountain
+    material: {fileID: 2100000, guid: b876b096e3608871a8df60a2302a3c8a, type: 2}
   - id: FenCore
     material: {fileID: 2100000, guid: 7a15376c1bd95bf4f9d8d30a65308bf6, type: 2}
   - id: FenWing
     material: {fileID: 2100000, guid: d223a1c0ad00685e5ad03def041fc2f6, type: 2}
+  - id: FishBody
+    material: {fileID: 2100000, guid: 5f911da6b3c53bdcd81725a55901aad8, type: 2}
   - id: FogPass
     material: {fileID: 2100000, guid: cf0b94ed8bb7f293d968545a3bd8c8ab, type: 2}
   - id: FxAdditive
     material: {fileID: 2100000, guid: 68de4315eedc428c3a004f962375ce69, type: 2}
   - id: FxAlpha
     material: {fileID: 2100000, guid: be3355a18f62dc87eb582be9cb209333, type: 2}
+  - id: FxLeaf
+    material: {fileID: 2100000, guid: eb6f96cd56d5bcdb0b6cbf22c52a565d, type: 2}
   - id: FxShaft
     material: {fileID: 2100000, guid: 06e5816d75cc27707958ef5320d76f0d, type: 2}
   - id: GemBlue
@@ -1208,10 +1425,14 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 96d211db664f56b539edd6bd097b4f01, type: 2}
   - id: Linen
     material: {fileID: 2100000, guid: d3c173dd4d22528228a39f7058305afb, type: 2}
+  - id: M_BannerTorn
+    material: {fileID: 2100000, guid: c19d6dd1ec5f8238a99e5d9584869489, type: 2}
   - id: M_BarkAncient
     material: {fileID: 2100000, guid: 8dc4e85fa6d4a400f8ad37ecdae626d2, type: 2}
   - id: M_BarkBirch
     material: {fileID: 2100000, guid: ad998f0412b670600af48b882f348da4, type: 2}
+  - id: M_BarkDead
+    material: {fileID: 2100000, guid: 6d3ba6b44e4dbf1bf9baf0475154906f, type: 2}
   - id: M_Barkknight
     material: {fileID: 2100000, guid: bb0c7db06c5d35b22ab66bf9bebd932d, type: 2}
   - id: M_Barkknight_Glow
@@ -1222,10 +1443,18 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 07e9e7ed639014549b47e85b5c414fd0, type: 2}
   - id: M_BarkShield
     material: {fileID: 2100000, guid: 92d6a604538e139f4a6064d6b83c44f6, type: 2}
+  - id: M_Bird_Jay
+    material: {fileID: 2100000, guid: 91a128720a2cf01a9a894cee4b5fac3f, type: 2}
+  - id: M_Bird_Sparrow
+    material: {fileID: 2100000, guid: 1c0199559d27ff6f0a2ceed0889fe62f, type: 2}
   - id: M_Bram
     material: {fileID: 2100000, guid: b8e13342d232e8121a39b78965705ccc, type: 2}
   - id: M_BramAxe
     material: {fileID: 2100000, guid: 2026ab0c4214aecff8f3e1a8f9b72b25, type: 2}
+  - id: M_Butterfly_A
+    material: {fileID: 2100000, guid: e6fc219b5671ec71299d3db67b6730d2, type: 2}
+  - id: M_Butterfly_B
+    material: {fileID: 2100000, guid: 4bea34be77e6227bb803490d9350555e, type: 2}
   - id: M_Clay
     material: {fileID: 2100000, guid: 0963f4b0603e29a43aeead3b29696c3d, type: 2}
   - id: M_ClayDark
@@ -1244,6 +1473,10 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 2db954ce4882ef874a55a5e815f43170, type: 2}
   - id: M_Cobweb
     material: {fileID: 2100000, guid: 6a42562c7b636da24919b55c8c3a7536, type: 2}
+  - id: M_Deer_Doe
+    material: {fileID: 2100000, guid: 1b10c7bd59fbcfe0793df95924fb7a60, type: 2}
+  - id: M_Dragonfly_A
+    material: {fileID: 2100000, guid: 93ac37984ba016bc286109d29c9722d4, type: 2}
   - id: M_Duskwing
     material: {fileID: 2100000, guid: 277db2f00f1321378bb01bcda859d1e0, type: 2}
   - id: M_Duskwing_Glow
@@ -1254,10 +1487,18 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: e282a5d08d7093b299b409fb33893896, type: 2}
   - id: M_EyeAmber
     material: {fileID: 2100000, guid: 0dee764f0de9bdf7e92f2f45fe4672d0, type: 2}
+  - id: M_FarMountain
+    material: {fileID: 2100000, guid: d99992b159f92f8d380e712c32652ebf, type: 2}
+  - id: M_FenBody
+    material: {fileID: 2100000, guid: 86868cd2c7107662cb5ac927ce290228, type: 2}
+  - id: M_FenBody_Glow
+    material: {fileID: 2100000, guid: 9454f7694508c114fa225d6d2ebcc64f, type: 2}
   - id: M_FenWings
     material: {fileID: 2100000, guid: 9b42e7f1bce19ac62a4ef9926cf66474, type: 2}
   - id: M_Fern
     material: {fileID: 2100000, guid: a54dc1472080c1194ac4563ad08987e3, type: 2}
+  - id: M_Fish_Trout
+    material: {fileID: 2100000, guid: 9979bc8cfe5c47fb49c48c3fb5349122, type: 2}
   - id: M_Flame
     material: {fileID: 2100000, guid: 8e6ce48c263d86870ba610312b0d8d90, type: 2}
   - id: M_Flowers
@@ -1280,10 +1521,30 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: cf45e689d8bac89c693276ecedd4e3a4, type: 2}
   - id: M_HangingRoots
     material: {fileID: 2100000, guid: 0467cfa3caa96cd3794155aff2afbfd6, type: 2}
+  - id: M_Hay
+    material: {fileID: 2100000, guid: 49d475f0c8287fbdca04357081a5135b, type: 2}
   - id: M_HeartGold
     material: {fileID: 2100000, guid: 1488fb3781903dc73813dc7e0e9abcac, type: 2}
   - id: M_HeartRed
     material: {fileID: 2100000, guid: 07e3001f817cd3e94b46c2e0c1abdb14, type: 2}
+  - id: M_Impostor_Tree_Birch_A
+    material: {fileID: 2100000, guid: 90ea336849e786f62abb9f801ad88a6e, type: 2}
+  - id: M_Impostor_Tree_Field_A
+    material: {fileID: 2100000, guid: 1bfa809d1adea6edabded4dddd8bce0c, type: 2}
+  - id: M_Impostor_Tree_Giant_A
+    material: {fileID: 2100000, guid: 7a411f7997dc89482878a1c2e52723b0, type: 2}
+  - id: M_Impostor_Tree_Giant_B
+    material: {fileID: 2100000, guid: 71579c568235008b19753524662889d7, type: 2}
+  - id: M_Impostor_Tree_Oak_A
+    material: {fileID: 2100000, guid: b632d68da95ca1c4b954f740b0a2699e, type: 2}
+  - id: M_Impostor_Tree_Oak_B
+    material: {fileID: 2100000, guid: 084034a4fee560eb49de0e9ae91e86f5, type: 2}
+  - id: M_Impostor_Tree_Oak_C
+    material: {fileID: 2100000, guid: 1fb62cefadff5b1cda7bb950eedc7b4d, type: 2}
+  - id: M_Impostor_Tree_Pine_A
+    material: {fileID: 2100000, guid: 5f4a4d7892e4aacf2bae2dd69ad7dcd3, type: 2}
+  - id: M_Impostor_Tree_Pine_B
+    material: {fileID: 2100000, guid: 4a20dc8e57dc3d8b0bb111834295143b, type: 2}
   - id: M_Iron
     material: {fileID: 2100000, guid: d0c10d94586b9544d992ddc0d1175a16, type: 2}
   - id: M_Kit
@@ -1304,6 +1565,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: 594934ddf8e90ddcea09d98f90797fe5, type: 2}
   - id: M_Moss
     material: {fileID: 2100000, guid: 11c9143d358738d53b6073c0834ccef6, type: 2}
+  - id: M_MossPatch
+    material: {fileID: 2100000, guid: c66814997e7beaf1cb338a170d706cc2, type: 2}
   - id: M_Mushroom
     material: {fileID: 2100000, guid: b047273603ddda5c597be71705f46326, type: 2}
   - id: M_MushroomBrown
@@ -1326,6 +1589,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: abf57a906cb0e615c9baff2a466bf86d, type: 2}
   - id: M_PracticeSword
     material: {fileID: 2100000, guid: 9794c8171b56aba2ea99d4522e07982a, type: 2}
+  - id: M_Puddle
+    material: {fileID: 2100000, guid: 76d5a14b91086620dad28d7adfc10461, type: 2}
   - id: M_ReedPipe
     material: {fileID: 2100000, guid: 55a23c68011604e9b8114202abfd2a33, type: 2}
   - id: M_Reeds
@@ -1348,6 +1613,8 @@ MonoBehaviour:
     material: {fileID: 2100000, guid: a5021152e0494f32288c39cac41b57b8, type: 2}
   - id: M_SpiritGlow
     material: {fileID: 2100000, guid: 2473ef492bb50417e82788d091606938, type: 2}
+  - id: M_Squirrel_A
+    material: {fileID: 2100000, guid: a95a0d4e1926cc560895f657d0e1772a, type: 2}
   - id: M_Stone
     material: {fileID: 2100000, guid: 51bfbb4a5c25726439ee81a190c9f334, type: 2}
   - id: M_StoneBlocks

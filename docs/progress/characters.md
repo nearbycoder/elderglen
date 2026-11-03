@@ -4,7 +4,7 @@ Owner: characters (character art and animation). Generators live in `ArtSource/c
 (see `ArtSource/characters/README.md` for how to regenerate everything; `sh ArtSource/characters/build_all.sh`
 rebuilds all of it).
 
-## Status: every asset in DESIGN 1 and 3.3 is exported and verified (full pass, polish pass, and a clipping/polish pass on 2026-11-03)
+## Status: every asset in DESIGN 1 and 3.3 is exported and verified (full pass, polish pass, a clipping/polish pass and a wildlife pass on 2026-11-03)
 
 | Asset | File (`Assets/Game/Art/Characters/`) | Tris | Materials | Actions |
 |---|---|---|---|---|
@@ -33,10 +33,153 @@ about their local Y axis).
 Textures (`Assets/Game/Art/Textures/characters/`): `T_<Id>_albedo.png`, `T_<Id>_normal.png`
 (tangent space, OpenGL/Y+ like Unity), `T_<Id>_mask.png` (R metallic, G AO, A smoothness). Sizes:
 humanoids, Barkknight and Gorrath 2048; other enemies 1024 or 512; props 512 or 1024 (props have no
-normal map). Manifest: `ArtSource/materials/characters.json` (31 materials). Regenerate it with
+normal map). Manifest: `ArtSource/materials/characters.json` (41 materials). Regenerate it with
 `python3 ArtSource/characters/write_manifest.py`.
 
-## 2026-11-03 clipping and polish pass: what changed (read this first)
+### Wildlife (added 2026-11-03, see the wildlife section below)
+
+| Asset | File | Tris | Atlas | Root | Materials | Clips (loops marked) |
+|---|---|---|---|---|---|---|
+| Bird_Sparrow | `Bird_Sparrow.fbx` | 1250 | 512 | feet | `M_Bird_Sparrow` | idle (L), hop, peck, fly (L), glide (L) |
+| Bird_Jay | `Bird_Jay.fbx` | 1449 | 512 | feet | `M_Bird_Jay` | idle (L), hop, peck, fly (L), glide (L) |
+| Butterfly_A | `Butterfly_A.fbx` | 168 | 256 + alpha | body centre | `M_Butterfly_A` (cutout) | fly (L), rest (L) |
+| Butterfly_B | `Butterfly_B.fbx` | 168 | 256 + alpha | body centre | `M_Butterfly_B` (cutout) | fly (L), rest (L) |
+| Dragonfly_A | `Dragonfly_A.fbx` | 312 | 256 + alpha | body centre | `M_Dragonfly_A` (cutout) | fly (L) |
+| Fish_Trout | `Fish_Trout.fbx` | 969 | 512 | body centre | `M_Fish_Trout` | swim (L), dart |
+| Squirrel_A | `Squirrel_A.fbx` | 2350 | 1024 | feet | `M_Squirrel_A` | idle (L), sit_eat (L), run (L), climb (L) |
+| Deer_Doe | `Deer_Doe.fbx` | 5799 | 1024 | feet | `M_Deer_Doe` | idle (L), graze (L), walk (L), run (L), alert (L) |
+
+Props added: `Props/FenBody.fbx` (1400 tris, 512 atlas, `M_FenBody` + `M_FenBody_Glow`).
+
+## 2026-11-03 wildlife pass: what changed (read this first)
+
+Everything in this pass was built with the same pipeline (SDF -> bake -> rig -> clips -> FBX) and
+re-imported by `verify_all.sh`. All clip names are plain (strip the `Armature|` prefix as before),
+30 fps, in place, first frame == last frame for loops. Facing −Y in Blender (Unity +Z).
+
+### Wildlife rigs
+
+Common conventions: one `Armature`, one skinned mesh named like the Id, a white `Col` attribute,
+`UVMap`, max 4 influences, envelope skinning. Every clip keeps the `root` bone still.
+
+- **Bird_Sparrow** (0.14 m, 1250 tris, 512 atlas, `M_Bird_Sparrow`) and **Bird_Jay** (0.2 m, 1449
+  tris, 512, `M_Bird_Jay`, with a crest): shared generator `bird.py`.
+  - Root at the **feet** (perched/hopping clips stand on z=0). Bones: `root, body` (pivot at the hips,
+    so pitching the body keeps the feet planted), `neck, head, tail, wing_1.L/R` (shoulder -> wrist),
+    `wing_2.L/R` (wrist -> tip), `leg.L/R, foot.L/R`.
+  - Clips: `idle` 100 f loop (perched, wings folded, head turns, tail flick, wing shuffle), `hop` 16 f
+    one-shot (crouch, spring ~3 cm, land; move the root ~5 cm forward over the clip), `peck` 26 f
+    one-shot (two pecks at the ground, swallow), `fly` loop (10 f sparrow = 3 Hz, 12 f jay = 2.5 Hz;
+    wings spread and flapping, legs tucked, the body hangs ~2 cm above the root, so place the root
+    ~5 cm below where you want the bird's belly), `glide` 40 f loop (wings flat, gentle rock).
+  - The wings are separate cambered slabs; perched they fold along the flanks (a rigid fold, so they
+    stand a few mm off the body at the rear).
+- **Butterfly_A** (orange/black) and **Butterfly_B** (pale blue, orange eye-spots): wingspan 0.08 m,
+  168 tris, 256 atlas **with alpha** (`cutout`, double-sided, clip 0.4). Shared `butterfly.py`.
+  - Root at the body centre (thorax). Bones: `root, body, abdomen, wing.L, wing.R`. The wing hinge is
+    the bone's local X along the body: +X lifts the wing (85° = closed over the back, ~0 = flat).
+  - Clips: `fly` loop (8 f A = 3.75 Hz, 10 f B = 3 Hz; −22°..78° flap with a body bob), `rest` 90 f
+    loop (wings slowly open and close with a pause, abdomen twitch).
+  - Both wings use the same atlas rectangle (mirrored UVs), so `uv_stats.py` reports ~140 % coverage
+    and 95 % "overlap" for the insects: that overlap is intentional.
+- **Dragonfly_A**: 0.1 m, 312 tris, 256 atlas with alpha (cutout, double-sided), iridescent teal ->
+  blue -> violet body (tint), glassy veined wings with a dark pterostigma. Root at the body centre.
+  Bones: `root, body, abdomen, wing_f.L/R, wing_b.L/R` (+X lifts). Clip: `fly` 6 f loop (5 Hz
+  flutter, fore and hind pairs out of phase). The wings are painted opaque (lace cells would vanish
+  at a distance under alpha clipping), so they rely on the high smoothness for the glassy look.
+- **Fish_Trout**: 0.35 m, 969 tris, 512 atlas, `M_Fish_Trout` (smoothness 0.55). Root at the **body
+  centre** (the game sets depth and heading). Bones: `root, body` (centre -> head), `head, tail_1`
+  (centre -> peduncle), `tail_2` (caudal fin), `fin.L/R` (pectorals). Clips: `swim` 36 f loop (lateral
+  wave, pectoral paddling), `dart` 20 f one-shot (C-start, snap, decaying beats; move the fish fast
+  during it). Olive dappled back with black and red spots, rosy lateral band, cream belly.
+- **Squirrel_A**: 0.3 m red squirrel, 2350 tris (body 1900 + tail 450), 1024 atlas, `M_Squirrel_A`.
+  Root at the feet (ground centre under the body). Bones: `root, hips, spine, chest, neck, head,
+  ear.L/R, tail_1..3, thigh/shin/foot.L/R, upper_arm/forearm/hand.L/R`. Clips: `idle` 100 f loop (head
+  turns, ear twitch, tail flick), `sit_eat` 60 f loop (sits up on the haunches, paws at the mouth,
+  nibbling; the tail curls up behind the back), `run` 12 f loop (bounding gallop, stride 11 cm per
+  0.4 s loop), `climb` 18 f loop (the same bound, body pressed
+  low and legs splayed; the root's ground plane is the trunk surface and "forward" is up the trunk:
+  rotate the whole character so its +Z (Unity) points up the trunk and its −Y (Unity) into the bark).
+- **Deer_Doe** (stretch goal, delivered): 1.2 m at the shoulder, 5799 tris, 1024 atlas, `M_Deer_Doe`.
+  Root at the feet. Bones: `root, hips, spine, chest, neck_1, neck_2, head, ear.L/R, tail,
+  thigh/shin/foot/toe.L/R` (hind: hip, stifle, hock, fetlock, hoof), `upper_arm/forearm/hand/fingers.L/R`
+  (front: shoulder, elbow, carpus, fetlock, hoof). Clips: `idle` 150 f loop, `graze` 150 f loop (head to
+  the ground, nibbling, the left fore steps forward and back), `walk` 48 f loop (four-beat, stride
+  0.55 m), `run` 18 f loop (bounding gallop, stride 1.25 m), `alert` 80 f loop (frozen, head high, ears
+  forward, a hoof lifted and set down). Legs are two-bone IK chains; the cannons stay vertical.
+
+### Fen
+
+- **`Props/FenBody.fbx`** (new): a 0.08 m fuzzy cream moth body with plumed antennae, big dark eyes
+  and a segmented **glowing abdomen** (`M_FenBody` + `M_FenBody_Glow`, emission `#fff0c0` × 4).
+  Pivot at the body centre (the thorax), head towards Unity +Z. Spawn it under Fen's `Body` transform
+  with an identity local transform, next to `FenWings`: the wing cards hinge at x = 0 and the thorax
+  (radius 11 mm) covers their roots. 1400 tris, 512 atlas.
+- **`FenWings`** repainted (same geometry and alpha outline): cream-to-pale gradient from the body,
+  fainter veins, soft eye-spots (a warm core, a dusky ring and a pale halo; two on each forewing, one
+  on each hindwing) and a dotted darker fringe.
+
+### Wren idle life
+
+Two new hero clips, both **90 frames (3 s), not loops, and both start and end on the exact
+frame-0 pose of `idle`** (same base pose, same planted feet, a breathing layer whose period divides
+the length), so they can be blended in from and out to the idle loop at any time:
+
+- `idle_look`: glances left (holds), back, shifts weight onto the left leg, glances right (holds),
+  returns.
+- `idle_stretch`: fists up to the shoulders, a V-shaped overhead stretch with a small back arch,
+  hands open, then the right hand ruffles the hair behind the right ear (IK), a shoulder shrug,
+  arms down.
+
+All 44 existing clips are untouched (same generator code). Contact audit: `idle_look` 0.35k (same
+contacts as `idle`), `idle_stretch` 0.71k, the only new contact being the right thumb in the hair
+while scratching (≤ 39 mm, intended).
+
+### Enemies
+
+- **Twigling / Thornling atlases**: hand-placed seams replace smart projection
+  (`char_bake.seam_unwrap`, polylines from the generators: every limb bundle, rib, strand, leg and
+  body axis). Coverage 25 % -> **40.1 %** (Twigling, overlap 0.51 %) and 21 % -> **41.1 %**
+  (Thornling, overlap 0.06 %). The visible result is sharper bark detail at the same atlas size.
+- Twigling tint: lighter/darker twigs and warm/cool patches per strand, mossy green at the joints,
+  a warm gradient on the gourd with a green blush by the stem.
+- Thornling tint: greener young shoots towards the leg tips, a purple-red glaze over the abdomen.
+- Gorrath: a thorn-red accent on the knees, the leg tips and the abdomen's bramble vines (subtle,
+  ~0.6 strength) so she reads in the dark arena; the rest of her bramble variation matches the
+  Thornling.
+
+### Pipeline additions (for the next person)
+
+- `char_bake`: `spots` pattern (two sets of soft dapples), `hair` with a direction vector (`pvec`)
+  and patch variation, `stripes` with a direction, fixed-UV faces + `free_rect` packing, a `post`
+  hook on `bake_character`, `seam_unwrap`. Islands are now always packed into UDIM tile 1001
+  (`ACTIVE_UDIM`); the closest-tile default could put off-centre parts into tile 1002.
+- `creature_build`: module extras listed in `ArtSource/characters/README.md`.
+- `props.py`: `GLOW_REGIONS` makes any prop region an emissive second material.
+- `verify_all.sh` checks the wildlife clips; `build_all.sh` builds them.
+
+### Integrator notes for the wildlife
+
+1. `ArtImport.LoopNames` does not yet contain `glide`, `rest`, `sit_eat`, `climb`, `graze`, `alert`;
+   add them (or set `loopTime` on those clips). `idle`, `fly`, `swim`, `run`, `walk` are already looped.
+   `hop`, `peck`, `dart` are one-shots.
+2. The insects are alpha-clipped **cutout** materials (double-sided). Butterflies and the dragonfly
+   are best lit without shadows casting on themselves.
+3. The wildlife materials use the `character` shader entry (soft wrap lighting and rim); `FenBody`
+   too. Enemies keep their `lit` entries (the material builder upgrades them to `character`).
+
+### Known issues / imperfect bits
+
+- The birds' folded wings are rigid slabs: at the rear they stand a few mm off the body in `idle`.
+- Butterfly/dragonfly bodies are ~120-230 tris baked into a 70-px strip: fine at distance, blobby
+  close up. Dragonfly wings are opaque cards (no lace transparency).
+- Twigling overlap rose from 0.25 % to 0.51 % of texels (junction islands of the twisted strands).
+- Squirrel and deer clips were checked on contact sheets but not with the interpenetration audit;
+  the deer's ear insides are pale on both faces at some angles; the squirrel's run is a two-beat
+  bound with no spine twist.
+- No wildlife lineup render; each has `<Id>_turn.png` and `<Id>_anim.png` in `_renders/characters/`.
+
+## 2026-11-03 clipping and polish pass: what changed (read this first after the wildlife section)
 
 ### Sword on the back: new `socket_sheath`, new Sheath pivot, `socket_back` moved
 

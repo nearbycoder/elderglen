@@ -44,7 +44,15 @@ MATS = {
     "pod": dict(base="#c8f088", emit="#b8ff70", emit_strength=3.0, rough=0.4),
     "bead": dict(base="#3a6a8a", rough=0.3),
     "mouth_dark": dict(base="#1a100a", rough=0.9),
+    "moth_fur": dict(base="#e8dcc4", pattern="hair", dark="#b8a888", light="#fff6e4", pscale=3, pvec=(40, 3, 40), var="#d8c4a0", var_amt=0.3, noise=400, rough=0.95),
+    "collar": dict(base="#c8a060", pattern="hair", dark="#a07a40", light="#f0d090", pscale=3, pvec=(3, 40, 40), rough=0.9),
+    "glow": dict(base="#fff2cc", emit="#fff0c0", emit_strength=4.0, rough=0.35),
+    "moth_eye": dict(base="#2a1e2a", rough=0.08),
+    "antenna": dict(base="#c8b090", var="#9a8060", var_amt=0.4, noise=800, rough=0.8),
+    "moth_leg": dict(base="#8a7050", rough=0.7),
 }
+# emissive regions that become a second material M_<Prop>_Glow: prop -> (region, emission colour, strength)
+GLOW_REGIONS = {"YsoldeStaff": ("pod", "#b8ff70", 3.0), "FenBody": ("glow", "#fff0c0", 4.0)}
 
 
 def blade_field(z0, z1, wfn, tfn, edge_round=0.0006):
@@ -277,6 +285,35 @@ def bram_axe(mats):
     return [o], {}
 
 
+def fen_body(mats):
+    """Fen's body: a 0.08 m fuzzy moth with plumed antennae and a glowing abdomen. Pivot at the body
+    centre (the thorax), head towards -Y, so it sits exactly where the FenWings cards hinge."""
+    nz = S.noise(17, 6, 500.0)
+    thorax = S.ellipsoid(V3(0, -0.003, 0.0), (0.011, 0.0145, 0.0105))
+    collar = S.torus(V3(0, -0.013, 0.001), 0.0085, 0.0035, axis=(0, 1, 0.15))
+    head = S.sphere(V3(0, -0.0225, 0.002), 0.0072)
+    eyes = [S.sphere(V3(sx * 0.0048, -0.0255, 0.003), 0.0031) for sx in (-1, 1)]
+    abdomen = S.chain([V3(0, 0.009, -0.001), V3(0, 0.024, -0.003), V3(0, 0.038, -0.0055), V3(0, 0.046, -0.0075)], [0.0082, 0.0078, 0.0055, 0.0022], k=0.002)
+    abdomen = S.displace(abdomen, lambda p: 0.0004 * np.sin(p[:, 1] * 900.0))
+    plumes = []
+    for sx in (-1, 1):
+        pts = [V3(sx * 0.002, -0.027, 0.006), V3(sx * 0.007, -0.034, 0.011), V3(sx * 0.013, -0.04, 0.0135), V3(sx * 0.018, -0.044, 0.014)]
+        stem = S.chain(pts, [0.0009, 0.0008, 0.0007, 0.0004])
+        plume = S.flat_capsule(pts[0], pts[3], 0.0016, 0.0028, 0.22, up=(0.25 * sx, 0.3, 1))
+        plume = S.displace(plume, lambda p: -0.0006 * (0.5 + 0.5 * np.sin((p[:, 1] - 0.3 * p[:, 0]) * 2400.0)))
+        plumes.append(S.union(stem, plume, k=0.001))
+    legs = [S.chain([V3(sx * 0.004, -0.012 + 0.006 * i, -0.006), V3(sx * 0.009, -0.014 + 0.007 * i, -0.011), V3(sx * 0.0105, -0.012 + 0.008 * i, -0.015)],
+                    [0.0009, 0.0007, 0.0004]) for sx in (-1, 1) for i in range(3)]
+    fuzz = S.displace(S.union(thorax, collar, head, k=0.004), lambda p: 0.0007 * nz(p))
+    body = S.union(fuzz, abdomen, k=0.003)
+    f = S.union(body, *eyes, *plumes, *legs, k=0.0)
+    regions = [("glow", S.offset(abdomen, 0.0008)), ("moth_eye", S.offset(S.union(*eyes), 0.0004)),
+               ("antenna", S.union(*[S.offset(pl, 0.0003) for pl in plumes])), ("moth_leg", S.union(*[S.offset(l, 0.0002) for l in legs])),
+               ("collar", S.offset(collar, 0.0006))]
+    o = C.build_part(C.Part("FenBody", f, (-0.025, -0.05, -0.02), (0.025, 0.052, 0.02), "moth_fur", step=0.0004, regions=regions, tris=1400), mats)
+    return [o], {}
+
+
 def fen_wings(mats):
     """Four flat wings (cutout texture painted in numpy), pivot at the body centre. Separate objects
     wing_FL/FR/BL/BR so Unity can flap them about their local Z (the hinge at the body)."""
@@ -336,10 +373,19 @@ def fen_wings(mats):
 
 
 def paint_wing(n):
-    """Two wing textures side by side (front | back): pale veined moth wings with alpha."""
+    """Two wing textures side by side (front | back): pale veined moth wings with alpha, soft
+    eye-spots (a warm core, a dusky ring, a pale halo), a creamy gradient from the body and a
+    dotted, slightly darker fringe. The outline (alpha) is unchanged."""
     h, w = n, n * 2
     yy, xx = np.mgrid[0:h, 0:w].astype(float)
     img = np.zeros((h, w, 4))
+
+    def lerp(a, b, t):
+        return a * (1 - t[..., None]) + np.asarray(b, float) * t[..., None]
+
+    def soft_disc(u, v, cx, cy, r, width=0.06):
+        d = np.sqrt((u - cx) ** 2 + (v - cy) ** 2) - r
+        return np.clip(0.5 - d / width, 0, 1)
     for half in (0, 1):
         x0 = half * n
         u = (xx - x0) / n
@@ -353,14 +399,31 @@ def paint_wing(n):
         a = np.clip((1.0 - r) * 30, 0, 1) * inside_half
         ang = np.arctan2(v - 0.5, u + 0.02)
         rad = np.sqrt((u + 0.02) ** 2 + (v - 0.5) ** 2)
-        veins = np.abs(np.sin(ang * 9)) < 0.08 + 0.05 * (1 - rad)
-        cross = np.abs(np.sin(rad * 22)) < 0.05
-        base = np.stack([0.98 - 0.1 * rad, 0.96 - 0.12 * rad, 0.86 - 0.05 * rad], -1)
-        edge = np.clip((r - 0.82) * 6, 0, 1)
-        col = base * (1 - 0.25 * edge[..., None]) + np.array((0.85, 0.75, 0.55)) * 0.25 * edge[..., None]
-        col = np.where((veins | cross)[..., None] & (r < 0.95)[..., None], col * 0.82, col)
-        eye_spot = np.exp(-(((u - 0.62) / 0.07) ** 2 + ((v - 0.5) / 0.07) ** 2))
-        col = col * (1 - 0.3 * eye_spot[..., None]) + np.array((0.95, 0.8, 0.45)) * 0.3 * eye_spot[..., None]
+        veins = np.abs(np.sin(ang * 9)) < 0.05 + 0.04 * (1 - rad)
+        cross = np.abs(np.sin(rad * 22)) < 0.035
+        # cream body gradient -> pale outer wing
+        base = lerp(np.array((0.99, 0.94, 0.80)), (0.96, 0.95, 0.90), np.clip(rad / 0.9, 0, 1))
+        base = base * (1 - 0.1 * np.clip(1 - rad / 0.22, 0, 1))[..., None]      # a little dusk by the body
+        col = base
+        col = np.where((veins | cross)[..., None] & (r < 0.95)[..., None], col * 0.9, col)
+        # soft eye-spots: halo, dusky ring, warm core, pale centre
+        spots = [(0.6, 0.5, 0.15)] if half == 0 else [(0.52, 0.5, 0.11)]
+        if half == 0:
+            spots.append((0.32, 0.35, 0.07))
+        for (cx, cy, rr) in spots:
+            halo = soft_disc(u, v, cx, cy, rr * 1.45, 0.14)
+            col = lerp(col, (0.97, 0.86, 0.6), halo * 0.45)
+            ring = soft_disc(u, v, cx, cy, rr, 0.05) - soft_disc(u, v, cx, cy, rr * 0.62, 0.04)
+            col = lerp(col, (0.45, 0.33, 0.3), np.clip(ring, 0, 1) * 0.7)
+            core = soft_disc(u, v, cx, cy, rr * 0.62, 0.04)
+            col = lerp(col, (0.98, 0.68, 0.3), core * 0.9)
+            centre = soft_disc(u, v, cx - rr * 0.15, cy - rr * 0.15, rr * 0.2, 0.03)
+            col = lerp(col, (1.0, 0.96, 0.85), centre)
+        # darker fringe with a row of pale dots
+        edge = np.clip((r - 0.8) * 5, 0, 1)
+        col = lerp(col, (0.78, 0.66, 0.5), edge * 0.5)
+        dots = (np.abs(np.sin(ang * 16)) < 0.18) & (r > 0.84) & (r < 0.92)
+        col = np.where(dots[..., None], lerp(col, (1.0, 0.98, 0.9), np.full_like(r, 0.7)), col)
         sel = inside_half
         img[sel, :3] = col[sel]
         img[sel, 3] = a[sel] * (0.85 + 0.15 * (1 - rad[sel]))
@@ -370,7 +433,7 @@ def paint_wing(n):
 
 PROPS = {
     "Wayblade": wayblade, "Sheath": sheath, "BarkShield": bark_shield, "SeedSling": seed_sling,
-    "ReedPipe": reed_pipe, "EmberBranch": ember_branch, "FenWings": fen_wings,
+    "ReedPipe": reed_pipe, "EmberBranch": ember_branch, "FenWings": fen_wings, "FenBody": fen_body,
     "PracticeSword": practice_sword, "YsoldeStaff": ysolde_staff, "BramAxe": bram_axe,
 }
 TEX_SIZE = {"YsoldeStaff": 1024, "BarkShield": 1024, "Wayblade": 1024}
@@ -389,24 +452,27 @@ def build_prop(pid):
         size = TEX_SIZE.get(pid, 512)
         B.unwrap(o, {0: 1.0}, size=size)
         alb, mask = B.bake_character(o, pid, size=size, ao=(0.08, 0.01), ao_mix=(0.4, 0.4))
-        glow = [s.material for s in o.material_slots if s.material and s.material.name == "R_pod"]
+        greg, gcol, gstr = GLOW_REGIONS.get(pid, (None, None, 0.0))
+        glow = [s.material for s in o.material_slots if s.material and greg and s.material.name == "R_" + greg]
         if glow:
             # emissive part as a second material
             me = o.data
-            pod_idx = [i for i, s in enumerate(o.material_slots) if s.material and s.material.name == "R_pod"][0]
+            pod_idx = [i for i, s in enumerate(o.material_slots) if s.material and s.material.name == "R_" + greg][0]
             mi = np.zeros(len(me.polygons), dtype=np.int32)
             me.polygons.foreach_get("material_index", mi)
             B.final_material(o, pid, alb, mask)
             gm = bpy.data.materials.new(f"M_{pid}_Glow")
             gm.use_nodes = True
             bs = gm.node_tree.nodes.get("Principled BSDF")
-            bs.inputs["Base Color"].default_value = (*C.srgb("#c8f088"), 1)
-            bs.inputs["Emission Color"].default_value = (*C.srgb("#b8ff70"), 1)
-            bs.inputs["Emission Strength"].default_value = 3.0
+            ti = gm.node_tree.nodes.new("ShaderNodeTexImage")
+            ti.image = bpy.data.images.load(alb, check_existing=True)
+            gm.node_tree.links.new(ti.outputs["Color"], bs.inputs["Base Color"])
+            bs.inputs["Emission Color"].default_value = (*C.srgb(gcol), 1)
+            bs.inputs["Emission Strength"].default_value = gstr
             me.materials.append(gm)
             me.polygons.foreach_set("material_index", (mi == pod_idx).astype(np.int32))
             me.update()
-            B.manifest_set(f"M_{pid}_Glow", B.manifest_entry(alb, shader="emissive", emission="#b8ff70", emission_strength=3.0, smoothness=0.5))
+            B.manifest_set(f"M_{pid}_Glow", B.manifest_entry(alb, shader="emissive", emission=gcol, emission_strength=gstr, smoothness=0.5))
         else:
             B.final_material(o, pid, alb, mask)
         B.manifest_set(f"M_{pid}", B.manifest_entry(alb, mask, shader="lit", smoothness=0.4))

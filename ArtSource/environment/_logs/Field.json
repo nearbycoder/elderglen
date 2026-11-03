@@ -1,6 +1,128 @@
 [
  {
   "category": "Field",
+  "id": "Boulder_Mossy_A",
+  "size": [
+   3.62,
+   3.27,
+   2.05
+  ],
+  "tris": 1624,
+  "objects": [
+   "Boulder_Mossy_A",
+   "collider"
+  ],
+  "notes": "mossy boulder ~3 m wide, 2 m tall (moss on the top and shaded sides), small stones around it; collider = convex hull"
+ },
+ {
+  "category": "Field",
+  "id": "Cairn_A",
+  "size": [
+   0.58,
+   0.51,
+   0.98
+  ],
+  "tris": 720,
+  "objects": [
+   "Cairn_A",
+   "collider"
+  ],
+  "notes": "cairn: 8 flat stones stacked to ~1.0 m with a marker stone on top"
+ },
+ {
+  "category": "Field",
+  "id": "Cart_Broken",
+  "size": [
+   3.34,
+   3.44,
+   1.44
+  ],
+  "tris": 3348,
+  "objects": [
+   "Cart_Broken",
+   "collider"
+  ],
+  "notes": "abandoned wooden hand cart ~3 m (handles towards -Y), tipped onto its bare axle end: the +X wheel is off and lies beside it, a shaft snapped, a bed plank missing, moss on the boards; collider = convex hull"
+ },
+ {
+  "category": "Field",
+  "id": "DeadTree_A",
+  "size": [
+   6.23,
+   4.4,
+   7.3
+  ],
+  "tris": 2532,
+  "objects": [
+   "DeadTree_A",
+   "collider"
+  ],
+  "notes": "bare gnarled dead tree (twisted fluted trunk, 6 reaching limbs, broken stubs, surface roots), silvered dead-wood material M_BarkDead; collider = trunk"
+ },
+ {
+  "category": "Field",
+  "id": "Fence_Rail_4m",
+  "size": [
+   4.52,
+   1.15,
+   1.53
+  ],
+  "tris": 274,
+  "objects": [
+   "Fence_Rail_4m",
+   "collider"
+  ],
+  "notes": "rustic split-rail fence 4 m along X (posts at x=+-2, 1.3 m tall, three rails through the posts, rail ends overhang 0.2 m so sections butt together)"
+ },
+ {
+  "category": "Field",
+  "id": "Fence_Rail_Broken",
+  "size": [
+   5.42,
+   1.72,
+   1.52
+  ],
+  "tris": 320,
+  "objects": [
+   "Fence_Rail_Broken",
+   "collider",
+   "collider_fallen"
+  ],
+  "notes": "collapsed 4 m split-rail section: the -X post stands (x=-2), the +X post is snapped, its top and two rails lie on the ground, one rail still sits in the standing post; collider = standing post, collider_fallen = low box over the fallen pile"
+ },
+ {
+  "category": "Field",
+  "id": "Grove_StoneLantern",
+  "size": [
+   1.26,
+   0.97,
+   1.82
+  ],
+  "tris": 484,
+  "objects": [
+   "Grove_StoneLantern",
+   "collider",
+   "socket_light"
+  ],
+  "notes": "mossy stone lantern 1.8 m: octagonal base and post, light chamber (0.36 m cube, open on four sides) at 1.13-1.49 m with socket_light inside (0, 0, 1.31), six-sided roof with upturned eaves"
+ },
+ {
+  "category": "Field",
+  "id": "Haycock_A",
+  "size": [
+   2.46,
+   2.34,
+   1.98
+  ],
+  "tris": 368,
+  "objects": [
+   "Haycock_A",
+   "collider"
+  ],
+  "notes": "hay heap 1.6 m tall (1.6 m across) around a pole, loose straw at the foot"
+ },
+ {
+  "category": "Field",
   "id": "Pillar_A",
   "size": [
    1.28,
@@ -158,6 +280,22 @@
    "collider"
   ],
   "notes": "ruined dry-stone wall 6.0 m along X, up to 3.2 m tall, 0.8 m thick"
+ },
+ {
+  "category": "Field",
+  "id": "Shrine_Roadside",
+  "size": [
+   1.7,
+   1.27,
+   1.63
+  ],
+  "tris": 1442,
+  "objects": [
+   "Shrine_Roadside",
+   "collider",
+   "socket_light"
+  ],
+  "notes": "stone wayside shrine 1.6 m (base 1.0 x 0.8 m): niche 0.36 x 0.44 m in the -Y face (floor at z=0.4) with a candle, socket_light at the flame; the leaf-and-antler emblem carved above the niche; mossy stone gable roof"
  },
  {
   "category": "Field",

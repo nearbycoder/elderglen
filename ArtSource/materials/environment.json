@@ -1,4 +1,21 @@
 {
+  "M_BannerTorn": {
+    "shader": "foliage",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_BannerTorn_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BannerTorn_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BannerTorn_mask.png",
+    "smoothness": 0.08,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_BarkAncient": {
     "shader": "lit",
     "color": "#f4eee0",
@@ -23,6 +40,23 @@
     "normal": "Assets/Game/Art/Textures/env/T_BarkBirch_normal.png",
     "mask": "Assets/Game/Art/Textures/env/T_BarkBirch_mask.png",
     "smoothness": 0.3,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_BarkDead": {
+    "shader": "lit",
+    "color": "#f0ebe0",
+    "albedo": "Assets/Game/Art/Textures/env/T_BarkOak_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_BarkOak_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_BarkOak_mask.png",
+    "smoothness": 0.1,
     "metallic": 0.0,
     "emission": "#000000",
     "emissionStrength": 0.0,
@@ -252,6 +286,23 @@
       1
     ]
   },
+  "M_FarMountain": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_FarRock_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_FarRock_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_FarRock_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_Fern": {
     "shader": "foliage",
     "color": "#ffffff",
@@ -412,6 +463,23 @@
       1
     ]
   },
+  "M_Hay": {
+    "shader": "lit",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Hay_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Hay_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Hay_mask.png",
+    "smoothness": 0.12,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_HeartGold": {
     "shader": "lit",
     "color": "#fff0d0",
@@ -439,6 +507,159 @@
     "emissionStrength": 0.5,
     "doubleSided": false,
     "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Birch_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Birch_A_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Birch_A_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Birch_A_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Field_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Field_A_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Field_A_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Field_A_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Giant_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Giant_A_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Giant_A_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Giant_A_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Giant_B": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Giant_B_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Giant_B_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Giant_B_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Oak_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_A_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_A_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_A_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Oak_B": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_B_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_B_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_B_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Oak_C": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_C_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_C_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Oak_C_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Pine_A": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Pine_A_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Pine_A_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Pine_A_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Impostor_Tree_Pine_B": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Pine_B_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Pine_B_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_Impostor_Tree_Pine_B_mask.png",
+    "smoothness": 0.25,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": true,
+    "alphaClip": 0.5,
     "tiling": [
       1,
       1
@@ -580,6 +801,23 @@
       1
     ]
   },
+  "M_MossPatch": {
+    "shader": "cutout",
+    "color": "#ffffff",
+    "albedo": "Assets/Game/Art/Textures/env/T_MossPatch_albedo.png",
+    "normal": "Assets/Game/Art/Textures/env/T_MossPatch_normal.png",
+    "mask": "Assets/Game/Art/Textures/env/T_MossPatch_mask.png",
+    "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.5,
+    "tiling": [
+      1,
+      1
+    ]
+  },
   "M_Mushroom": {
     "shader": "lit",
     "color": "#e8dcc4",
@@ -689,6 +927,21 @@
     "normal": "Assets/Game/Art/Textures/env/T_Plaster_normal.png",
     "mask": "Assets/Game/Art/Textures/env/T_Plaster_mask.png",
     "smoothness": 0.1,
+    "metallic": 0.0,
+    "emission": "#000000",
+    "emissionStrength": 0.0,
+    "doubleSided": false,
+    "alphaClip": 0.0,
+    "tiling": [
+      1,
+      1
+    ]
+  },
+  "M_Puddle": {
+    "shader": "lit",
+    "color": "#20262a",
+    "albedo": "Assets/Game/Art/Textures/env/T_White_albedo.png",
+    "smoothness": 0.96,
     "metallic": 0.0,
     "emission": "#000000",
     "emissionStrength": 0.0,

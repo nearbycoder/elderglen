@@ -152,8 +152,27 @@ def region_material(name, spec):
         scuff = nb.noise(9.0 * sc, 5.0, 0.7, vec)
         col = nb.mix(nb.math("MULTIPLY", nb.ramp(scuff, [(0.55, 0.0), (0.8, 1.0)]), 0.35), col, spec.get("scuff", "#c8a07a"), "SOFT_LIGHT")
     elif pat == "hair":
-        st = nb.noise(spec.get("pscale", 60.0), 6.0, 0.6, nb.coord((40, 40, 3)))
+        st = nb.noise(spec.get("pscale", 60.0), 6.0, 0.6, nb.coord(spec.get("pvec", (40, 40, 3))))
         col = nb.mix(nb.ramp(st, [(0.3, 0.0), (0.7, 1.0)]), spec.get("dark", base), spec.get("light", base))
+        if "var" in spec:
+            # broad patches of the variation colour on top of the strands (fur markings, plumage)
+            n3 = nb.noise(spec.get("noise", 12.0) * sc, 3.0, 0.5, vec)
+            col = nb.mix(nb.math("MULTIPLY", nb.ramp(n3, [(0.35, 0.0), (0.65, 1.0)]), spec.get("var_amt", 0.4)), col, spec["var"])
+    elif pat == "spots":
+        # dapples: soft round spots (voronoi F1), optionally a second smaller set in another colour
+        for key, scale_key, col_key, amt_key, size_key in (("spots", "pscale", "spot", "pamt", "spot_size"), ("spots2", "pscale2", "spot2", "pamt2", "spot_size2")):
+            if col_key not in spec:
+                continue
+            vo = nb.n.new("ShaderNodeTexVoronoi")
+            vo.feature = "F1"
+            vo.inputs["Scale"].default_value = spec.get(scale_key, 40.0)
+            vo.inputs["Randomness"].default_value = 1.0
+            nb.link(vec, vo.inputs["Vector"])
+            r = spec.get(size_key, 0.22)
+            sp = nb.ramp(vo.outputs["Distance"], [(r * 0.75, 1.0), (r * 1.25, 0.0)])
+            # thin the spots out with a noise gate so they are not everywhere
+            gate = nb.ramp(nb.noise(spec.get("gate_scale", 6.0), 2.0, 0.5, vec), [(spec.get("gate", 0.45), 0.0), (spec.get("gate", 0.45) + 0.08, 1.0)])
+            col = nb.mix(nb.math("MULTIPLY", nb.math("MULTIPLY", sp, gate), spec.get(amt_key, 0.8)), col, spec[col_key])
     elif pat == "metal":
         sc2 = nb.noise(40.0, 6.0, 0.7, vec)
         col = nb.mix(nb.math("MULTIPLY", nb.ramp(sc2, [(0.4, 0.0), (0.75, 1.0)]), 0.6), col, spec.get("var", "#5a4020"))
@@ -180,12 +199,13 @@ def region_material(name, spec):
     elif pat == "stripes":
         w = nb.n.new("ShaderNodeTexWave")
         w.wave_type = "BANDS"
-        w.bands_direction = "Z"
+        w.bands_direction = spec.get("pdir", "Z")
         w.wave_profile = "SAW"
         w.inputs["Scale"].default_value = spec.get("pscale", 40.0)
+        w.inputs["Distortion"].default_value = spec.get("pdistort", 0.0)
         nb.link(vec, w.inputs["Vector"])
-        stp = nb.math("GREATER_THAN", w.outputs["Fac"], 0.5)
-        col = nb.mix(stp, col, spec.get("stripe", "#ffffff"))
+        stp = nb.math("GREATER_THAN", w.outputs["Fac"], spec.get("pcut", 0.5))
+        col = nb.mix(nb.math("MULTIPLY", stp, spec.get("pamt", 1.0)), col, spec.get("stripe", "#ffffff"))
     elif pat == "plaid":
         acc = None
         for d_, sc_ in (("X", spec.get("pscale", 30.0)), ("Z", spec.get("pscale", 30.0))):
@@ -296,17 +316,25 @@ def face_groups(obj, attr="uvgroup"):
     return vals
 
 
-def unwrap(obj, density=None, margin=0.003, angle=80.0, size=2048, margin_px=4, split_regions=False):
+def unwrap(obj, density=None, margin=0.003, angle=80.0, size=2048, margin_px=4, split_regions=False, free_rect=None):
     """Smart-project each uv group separately, rescale each group's islands to its texel density
     weight, then pack everything into one atlas with a fixed `margin_px` gap at the atlas size
-    (FRACTION margins: the default scaled margins wasted half the atlas)."""
+    (FRACTION margins: the default scaled margins wasted half the atlas).
+    Faces with a non-zero `uvfixed` attribute keep the UVs they already have (hand-made UVs, e.g.
+    painted wing cards); the other faces are then packed into `free_rect` (u0, v0, u1, v1)."""
     density = density or {}
     groups = face_groups(obj)
+    fixed = face_groups(obj, "uvfixed") > 0
     C.activate(obj)
     me = obj.data
+    if not fixed.any():
+        for uv in list(me.uv_layers):
+            me.uv_layers.remove(uv)
+    uvl = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
     for uv in list(me.uv_layers):
-        me.uv_layers.remove(uv)
-    uvl = me.uv_layers.new(name="UVMap")
+        if uv.name != "UVMap":
+            me.uv_layers.remove(uv)
+    uvl = me.uv_layers["UVMap"]
     me.uv_layers.active = uvl
     uvl.active_render = True
     # project each (uv group, region) separately: a region border is always a UV seam, so a pocket of
@@ -315,11 +343,11 @@ def unwrap(obj, density=None, margin=0.003, angle=80.0, size=2048, margin_px=4, 
     mi = np.zeros(len(me.polygons), dtype=np.int64)
     me.polygons.foreach_get("material_index", mi)
     proj = groups.astype(np.int64) * 1000 + (mi if split_regions else 0)
-    for g in np.unique(proj):
+    for g in np.unique(proj[~fixed]):
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="DESELECT")
         bpy.ops.object.mode_set(mode="OBJECT")
-        sel = proj == g
+        sel = (proj == g) & ~fixed
         me.polygons.foreach_set("select", sel)
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=margin, area_weight=0.0,
@@ -340,8 +368,8 @@ def unwrap(obj, density=None, margin=0.003, angle=80.0, size=2048, margin_px=4, 
             s += x1 * y2 - x2 * y1
         return abs(s) * 0.5
     a2 = np.array([uv_area(f) for f in bm.faces])
-    for g in np.unique(groups):
-        sel = groups == g
+    for g in np.unique(groups[~fixed]):
+        sel = (groups == g) & ~fixed
         ratio = math.sqrt(a3[sel].sum() / max(a2[sel].sum(), 1e-12))
         s = ratio * density.get(int(g), 1.0)
         for i in np.nonzero(sel)[0]:
@@ -349,12 +377,145 @@ def unwrap(obj, density=None, margin=0.003, angle=80.0, size=2048, margin_px=4, 
                 l[uvl].uv = l[uvl].uv * s
     bm.to_mesh(me)
     bm.free()
+    _pack_free(me, fixed, size, margin_px, free_rect)
+
+
+def _pack_free(me, fixed, size, margin_px, free_rect=None):
+    """Pack the islands of the non-fixed faces into the unit square (or into `free_rect`)."""
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="DESELECT")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    me.polygons.foreach_set("select", ~fixed)
+    rect = free_rect or (0.0, 0.0, 1.0, 1.0)
+    span = min(rect[2] - rect[0], rect[3] - rect[1])
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.uv.select_all(action="SELECT")
+    # ACTIVE_UDIM: always pack into the unit square (CLOSEST_UDIM would pick the tile nearest to the
+    # projected islands, which can be tile 1002 for off-centre parts)
+    bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", margin=margin_px / float(size) / span, margin_method="FRACTION",
+                            scale=True, shape_method="CONCAVE", udim_source="ACTIVE_UDIM")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if free_rect is not None:
+        uvl = me.uv_layers.active.data
+        uv = np.zeros(len(uvl) * 2)
+        uvl.foreach_get("uv", uv)
+        uv = uv.reshape(-1, 2)
+        li = np.zeros(len(me.loops), dtype=np.int64)
+        fl = np.zeros(len(me.polygons), dtype=np.int64)
+        me.polygons.foreach_get("loop_start", fl)
+        cnt = np.zeros(len(me.polygons), dtype=np.int64)
+        me.polygons.foreach_get("loop_total", cnt)
+        free_loops = np.concatenate([np.arange(a, a + n) for a, n, fx in zip(fl, cnt, fixed) if not fx]) if (~fixed).any() else np.zeros(0, int)
+        uv[free_loops, 0] = rect[0] + uv[free_loops, 0] * (rect[2] - rect[0])
+        uv[free_loops, 1] = rect[1] + uv[free_loops, 1] * (rect[3] - rect[1])
+        uvl.foreach_set("uv", uv.ravel())
+        me.update()
+
+
+def seam_unwrap(obj, polylines, density=None, size=1024, margin_px=3, method="ANGLE_BASED", seam_frac=0.85):
+    """Hand-placed seams for tube-built characters (twig skeletons, bramble spiders): every vertex is
+    assigned to the nearest polyline (a limb, strand, rib or body axis) and given an angle around
+    it. Edges that cross the angle wrap, that join two different polylines, or that lie on a region
+    border are seams, so each tube flattens to one strip and each body to one pelt. Islands are then
+    unwrapped (angle based), set to a uniform texel density and packed.
+    `polylines`: list of (N, 3) arrays, or (array, ref) with `ref` the direction where the angle is
+    zero (the seam sits opposite to it)."""
+    from mathutils import kdtree
+    density = density or {}
+    groups = face_groups(obj)
+    C.activate(obj)
+    me = obj.data
+    for uv in list(me.uv_layers):
+        me.uv_layers.remove(uv)
+    uvl = me.uv_layers.new(name="UVMap")
+    me.uv_layers.active = uvl
+    uvl.active_render = True
+    # dense samples of every polyline, with a smooth frame (u, v) perpendicular to the tangent
+    P, ID, U, V = [], [], [], []
+    for k, pl in enumerate(polylines):
+        ref = None
+        if isinstance(pl, tuple):
+            pl, ref = pl
+        pts = np.asarray(pl, float)
+        if len(pts) < 2:
+            pts = np.vstack([pts, pts + (0, 0, 1e-3)])
+        seg = np.diff(pts, axis=0)
+        L = np.linalg.norm(seg, axis=1)
+        n = np.maximum((L / 0.002).astype(int), 1)
+        tan_all = seg / np.maximum(L, 1e-9)[:, None]
+        mean_t = tan_all.mean(0)
+        if ref is None:
+            ref = np.eye(3)[np.argmin(np.abs(mean_t))]
+        ref = np.asarray(ref, float)
+        u_prev = None
+        for i in range(len(seg)):
+            t = tan_all[i]
+            u = ref - t * (ref @ t)
+            if np.linalg.norm(u) < 1e-6:
+                u = u_prev if u_prev is not None else np.cross(t, (1, 0, 0))
+            u = u / np.linalg.norm(u)
+            if u_prev is not None and u @ u_prev < 0:
+                u = -u
+            u_prev = u
+            v = np.cross(t, u)
+            ts = np.linspace(0, 1, n[i], endpoint=False)[:, None]
+            P.append(pts[i] + seg[i] * ts)
+            ID.append(np.full(n[i], k))
+            U.append(np.repeat(u[None], n[i], 0))
+            V.append(np.repeat(v[None], n[i], 0))
+    P, ID, U, V = np.concatenate(P), np.concatenate(ID), np.concatenate(U), np.concatenate(V)
+    kd = kdtree.KDTree(len(P))
+    for i, p in enumerate(P):
+        kd.insert(p, i)
+    kd.balance()
+    verts = C.verts_np(obj)
+    vid = np.zeros(len(verts), dtype=np.int64)
+    ang = np.zeros(len(verts))
+    for i, p in enumerate(verts):
+        _, j, _ = kd.find(p)
+        vid[i] = ID[j]
+        d = p - P[j]
+        ang[i] = math.atan2(float(d @ V[j]), float(d @ U[j]))
+    # seams
+    e = np.zeros(len(me.edges) * 2, dtype=np.int64)
+    me.edges.foreach_get("vertices", e)
+    e = e.reshape(-1, 2)
+    da = np.abs(ang[e[:, 0]] - ang[e[:, 1]])
+    seam = (vid[e[:, 0]] != vid[e[:, 1]]) | (da > math.pi * seam_frac)
+    # region borders: edges whose faces have different materials
+    mi = np.zeros(len(me.polygons), dtype=np.int64)
+    me.polygons.foreach_get("material_index", mi)
+    emat = {}
+    for f in me.polygons:
+        for ek in f.edge_keys:
+            emat.setdefault(ek, set()).add(int(mi[f.index]) * 1000 + int(groups[f.index]))
+    ekeys = [tuple(sorted(x)) for x in e.tolist()]
+    border = np.array([len(emat.get(k, ())) > 1 for k in ekeys])
+    seam |= border
+    me.edges.foreach_set("use_seam", seam.astype(bool))
+    print("[char] seam_unwrap: polylines", len(polylines), "seam edges", int(seam.sum()), "of", len(seam),
+          "(wrap", int((da > math.pi * seam_frac).sum()), "junction", int((vid[e[:, 0]] != vid[e[:, 1]]).sum()), "border", int(border.sum()), ")")
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.unwrap(method=method, margin=0.001)
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="ANY", margin=margin_px / float(size), margin_method="FRACTION",
-                            scale=True, shape_method="CONCAVE")
+    bpy.ops.uv.average_islands_scale()
     bpy.ops.object.mode_set(mode="OBJECT")
+    # per uv group density weights
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uvl_b = bm.loops.layers.uv.active
+    bm.faces.ensure_lookup_table()
+    for g in np.unique(groups):
+        s = density.get(int(g), 1.0)
+        if s == 1.0:
+            continue
+        for i in np.nonzero(groups == g)[0]:
+            for l in bm.faces[int(i)].loops:
+                l[uvl_b].uv = l[uvl_b].uv * s
+    bm.to_mesh(me)
+    bm.free()
+    _pack_free(me, np.zeros(len(me.polygons), bool), size, margin_px)
 
 
 # ----------------------------------------------------------------------------- baking
@@ -495,7 +656,7 @@ def face_uv_mask(obj, face_sel, size, dilate=6):
     return img
 
 
-def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), with_mask=True, lift_faces=None, lift_ao=0.93):
+def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), with_mask=True, lift_faces=None, lift_ao=0.93, post=None):
     """Bake albedo/mask for `obj` (procedural region materials already set), write textures.
     `lift_faces` (bool per polygon): faces whose baked AO is lifted to at least `lift_ao` (eyelids:
     baked open they sit in the eye socket shadow, which would make the closed lids look dirty)."""
@@ -513,9 +674,7 @@ def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), wi
     alb = col.copy()
     alb[..., :3] *= aot[..., None]
     alb[..., 3] = 1.0
-    albedo_path = os.path.join(C.TEX_OUT, f"T_{cid}_albedo.png")
-    save_png(alb, albedo_path, srgb=True)
-    mask_path = None
+    mask = None
     if with_mask:
         s = _swap_emit(obj, "rough")
         rough = bake(obj, "EMIT", size, 1)
@@ -528,6 +687,14 @@ def bake_character(obj, cid, size=2048, ao=(0.25, 0.03), ao_mix=(0.55, 0.45), wi
         mask[..., 1] = ao1[..., 0]
         mask[..., 2] = 0.0
         mask[..., 3] = 1.0 - rough[..., 0]
+    if post is not None:
+        # module hook: paint into the baked images (wing patterns with alpha, decals). Images are
+        # (size, size, 4) float, linear, bottom row first (Blender order).
+        alb, mask = post(obj, alb, mask)
+    albedo_path = os.path.join(C.TEX_OUT, f"T_{cid}_albedo.png")
+    save_png(alb, albedo_path, srgb=True)
+    mask_path = None
+    if mask is not None:
         mask_path = os.path.join(C.TEX_OUT, f"T_{cid}_mask.png")
         save_png(mask, mask_path, srgb=False)
     return albedo_path, mask_path

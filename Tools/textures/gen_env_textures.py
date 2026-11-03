@@ -416,6 +416,32 @@ def thatch():
     return col * (0.7 + 0.3 * ao[..., None]), h, ao, 0.12, 5.0
 
 
+def hay():
+    """Loose hay / straw (haycock, hay cart, bee skep): golden tangled strands in every direction,
+    no moss (the Thatch set is a combed, mossy roof). 1 tile = 1 m."""
+    rng = np.random.default_rng(116)
+    cv = Canvas(N, 2, layers=("rgb", "h"))
+    cv.set_base("rgb", np.full((N, N, 3), 0.18, np.float32) * hexrgb("#8a6c34"))
+    cv.set_base("h", np.zeros((N, N), np.float32))
+    strands = []
+    for x, y in poisson_points(N, 3.0, 117):
+        L = rng.uniform(50, 160)
+        a = rng.uniform(0, math.pi) + rng.normal(0, 0.1)
+        col = hsv_jitter(hexrgb(["#c8a44e", "#b08c3c", "#d8b866", "#9a7a34", "#bca050", "#e0c878"][rng.integers(6)]), rng, 0.02, 0.15, 0.2)
+        strands.append((rng.random(), x, y, L, a, col))
+    strands.sort(key=lambda s: s[0])
+    for hv, x, y, L, a, col in strands:
+        bend = rng.uniform(-0.25, 0.25)
+        pts = [(x + math.cos(a + bend * t) * L * t, y + math.sin(a + bend * t) * L * t) for t in (0, 0.33, 0.66, 1.0)]
+        cv.line(pts, rng.uniform(1.3, 2.4), {"rgb": col * (0.7 + 0.4 * hv), "h": 0.3 + hv * 0.7})
+    col = cv.get("rgb")
+    h = cv.get("h")
+    shade = fbm(N, 4, 4, 0.5, 118)
+    col = col * (0.82 + 0.28 * shade[..., None])
+    ao = ao_from_height(h, 4, 1.4)
+    return col * (0.72 + 0.28 * ao[..., None]), h, ao, 0.12, 5.0
+
+
 def plaster():
     surf = fbm(N, 4, 7, 0.55, 121)
     trowel = fft_noise(N, 6, 60, 0.7, 122)
@@ -518,17 +544,31 @@ def parchment():
     return col, h, np.ones((N, N), np.float32), 0.1, 1.5
 
 
+def far_rock():
+    """Horizon mountains (512^2 tiled over 40 m, `M_FarMountain`): pale, cool, low-contrast rock with
+    faint strata and cracks. The real colour (rock / scree / snow) comes from vertex colour, which
+    multiplies this, so it stays light and neutral."""
+    strata = fft_noise(N, 3, 30, 0.8, 201, aniso=(1.0, 6.0))
+    surf = fbm(N, 4, 6, 0.55, 202)
+    crack = 1 - smoothstep(0.0, 0.12, np.abs(fft_noise(N, 5, 40, 0.8, 203) - 0.5) * 2)
+    h = norm01(surf * 0.55 + strata * 0.35 - crack * 0.25)
+    col = ramp(norm01(surf * 0.6 + strata * 0.4), [(0, "#b4b8be"), (0.5, "#d0d2d6"), (1, "#e8e8ea")])
+    col = col * (1 - crack[..., None] * 0.2)
+    ao = ao_from_height(h, 5, 1.0)
+    return col * (0.88 + 0.12 * ao[..., None]), h, ao, 0.1, 3.0
+
+
 SETS = {
     "BarkOak": bark_oak, "BarkAncient": bark_ancient, "BarkBirch": bark_birch, "BarkPine": bark_pine, "RootBark": root_bark,
     "Wood": wood_grain, "EndGrain": end_grain, "StoneBlocks": stone_blocks, "StoneFloor": stone_floor,
     "StoneCarved": stone_carved, "Moss": moss, "Shingles": shingles, "Thatch": thatch, "Plaster": plaster,
     "Rope": rope, "Cloth": cloth, "Iron": iron, "Gold": gold, "Clay": clay, "Leather": leather,
-    "Parchment": parchment,
+    "Parchment": parchment, "FarRock": far_rock, "Hay": hay,
 }
 
 
 # sets authored at a higher resolution (seen close up); the generators read the module-level N
-SIZES = {"BarkAncient": 2048, "StoneCarved": 2048}
+SIZES = {"BarkAncient": 2048, "StoneCarved": 2048, "FarRock": 512}
 
 
 def main(names):

@@ -57,7 +57,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
     - _DissolveEdge: {r: 1, g: 0.5, b: 0.1, a: 1}
-    - _EmissionColor: {r: 2.2, g: 1.2768629, b: 0.20705883, a: 2.2}
+    - _EmissionColor: {r: 6, g: 3.4823532, b: 0.5647059, a: 6}
     - _FlashColor: {r: 1, g: 1, b: 1, a: 0}
     - _RimColor: {r: 1, g: 0.95, b: 0.85, a: 0.06}
   m_BuildTextureStacks: []

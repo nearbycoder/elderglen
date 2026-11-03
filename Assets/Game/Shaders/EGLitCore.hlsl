@@ -4,6 +4,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "EGCommon.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
 TEXTURE2D(_BaseMap);  SAMPLER(sampler_BaseMap);
 TEXTURE2D(_BumpMap);  SAMPLER(sampler_BumpMap);
@@ -83,6 +84,9 @@ Varyings EGVert(Attributes input)
 half EGDissolveClip(Varyings i)
 {
     half edge = 0;
+#if defined(LOD_FADE_CROSSFADE)
+    LODFadeCrossFade(i.positionCS);
+#endif
 #if !defined(EG_SHADOW_PASS)
     // dither away surfaces right in front of the lens (big creatures, foliage) instead of filling the screen
     if (_CamFade > 0.001)
@@ -169,9 +173,11 @@ half4 EGFragLit(Varyings i, bool frontFace : SV_IsFrontFace) : SV_Target
 #endif
 
     half4 color = UniversalFragmentPBR(inputData, s);
+    half cloud = EGCloudShadow(i.positionWS);
+    color.rgb *= lerp(0.62, 1.0, cloud);
 
     Light mainLight = GetMainLight(inputData.shadowCoord, inputData.positionWS, inputData.shadowMask);
-    half atten = mainLight.shadowAttenuation * mainLight.distanceAttenuation;
+    half atten = mainLight.shadowAttenuation * mainLight.distanceAttenuation * cloud;
     half NdotL = dot(inputData.normalWS, mainLight.direction);
 
     // wrap lighting: soft light bleeding round the terminator (skin, cloth, leaves)

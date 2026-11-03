@@ -43,6 +43,9 @@ namespace Elderglen
         public float cloudCover = 0.45f;
         public float wind = 1f;
         public float bloom = 0.65f, saturation = 8f, contrast = 12f, exposure = 0.15f, vignette = 0.24f;
+        public float clouds = 0.32f;        // cloud shadow strength on the land (outdoors)
+        // colour grading: shadows (lift) and highlights (gain) tints, 1 = neutral
+        public Color lift = new(1.0f, 0.99f, 1.02f), gain = new(1.02f, 1.0f, 0.97f);
         // indoor
         public Color indoorAmbientSky = new(0.32f, 0.3f, 0.26f), indoorAmbientGround = new(0.12f, 0.1f, 0.08f), indoorFog = new(0.08f, 0.07f, 0.06f);
         public float indoorFogDensity = 0.02f;
@@ -67,20 +70,20 @@ namespace Elderglen
 
         static readonly int ID_Wind = Shader.PropertyToID("_EGWind"), ID_Player = Shader.PropertyToID("_EGPlayerPos"),
             ID_FogColor = Shader.PropertyToID("_EGFogColor"), ID_FogParams = Shader.PropertyToID("_EGFogParams"),
-            ID_SunDir = Shader.PropertyToID("_EGSunDir"), ID_SunColor = Shader.PropertyToID("_EGSunColor");
+            ID_SunDir = Shader.PropertyToID("_EGSunDir"), ID_SunColor = Shader.PropertyToID("_EGSunColor"), ID_Clouds = Shader.PropertyToID("_EGClouds");
 
         // keys over the day (t: 0 midnight, 0.25 sunrise, 0.5 noon, 0.75 sunset)
         static readonly SkyKey[] Keys =
         {
-            new(0.00f, "#07102a", "#1d2c4e", "#8ea4d8", 0.42f, "#2f4470", "#22304e", "#121826", "#1d2b48", 0.010f),
-            new(0.20f, "#0d1838", "#30395c", "#90a0d0", 0.34f, "#33416a", "#283252", "#141a2a", "#2e3858", 0.012f),
-            new(0.25f, "#3a5a92", "#f2a36b", "#ffb072", 1.10f, "#6d7fa6", "#b48a74", "#3a3028", "#e8a57a", 0.014f),
+            new(0.00f, "#07102a", "#1d2c4e", "#b4c2ee", 0.62f, "#46598e", "#374672", "#262e48", "#1d2b48", 0.010f),
+            new(0.20f, "#0d1838", "#30395c", "#aeb8e2", 0.5f, "#445282", "#344066", "#222a3c", "#2e3858", 0.012f),
+            new(0.25f, "#3a5a92", "#f2a36b", "#ffb888", 1.05f, "#6d7fa6", "#b08e7c", "#3e3630", "#e8a57a", 0.014f),
             new(0.32f, "#4f86cf", "#cfe0ee", "#ffe2b8", 2.20f, "#8fb2dd", "#a9b9b8", "#4f4a38", "#b9cde0", 0.010f),
             new(0.50f, "#3f7fd6", "#bcd8f0", "#fff3dd", 2.70f, "#9cc0ec", "#b9c7c4", "#575238", "#b8d0e6", 0.008f),
             new(0.68f, "#477ccc", "#e8d6b8", "#ffdcaa", 2.30f, "#93b0d8", "#c0b49a", "#554a35", "#d6cdb6", 0.010f),
-            new(0.75f, "#36477e", "#ff8c52", "#ff8c4a", 1.10f, "#6a6a98", "#c27c62", "#3d2c24", "#f08c5c", 0.014f),
-            new(0.80f, "#18204a", "#5a4068", "#9a96d0", 0.36f, "#3a4268", "#3e3452", "#16121c", "#40385c", 0.012f),
-            new(1.00f, "#07102a", "#1d2c4e", "#8ea4d8", 0.42f, "#2f4470", "#22304e", "#121826", "#1d2b48", 0.010f),
+            new(0.75f, "#36477e", "#ffa472", "#ffc49a", 0.9f, "#7878a8", "#ac8e80", "#4a3c3e", "#f0a878", 0.014f),
+            new(0.80f, "#18204a", "#5a4068", "#a8a8dc", 0.46f, "#464f7e", "#423c5e", "#22202e", "#40385c", 0.012f),
+            new(1.00f, "#07102a", "#1d2c4e", "#b4c2ee", 0.62f, "#46598e", "#374672", "#262e48", "#1d2b48", 0.010f),
         };
 
         void Awake()
@@ -173,7 +176,7 @@ namespace Elderglen
                 Sun.transform.rotation = Quaternion.LookRotation(-toSun);
                 Sun.color = k.sun * m.tint;
                 Sun.intensity = k.sunIntensity * m.sunMul;
-                Sun.shadowStrength = m.shadowStrength * Mathf.Lerp(1f, 0.6f, night);
+                Sun.shadowStrength = m.shadowStrength * Mathf.Lerp(1f, 0.45f, night);
                 Sun.enabled = true;
                 Sun.shadows = LightShadows.Soft;
                 RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -197,6 +200,8 @@ namespace Elderglen
                 fog.a = m.fogMax;
                 Shader.SetGlobalVector(ID_FogColor, fog);
                 Shader.SetGlobalVector(ID_FogParams, new Vector4(k.fogDensity * m.fogMul, m.fogFalloff, m.fogHeight, m.fogStart));
+                // drifting cloud shadows: more cover, more shadow; none at night (the moon is too faint to cast them)
+                Shader.SetGlobalVector(ID_Clouds, new Vector4(m.clouds * Mathf.Clamp01(m.cloudCover * 1.6f) * (1 - night), 0.0045f, 0.5f, 0.56f - m.cloudCover * 0.12f));
             }
             else
             {
@@ -215,6 +220,7 @@ namespace Elderglen
                 Shader.SetGlobalVector(ID_FogParams, new Vector4(m.indoorFogDensity, 0.02f, -50f, m.fogStart));
                 Shader.SetGlobalVector(ID_SunDir, new Vector4(0, -1, 0, 0));
                 Shader.SetGlobalVector(ID_SunColor, Color.black);
+                Shader.SetGlobalVector(ID_Clouds, Vector4.zero);
             }
 
             // wind wanders slowly

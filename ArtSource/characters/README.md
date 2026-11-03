@@ -13,7 +13,8 @@ Outputs:
 
 ```sh
 # one character (Wren, Ysolde, Tamsin, Pell, Kit, Bram, Lia, Snapvine, Podspitter, Duskwing,
-#                Twigling, Thornling, Barkknight, Gorrath)
+#                Twigling, Thornling, Barkknight, Gorrath, and the wildlife: Bird_Sparrow, Bird_Jay,
+#                Butterfly_A, Butterfly_B, Dragonfly_A, Fish_Trout, Squirrel_A, Deer_Doe)
 blender -b -P ArtSource/characters/build_character.py -- Wren
 #   --stage geo   quick geometry-only turnaround (no rig/bake/export)
 #   --quick       1024 bake instead of 2048 (512 for creatures)
@@ -54,7 +55,12 @@ saves `ArtSource/_renders/characters/<Id>_debug.blend` (the rigged, animated sce
 | `anim_humanoid.py` | Shared humanoid clip library: all 44 hero clips (procedural locomotion with IK feet, keyed combat/traversal clips) + NPC sets and personality loops. Poses are bone-local Euler degrees, so they transfer to every humanoid. |
 | `creature_build.py` | Pipeline for enemies/boss (custom skeletons, optional emissive `M_<Id>_Glow`). |
 | `snapvine.py podspitter.py duskwing.py thornling.py gorrath.py spider.py twigling.py barkknight.py` | Enemies (Twigling and Barkknight use the humanoid skeleton and clip library). |
-| `props.py` | Wayblade, Sheath, BarkShield, SeedSling, ReedPipe, EmberBranch, FenWings, PracticeSword, YsoldeStaff, BramAxe. |
+| `props.py` | Wayblade, Sheath, BarkShield, SeedSling, ReedPipe, EmberBranch, FenWings, FenBody, PracticeSword, YsoldeStaff, BramAxe. |
+| `bird.py` + `bird_sparrow.py bird_jay.py` | Songbirds: round SDF body with regions (cap, cheek, bib, breast...), cambered wing slabs with scalloped primaries, stick legs; clips idle/hop/peck/fly/glide with a folded-wing perch pose. |
+| `insect.py` + `butterfly.py butterfly_a.py butterfly_b.py dragonfly_a.py` | Winged insects: tiny baked body + flat wing cards with hand-made UVs into an atlas rectangle that `post_textures` paints procedurally (outline alpha, veins, spots, eye-spots); `FREE_RECT` keeps the baked body in a strip. |
+| `fish_trout.py` | Trout: profiled body, vertical-plane fins (`vslab`), spots pattern, swim/dart lateral wave. |
+| `squirrel_a.py`, `deer_doe.py` | Quadrupeds: envelope-skinned SDF bodies, four-leg IK gaits (`gait()` -> `solve_chain` targets with the end bone kept at its rest orientation), bound/gallop/walk cycles, sit/graze/alert poses. |
+| `spider.py` (`spider_centrelines`, `spider_tint`) | Shared seam polylines and painterly tint for the bramble spiders (Thornling, Gorrath's thorn-red accent). |
 | `verify_fbx.py`, `verify_all.sh` | Re-import check: bones, actions vs DESIGN 3.3, shape keys, materials, bbox, facing (`sh ArtSource/characters/verify_all.sh` checks every character). |
 | `lineup.py` | Renders the *exported* FBXs side by side (`-- humans` / `-- enemies`). Note: actions imported back into Blender 4.5 need their slot bound (`animation_data.action_slot = act.slots[0]`); the script does this. |
 | `pose_test.py` | Pose iteration harness: renders candidate pose dicts on a character's `_renders/characters/<Id>_debug.blend` with props attached. |
@@ -80,6 +86,22 @@ attached per clip as the game does (`prop_config`: Wren's sword/shield in hand o
 sheathed on the back otherwise; NPC props). `--sheet` renders contact sheets with those props,
 `--shots` close-ups of the worst contact per clip. `--rebuild` re-bakes actions from the current clip
 code without rebuilding geometry, so pose iteration takes seconds.
+
+### Seam-based unwrap (`char_bake.seam_unwrap`)
+
+Tube-built characters (Twigling, Thornling) give `centrelines()`: polylines for every limb bundle, rib,
+strand, leg and body axis (optionally with a reference direction that places the seam). Every vertex is
+assigned to its nearest polyline and an angle around it; edges that cross the angle wrap, join two
+polylines or lie on a region border become seams, so tubes flatten to strips and bodies to pelts
+(angle-based unwrap, uniform texel density, then packed). Smart projection shattered these meshes
+into hundreds of slivers (21-25 % atlas use); the seams give 40 %.
+
+### Creature module extras (wildlife)
+
+`SHADER`/`DOUBLE_SIDED`/`ALPHA_CLIP`/`SMOOTHNESS` (manifest entry), `AO` (occlusion distances),
+`NSCALE`/`NORMAL` (normal bake), `SIGMA` (skin softness), `UV_ANGLE`/`UV_MARGIN`, `FREE_RECT` +
+`uvfixed` face attribute (hand-made UVs kept, the rest packed into a rectangle), `post_textures(obj,
+albedo, mask)` (paint into the baked images), `PREVIEW_ACTION`/`PREVIEW_YAWS`/`PREVIEW_PITCH`.
 
 ### Skinning modes (`pipeline.compute_weights`)
 
